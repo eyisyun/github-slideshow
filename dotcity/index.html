@@ -441,7 +441,9 @@ body.photo>*:not(#view):not(#vig):not(#photobar):not(#shotView){display:none!imp
 // phones and the app have no keyboard: hide shortcut letters there
 // test buttons in the menu (festival/disaster previews, emergency-call and airport tests) are for the web build only, never the store app
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
-if(NATIVE)document.querySelectorAll('.devonly').forEach(e=>e.remove());else document.querySelectorAll('.nativeonly').forEach(e=>e.remove());
+// DEV: the preview/test page. The store apps and the public web game (window.DOT_PUBLIC, set by the Pages build) hide test tools.
+const DEV=!NATIVE&&!window.DOT_PUBLIC;
+if(!DEV)document.querySelectorAll('.devonly').forEach(e=>e.remove());if(!NATIVE)document.querySelectorAll('.nativeonly').forEach(e=>e.remove());
 const TOUCH=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||matchMedia('(hover:none) and (pointer:coarse)').matches;
 if(TOUCH)document.documentElement.classList.add('touch');
 const kx=s=>TOUCH?String(s).replace(/ ?\((?:[A-Z0-9]|Esc|Enter)\)/g,''):s;
@@ -3784,11 +3786,11 @@ let wbAdBusy=false;
 function wbAd(){if(!W.wb||wbAdBusy||!wbAdsLeft()||wbLeft()<=0)return;const ads=window.DotAds;
   const done=()=>{wbAdBusy=false;if(!W.wb)return;const cut=wbCut();W.wb.ads=(W.wb.ads|0)+1;W.wb.start-=cut;save();sfx('win');
     toast(`공사가 ${fmtDur(cut)} 앞당겨졌어요! 남은 시간 ${fmtDur(wbLeft())}`,'good');checkWonder();updateHud(true);if(goalsOpen)renderGoals();};
-  if(!ads){if(NATIVE)return;toast('(테스트 페이지: 광고 없이 바로 앞당겨요)','info');done();return;}
+  if(!ads){if(!DEV)return;toast('(테스트 페이지: 광고 없이 바로 앞당겨요)','info');done();return;}
   wbAdBusy=true;const was=speed;setSpeed(0);
   ads.show().then(ok=>{setSpeed(was);if(ok)done();else{wbAdBusy=false;toast('광고를 끝까지 보면 공사를 앞당길 수 있어요.','info');}})
     .catch(()=>{wbAdBusy=false;setSpeed(was);toast('지금은 광고가 없어요. 잠시 뒤 다시 해 주세요.','warn');});}
-const wbAdBtn=()=>W.wb&&wbAdsLeft()&&(window.DotAds||!NATIVE)?`<button class="btn primary" id="wbAdBtn">📺 광고 보고 ${fmtDur(wbCut())} 앞당기기 <small>${wbAdsLeft()}번 남음</small></button>`:'';
+const wbAdBtn=()=>W.wb&&wbAdsLeft()&&(window.DotAds||DEV)?`<button class="btn primary" id="wbAdBtn">📺 광고 보고 ${fmtDur(wbCut())} 앞당기기 <small>${wbAdsLeft()}번 남음</small></button>`:'';
 function checkWonder(){if(W.wb&&wbLeft()<=0){advanceEra();return true;}return false;}
 function catchUp(since){if(!since)return;const days=Math.min(720,Math.floor((Date.now()-since)/60000));if(days<3)return;
   const p0=W.st.pop,f0=W.funds,e0=W.era,m0=W.cm;for(let d=0;d<days;d++)simDay(true);recompute();
@@ -6570,7 +6572,7 @@ function updateHud(force){if(!force&&now-hudT<250)return;hudT=now;if(checkWonder
   {const e=ERAS[W.era];$('#eraName').textContent=e.name;
    const gl=goalList(),gd=gl.filter(g=>g.done).length,nextG=gl.find(g=>!g.done),frac=gl.reduce((a,g)=>a+g.cur/g.n,0)/gl.length;
    if(W.era<5){const nx=ERAS[W.era+1],wt=TOOLS.find(t=>t.wonder===W.era),ready=gd===gl.length&&!W.wb;$('#eraNext').textContent='다음: '+nx.name;
-     if(W.wb){$('#eraBar').style.width=wbFrac()*100+'%';$('#eraTask').textContent=`${tn(wt)} 공사 중 · ${fmtDur(wbLeft())} 남음`+(wbAdsLeft()&&(window.DotAds||!NATIVE)?' · 눌러서 광고로 앞당기기':' (꺼 둬도 진행돼요)');}
+     if(W.wb){$('#eraBar').style.width=wbFrac()*100+'%';$('#eraTask').textContent=`${tn(wt)} 공사 중 · ${fmtDur(wbLeft())} 남음`+(wbAdsLeft()&&(window.DotAds||DEV)?' · 눌러서 광고로 앞당기기':' (꺼 둬도 진행돼요)');}
      else{$('#eraBar').style.width=frac*100+'%';$('#eraTask').textContent=ready?`목표 완료! ${tn(wt)}을(를) 세우세요 (${money(wt.fixed)})`:`목표 ${gd}/${gl.length} · ${nextG.t} (${fmt(nextG.cur)}/${fmt(nextG.n)}) · 눌러서 보기`;}
      $('#eraCard').classList.toggle('ready',ready);}
    else{$('#eraNext').textContent='마지막 시대';$('#eraBar').style.width=frac*100+'%';$('#eraTask').textContent=gd===gl.length?'미래 도시 완성!':`목표 ${gd}/${gl.length} · ${nextG.t} (${fmt(nextG.cur)}/${fmt(nextG.n)})`;$('#eraCard').classList.remove('ready');}}
