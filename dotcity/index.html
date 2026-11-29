@@ -2018,7 +2018,9 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     SP.E=[{},{},{},{},SP.bld,{}];for(const e of[0,1,2,3])SP.E[e]={[R]:[null],[C]:[null],[I]:[null]};
     const add=(e,k,L,sp)=>{(SP.E[e][k][L]=SP.E[e][k][L]||[]).push(sp);};
     const STRAW=['#c9a45a','#b8944e','#d1b06a','#a98a4a'],WOOD='#7a5233',HW='#f2ede0',TILE='#4e535e',STONE='#a9a49a';
-    const mk1=(H,fn,meta)=>{const pb=new PB(32,H),cx=16,cy=H-8;fn(pb,cx,cy);let m=meta&&meta(cx,cy);if(pb.torches){m=Object.assign({},m);m.torches=pb.torches;}return mk(pb,-16,16-H,true,m);};
+    const mk1=(H,fn,meta)=>{const pb=new PB(32,H),cx=16,cy=H-8;fn(pb,cx,cy);let m=meta&&meta(cx,cy);if(pb.torches){m=Object.assign({},m);m.torches=pb.torches;}
+      if(pb.crew){m=Object.assign({},m);m.crew={at:[cx,cy],ppl:pb.crew.map(([x,y,...r])=>[Math.round(x-cx),Math.round(y-cy),...r])};}return mk(pb,-16,16-H,true,m);};
+    const crewAt=(pb,x,y,act,pal=0,fl=0)=>{(pb.crew||(pb.crew=[])).push([x,y,act,pal,fl]);};   // a worker drawn live by crewAnim
     const mk2=(H,fn,meta)=>{const pb=new PB(64,H),cx=32,cy=H-16;fn(pb,cx,cy);let m=meta&&meta(cx,cy);if(pb.torches){m=Object.assign({},m);m.torches=pb.torches;}return mk(pb,-32,32-H,true,m);};
     const cone=(pb,cx,cy,r,h,hex)=>{for(let b=0;b<=h;b++){const rb=r*(1-b/h);if(rb<.5)break;pb.ell(cx,cy-b,rb,(dx,dy,x,y)=>col(hex,(dx<-.4?.12:dx<.25?0:-.26)+(b%3===0?-.06:0)+(hash(x,y,7)<.12?-.1:0)));}};
     const door=(pb,x,y,w,h)=>{for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)pb.put(x+xx,y-yy,[col('#2a1d14'),col(yy<h-1?'#ffb04a':'#d88a3a')]);};
@@ -2150,7 +2152,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     const trader=(pb,x,y,c)=>{pb.put(x,y,col('#3a3020'));pb.put(x,y-1,col(c));pb.put(x,y-2,col(c,-.1));pb.put(x,y-3,col('#e8b890'));pb.put(x,y-4,col('#2a1d14'));};
     const stall=(pb,x,y,cloth,s)=>{posts(pb,[[x-4,y-1],[x+4,y-1],[x,y+1]],8,'#5a3a22');
       pb.box({cx:x,cy:y,hw:4,h:3,L:(a)=>col('#8a5a34',(a|0)%2?-.08:0),R:()=>col('#8a5a34',-.3),T:(u,w,px,py)=>{const g=(Math.floor(u*3)+Math.floor(w*3)+s)%5;return col(['#b5543a','#e8e0c8','#c9a040','#9aa6b8','#7aa84a'][g],(px+py)%2?-.06:.04);}});
-      pb.roof(x,y-8,6,2,cloth);for(let k=-6;k<=6;k+=2)pb.put(x+k,y-8+Math.round(Math.abs(k)/2),col('#f2ede0',.05));trader(pb,x+5,y+2,['#c9a070','#8a6a44','#a8865a'][s%3]);};
+      pb.roof(x,y-8,6,2,cloth);for(let k=-6;k<=6;k+=2)pb.put(x+k,y-8+Math.round(Math.abs(k)/2),col('#f2ede0',.05));};
     const sack=(pb,x,y)=>{pb.ell(x,y,2,dx=>col('#d8c8a0',dx>0?-.2:0));pb.ell(x,y-2,1.5,dx=>col('#e8d8b0',dx>0?-.2:0));pb.put(x,y-3,col('#8a6a44'));};
     const CLOTH=['#c0503a','#3a6fa0','#d9a43a','#5a8a4a'];
     // 노점 (C1) and 장터 (C2), drawn to fill the lot. A stall is a striped cloth awning on four posts over a long plank table on
@@ -2522,7 +2524,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       {const[x,y]=P(13,2);stall(pb,x,y,CLOTH[v],v+1);}{const[x,y]=P(2,10);sack(pb,x,y);sack(pb,x+3,y+1);}
       if(v===2){const[x,y]=P(2,4);jar(pb,x,y,1,'#c4622e');jar(pb,x-3,y-1,.8,'#8a5a38');}
       const TL=[];{const[x,y]=P(1,1);torch(pb,x,y,9,TL);}pb.torches=TL;},
-      (cx,cy)=>({work:{k:'sell',at:[cx,cy],era:1,ppl:[[-3,6,'c',v],[3,6,'c',v+2],[-8,4,'k',v+1],[9,3,'c',v+1]]}})));
+      (cx,cy)=>({work:{k:'sell',at:[cx,cy],era:1,ppl:[[9,0,'v',v],[-3,6,'c',v],[3,6,'c',v+2],[-8,4,'k',v+1]]}})));
     // 청동 주조장 (I3): a long open shed on posts over the casting floor, a tall clay furnace glowing at the mouth, a crucible pouring
     // into a mould that glows orange, stacked ingots and mirrors, a charcoal heap and a smith; v0..v2 differ in the yard goods
     for(let v=0;v<3;v++)SP.b3.I.push(mk1(60,(pb,cx,cy)=>{const P=P1(cx,cy);yard(pb,cx,cy,'#7a6a4a',21+v);
@@ -2534,7 +2536,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         pb.ell(x,y-16,1.6,()=>col('#2a1a12'));for(let k=-1;k<=1;k++){pb.put(x+k-1,y-1,[col('#ff6a2a'),col('#ffd27a')]);pb.put(x+k-1,y-2,[col('#ff8a3a'),col('#ffe090')]);}
         pb.box({cx:x-6,cy:y+1,hw:2,h:2,L:()=>col('#8a6a44'),R:()=>col('#6a4a2a'),T:()=>col('#a87a50')});pb.line(x-5,y-1,x-2,y-2,col('#6a4428'));}       // bellows
       {const[x,y]=P(7,3);pb.box({cx:x,cy:y,hw:3,h:1,L:()=>col('#6a5a48'),R:()=>col('#4a3a2a'),T:(u,w)=>Math.abs(u-.5)<.3&&Math.abs(w-.5)<.25?[col('#ff8a2a'),col('#ffc060')]:col('#7a6a58')});   // the mould, glowing
-        trader(pb,x+5,y-1,'#8a6a44');pb.put(x+3,y-5,col('#5a5a5a'));pb.put(x+4,y-5,col('#6a6a6a'));pb.put(x+3,y-4,col('#4a4a4a'));pb.put(x+2,y-3,[col('#ff9a3a'),col('#ffe090')]);pb.put(x+2,y-2,[col('#ff8a2a'),col('#ffd070')]);}   // smith pouring from the crucible
+        crewAt(pb,x+5,y-1,'stoke',2);pb.put(x+3,y-5,col('#5a5a5a'));pb.put(x+4,y-5,col('#6a6a6a'));pb.put(x+3,y-4,col('#4a4a4a'));pb.put(x+2,y-3,[col('#ff9a3a'),col('#ffe090')]);pb.put(x+2,y-2,[col('#ff8a2a'),col('#ffd070')]);}   // smith pouring from the crucible
       for(let k=0;k<3;k++){const[x,y]=P(2+k*1.4,2);pb.put(Math.round(x),Math.round(y),col('#c88a3a',.2));pb.put(Math.round(x)+1,Math.round(y),col('#a86a2a'));pb.put(Math.round(x),Math.round(y)-1,col('#d89a4a',.25));}   // ingots
       if(v===1){const[x,y]=P(12,1);pb.ell(x,y,1.6,()=>col('#d8b050',.25));pb.ell(x+3,y-1,1.6,()=>col('#c9a040',.1));}
       if(v===2){const[x,y]=P(14,8);firewood(pb,x-2,y,4);}},
@@ -2567,7 +2569,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       {const[x,y]=P(8,2,11);rroof(pb,x,y,7,12,.6,TILE,{sweep:.35,lift:1.2});}
       {const[x,y]=P(13,1.5);for(let r=0;r<3;r++)for(let k=0;k<4;k++){const xx=x-3+k*2-r,yy=y-r*1.2+(k>>1);pb.put(xx,yy,col('#8a6238',.05));pb.put(xx+1,yy,col('#7a5233',-.1));pb.put(xx,yy-1,col('#c9a070',.1));}}
       {const[x,y]=P(3.5,4.5);pb.box({cx:x,cy:y,hw:4.5,h:2,L:()=>col(WOOD,.05),R:()=>col(WOOD,-.3),T:()=>col('#a37b4c')});maebyeong(pb,x-3,y-2,7,CELADON);maebyeong(pb,x,y-2.5,8,'#7aa890');maebyeong(pb,x+3,y-2,6,'#9ac8b0');}
-      {const[wx,wy]=P(3.5,10.5);pb.ell(wx,wy,2.2,(dx)=>col('#6a4a30',dx>0?-.2:0));for(let b=0;b<3;b++)pb.ell(wx,wy-1-b,1.2-b*.15,dx=>col('#c8986a',dx<-.3?.12:dx>.3?-.2:0));trader(pb,wx+3,wy+1,'#d8d0b8');}},
+      {const[wx,wy]=P(3.5,10.5);pb.ell(wx,wy,2.2,(dx)=>col('#6a4a30',dx>0?-.2:0));for(let b=0;b<3;b++)pb.ell(wx,wy-1-b,1.2-b*.15,dx=>col('#c8986a',dx<-.3?.12:dx>.3?-.2:0));crewAt(pb,wx+3,wy+1,'potter',1,1);}},
       (cx,cy)=>{const P=P1(cx,cy),a=P(11.5,3.5),b=P(11.5,5.9,1.5),t=P(11.5,13.1,7);return{em:[[t[0],t[1]-10,'smoke']],lights:[[a[0]-2,a[1]],[b[0]-2,b[1]]]};}));
     // v1 한지 공방: an open-fronted tiled workshop with the papermaker dipping the mould in the vat, sheets drying on two frames in
     // the sun, a rack of mulberry bark strips hanging to dry
@@ -2577,14 +2579,14 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       for(const[s2,t]of[[8,3.5],[4,7]]){const[x,y]=P(s2,t);
         for(let q=0;q<8;q++)for(let w=0;w<6;w++){const fr=q===0||q===7||w===0||w===5;pb.put(x-3+w,y-q-Math.round(w/2),fr?col('#7a5233',w===0?.1:-.05):col('#f6f3ea',(w<2?.03:-.03)+(q>5?.02:0)+((q+w)%5===0?-.03:0)));}
         pb.line(x+3,y,x+4,y+2,col('#5a3a22'));pb.line(x-3,y,x-4,y+1,col('#5a3a22'));}
-      {const[x,y]=P(3,12);pb.cyl(x,y,2.8,3,side('#7a5233'),(dx,dy)=>col('#9ac8d8',dy<0?.12:0));trader(pb,x+4,y+1,'#e8e0c8');pb.line(x+1,y-4,x+3,y-5,col('#8a6a44'));}},
+      {const[x,y]=P(3,12);pb.cyl(x,y,2.8,3,side('#7a5233'),(dx,dy)=>col('#9ac8d8',dy<0?.12:0));crewAt(pb,x+4,y+1,'dip',0,1);pb.line(x+1,y-4,x+3,y-5,col('#8a6a44'));}},
       (cx,cy)=>{const P=P1(cx,cy),h=P(11,11);return{lights:[[h[0]-3,h[1]-3]]};}));
     // v2 옹기 가마터: a kiln at the back, a drying rack of pale unfired pots, and four big glazed onggi with a wavy band
     SP.d3.push(mk1(58,(pb,cx,cy)=>{const P=P1(cx,cy);yard2(pb,cx,cy,'#b49a72',35);
       climbKiln(pb,P,13.5,9.5,2);
       {const[x,y]=P(5,12.5);pb.box({cx:x,cy:y,hw:4.5,h:1,L:()=>col(WOOD),R:()=>col(WOOD,-.3),T:()=>col('#a37b4c')});for(let k=0;k<3;k++){const xx=x-3+k*3;for(let b=0;b<4;b++)pb.ell(xx,y-1-b,1.3+Math.sin(b/3*Math.PI)*.5,dx=>col('#d0b890',dx<-.3?.1:dx>.4?-.2:0));}}
       for(const[s2,t,sc]of[[9.5,7,1.05],[4.5,7.5,.95],[10,2.5,1.1],[4.5,2.5,1.25]])onggiJar(pb,...P(s2,t),sc);
-      {const[x,y]=P(13,3);trader(pb,x,y,'#d8d0b8');}},
+      {const[x,y]=P(13,3);crewAt(pb,x,y,'carry',2);}},
       (cx,cy)=>{const P=P1(cx,cy),a=P(13.5,9.5),t=P(13.5,14.3,4);return{em:[[t[0],t[1]-10,'smoke']],lights:[[a[0]-2,a[1]]]};}));
     // 큰 가마터 (draft, 2x2): a kiln village. A long climbing kiln under a tiled roof up the back, a tiled workshop with two potters
     // at their wheels, racks of drying pots, a stand of finished celadon, onggi jars by the gate, woodpiles and a stoker feeding the fire
@@ -2598,16 +2600,16 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       for(const t of[4,12,20,27])for(const s2 of[20,28.5]){const[x,y]=P(s2,t);posts(pb,[[Math.round(x),Math.round(y)]],12+((t-4)/8|0)*3,'#5a3a22');}
       {const[x,y]=P(19.5,3.5,13.5);rroof(pb,x,y,10,25,.55,TILE,{sweep:.35,lift:1.5});}
       // stoker with a log at the bottom stoke hole, and the woodpile
-      {const[x,y]=P(20,4);trader(pb,x,y,'#c9a070');for(let k=0;k<4;k++)pb.put(x-1-k,y-2+(k>>1),col('#7a5233'));}
+      {const[x,y]=P(20,4);crewAt(pb,x,y,'stoke',3);for(let k=0;k<4;k++)pb.put(x-1-k,y-2+(k>>1),col('#7a5233'));}
       {const[x,y]=P(28,2);for(let r=0;r<4;r++)for(let k=0;k<6;k++){const xx=x-5+k*2-r,yy=y-r*1.2+(k>>1);pb.put(xx,yy,col('#8a6238',.05));pb.put(xx+1,yy,col('#7a5233',-.1));pb.put(xx,yy-1,col('#c9a070',.1));}}
       // the workshop with potters at their wheels on the veranda
       {const[x,y]=P(8,22);hanok(pb,x,y,8,6,61,false);giwa(pb,x,y-7,10.5,6);}
-      for(const[s2,t]of[[5,16],[10,16.5]]){const[x,y]=P(s2,t);pb.ell(x,y,2.2,(dx)=>col('#6a4a30',dx>0?-.2:0));for(let b=0;b<3;b++)pb.ell(x,y-1-b,1.3-b*.15,dx=>col('#c8986a',dx<-.3?.12:dx>.3?-.2:0));trader(pb,x+3,y+1,'#d8d0b8');}
+      for(const[s2,t]of[[5,16],[10,16.5]]){const[x,y]=P(s2,t);pb.ell(x,y,2.2,(dx)=>col('#6a4a30',dx>0?-.2:0));for(let b=0;b<3;b++)pb.ell(x,y-1-b,1.3-b*.15,dx=>col('#c8986a',dx<-.3?.12:dx>.3?-.2:0));crewAt(pb,x+3,y+1,'potter',1,1);}
       // racks of unfired pots drying, and a stand of finished celadon
       for(const t of[9,12])for(let k=0;k<4;k++){const[x,y]=P(5+k*2.8,t);pb.box({cx:x,cy:y,hw:1.6,h:1,L:()=>col(WOOD),R:()=>col(WOOD,-.3),T:()=>col('#a37b4c')});for(let b=0;b<3;b++)pb.ell(x,y-1-b,1+Math.sin(b/2*Math.PI)*.4,dx=>col('#d0b890',dx<-.3?.1:dx>.4?-.2:0));}
       {const[x,y]=P(12,4);pb.box({cx:x,cy:y,hw:5,h:2,L:()=>col(WOOD,.05),R:()=>col(WOOD,-.3),T:()=>col('#a37b4c')});maebyeong(pb,x-3,y-2,7,CELADON);maebyeong(pb,x,y-2.5,8,'#7aa890');maebyeong(pb,x+3,y-2,6,'#9ac8b0');}
       for(const[s2,t,sc]of[[4,3,1.1],[6,1.5,.9]])onggiJar(pb,...P(s2,t),sc);
-      {const[x,y]=P(17,8);trader(pb,x,y,'#e8e0c8');for(let k=0;k<3;k++)pb.put(x+2+k,y-5,col('#7a5233'));}},
+      {const[x,y]=P(17,8);crewAt(pb,x,y,'carry',0);for(let k=0;k<3;k++)pb.put(x+2+k,y-5,col('#7a5233'));}},
       (cx,cy)=>{const P=P2(cx,cy),a=P(24,6),b=P(24,8.8,1.6),t=P(24,25.6,12.2);return{em:[[t[0],t[1]-12,'smoke']],lights:[[a[0]-2,a[1]],[b[0]-2,b[1]]]};});}
     SP.d3.forEach(sp=>add(2,I,3,sp));
     SP.b3.R.forEach(sp=>add(1,R,3,sp));SP.b3.C.forEach(sp=>add(1,C,3,sp));SP.b3.I.forEach(sp=>add(1,I,3,sp));
@@ -5035,12 +5037,12 @@ function dnSprites(){if(SP.dnS)return SP.dnS;
     P(6,6,'#c0392b');P(6,7,'#c0392b');
     for(let y=7;y<13;y++){const w=1+Math.floor((y-7)*.7);for(let x=6-w;x<=7+w+2;x++)P(x+(y>10?1:0),y,x===6-w?'#a8302a':x>7+w?'#e05a3a':'#d0402e');}
     P(11,13,'#f2ede0');P(12,13,'#f2ede0');P(12,14,'#3a6fa0');const s=mk(pb,-7,-14);s.g=0;return s;})();
-  const wrestle=lean=>{const pb=new PB(20,18),P=(x,y,c)=>pb.put(x,y,col(c));const sk='#d89a6e',skd='#b07040',skl='#ecb88a';
-    const man=(ox,belt,f)=>{P(ox+2+f*lean,1,'#2a1d14');P(ox+3+f*lean,1,'#2a1d14');P(ox+2+f*lean,2,sk);P(ox+3+f*lean,2,skl);P(ox+2,3,skd);P(ox+3,3,sk);
-      for(let y=4;y<9;y++)for(let x=0;x<6;x++)P(ox+x+(y<6?f*(1+lean):0),y,x===0?skd:x===5?skd:x===1?skl:sk);
-      for(let x=0;x<6;x++){P(ox+x,9,'#f2ede0');P(ox+x,10,belt);}P(ox,11,'#f2ede0');P(ox+5,11,'#f2ede0');
-      for(let y=12;y<15;y++){P(ox,y,sk);P(ox+5,y,sk);}P(ox,15,skd);P(ox+5,15,skd);};
-    man(2,'#c0392b',1);man(11,'#2f5f9f',-1);for(let x=7;x<12;x++){P(x,5,sk);P(x,6,skd);}for(let x=6;x<13;x++)P(x,10,x<9?'#c0392b':'#2f5f9f');const s=mk(pb,-10,-16);s.g=0;return s;};
+  // the wrestlers: two of the town's own bare-chested figures (personSpr) gripping each other's belts, leaning in on the push frame
+  const wrestle=lean=>{const A=personSpr({bare:1,belt:'#c0392b',seed:11}),B=flipped(personSpr({bare:1,belt:'#2f5f9f',seed:22}));
+    const one=key=>{const cv=document.createElement('canvas');cv.width=20;cv.height=14;const g=cv.getContext('2d');g.drawImage(A[key],lean,0);g.drawImage(B[key],7-lean,0);
+      const nt=key==='n';g.fillStyle=nt?'#5a4a44':'#d89a6e';for(const[x,y]of[[8,6],[9,6],[10,6],[9,7],[8,7],[10,7]])g.fillRect(x,y,1,1);   // arms locked round each other
+      g.fillStyle=nt?'#4a2a2a':'#c0392b';g.fillRect(9,9,1,1);g.fillStyle=nt?'#2a2a3a':'#2f5f9f';g.fillRect(10,9,1,1);return cv;};
+    return{c:one('c'),n:one('n'),ox:-10,oy:-12,w:20,h:14,g:0};};
   const ox=(()=>{const pb=new PB(22,16),P=(x,y,c)=>pb.put(x,y,col(c));const O='#a8622c';
     for(let y=3;y<10;y++)for(let x=4;x<19;x++)pb.put(x,y,col(O,(y<5?.12:y>7?-.18:0)+(x>15?-.06:0)));
     for(const lx of[5,8,15,18])for(let k=0;k<5;k++)P(lx,10+k,k===4?'#2a1a10':'#6a3a1a');
@@ -6106,7 +6108,7 @@ function render(){scrQ.length=0;seasonGrass();
     else if(k>=K.RES&&k<=K.IND){const L=w.level[i];let sp=null;const ba=L>=2&&!w.build[i]?bigAt(x,y):-1;
       if(ba>=0){if(i===ba+N+1){const ax=ba%N,ay=ba/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,spb=FL(bigSprite(ba),ba);litNow=nightF>.01?litOf(ba):1;drawSpr(c,spb,asx,asy);litNow=1;emit(spb,asx,asy);extras(c,spb,asx,asy,blinkOn);fronts(ba,2);}}
       else if(w.build[i]>0){sp=w.te[i]<3?SP.consOldV[w.vari[i]%2]:SP.consV[w.vari[i]%3];drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);if(sp.crane)craneAnim(c,sp,sx,sy,i,blinkOn);}
-      else if(L>0){sp=FL(bldSprite(i),i);const lt=nightF>.01?litOf(i):1;litNow=lt;drawSpr(c,sp,sx,sy);litNow=1;emit(sp,sx,sy);if(nightF>.05&&lt)winGlow(c,sp,sx,sy);if(sp.torches)torchFlicker(c,sp,sx,sy);if(sp.work)workAnim(c,sp,sx,sy,i);if(sp.blink&&blinkOn)for(const[bx,by,bc]of sp.blink){c.fillStyle=bc;c.fillRect(sx+sp.ox+bx,sy+sp.oy+by,1,1);}}
+      else if(L>0){sp=FL(bldSprite(i),i);const lt=nightF>.01?litOf(i):1;litNow=lt;drawSpr(c,sp,sx,sy);litNow=1;emit(sp,sx,sy);if(nightF>.05&&lt)winGlow(c,sp,sx,sy);if(sp.torches)torchFlicker(c,sp,sx,sy);if(sp.work)workAnim(c,sp,sx,sy,i);if(sp.crew)crewAnim(c,sp.crew,sx+sp.ox+sp.crew.at[0],sy+sp.oy+sp.crew.at[1],sp.crew.fl?-1:1,0,i);if(sp.blink&&blinkOn)for(const[bx,by,bc]of sp.blink){c.fillStyle=bc;c.fillRect(sx+sp.ox+bx,sy+sp.oy+by,1,1);}}
       if(blinkOn&&!overlay){const top=sp?sy+sp.top-11:sy-4;const ic=!w.powered[i]?(W.era===0?SP.icoFire:W.era<3?SP.icoWater:SP.icoPow):!w.road[i]?SP.icoRoad:null;if(ic)c.drawImage(ic.c,sx-ic.w,top-ic.h,ic.w*2,ic.h*2);}}
     else if(k===K.PARK){const sp=FL(parkSprite(i),i),e=Math.min(5,w.te[i]),pt=e>=3&&e<=4?SP.parkTrees[0]:null,fl=W.flip[anc(i)];
       const tree=(j,back)=>{const[u0,v0,ts]=pt[j],u=fl?v0:u0,v=fl?u0:v0;if((u+v<.9)!==back)return;bendDX=Math.round(Math.sin(now/(stormy?420:1700)+x*.9+y*.45+j*1.7)*(stormy?2.6:.8)+(stormy?.9:0));drawSpr(c,treeLook(ts,x,y,j+7),sx+(u-v)*16,sy+(u+v)*8);bendDX=0;};
@@ -6161,7 +6163,7 @@ const DECO_ROT={1:2,3:2,4:4,5:2,6:4,7:2,9:2,10:2,12:2};let decoRot=0;
 function flipped(sp){if(sp._f)return sp._f;const fl=src=>{if(!src)return null;const cv=document.createElement('canvas');cv.width=src.width;cv.height=src.height;const g=cv.getContext('2d');g.translate(src.width,0);g.scale(-1,1);g.drawImage(src,0,0);return cv;};
   const mx=v=>v&&v.map(a=>[sp.w-1-a[0],...a.slice(1)]);
   const m1=v=>v&&[sp.w-1-v[0],...v.slice(1)];
-  return sp._f=Object.assign({},sp,{c:fl(sp.c),n:fl(sp.n),ox:-sp.ox-sp.w,sh:undefined,sil:null,id:0,_f:null,lights:mx(sp.lights),blink:mx(sp.blink),em:mx(sp.em),torches:mx(sp.torches),work:sp.work&&Object.assign({},sp.work,{at:m1(sp.work.at),fur:m1(sp.work.fur),fl:!sp.work.fl}),siren:m1(sp.siren),nose:m1(sp.nose),head:m1(sp.head),hub:m1(sp.hub)});}
+  return sp._f=Object.assign({},sp,{c:fl(sp.c),n:fl(sp.n),ox:-sp.ox-sp.w,sh:undefined,sil:null,id:0,_f:null,lights:mx(sp.lights),blink:mx(sp.blink),em:mx(sp.em),torches:mx(sp.torches),work:sp.work&&Object.assign({},sp.work,{at:m1(sp.work.at),fur:m1(sp.work.fur),fl:!sp.work.fl}),crew:sp.crew&&Object.assign({},sp.crew,{at:m1(sp.crew.at),fl:!sp.crew.fl}),siren:m1(sp.siren),nose:m1(sp.nose),head:m1(sp.head),hub:m1(sp.hub)});}
 // 건물 돌리기: any building can be mirrored (W.flip on its anchor tile); multi-tile ground art is mirrored with it
 const anc=i=>W.anchor[i]>=0?W.anchor[i]:i,FL=(sp,i)=>sp&&W.flip[anc(i)]?flipped(sp):sp;
 let buildFlip=0;const canTurn=t=>t&&!t.items&&t.kind>=K.POLICE&&t.kind!==K.WIND&&t.kind!==K.DECO&&t.kind!==K.AD;
@@ -6348,44 +6350,75 @@ function landmarkAnim(c,k,a,X,Y){const S=lmkSprites(),fl=!!W.flip[a],day=clockT>
 function workAnim(c,sp,sx,sy,i){const w=sp.work,f=w.fl?-1:1,X=sx+sp.ox,Y=sy+sp.oy,x0=X+w.at[0],y0=Y+w.at[1],nf=nightF*.85,ga=c.globalAlpha,
     P=(dx,dy,cl,a)=>{c.fillStyle=a==null?nightCss(cl,nf):nightCss(cl,nf,a);c.fillRect(x0+dx*f,y0+dy,1,1);},L=(dx,dy,cl,a)=>{c.fillStyle=`rgba(${rgbOf(cl).join(',')},${a==null?1:a})`;c.fillRect(x0+dx*f,y0+dy,1,1);},
     seed=hash(i%N,i/N|0,77),work=clockT>=6.5&&clockT<(w.k==='mortar'?18.5:21);
-  if(w.k==='sell'){sellAnim(w,P,seed,i);return;}
+  if(w.k==='sell'){sellAnim(c,w,x0,y0,f,seed,i);return;}
   if(w.k==='forge'){L(-4,-2,'#ff8a3a');L(-5,-2,'#ffb04a');if(!work)return;
-    const q=(now/520+seed*3)%1,up=q<.55;
-    for(const[dx,dy,cl]of[[-1,0,'#3a2a1a'],[1,0,'#3a2a1a'],[-1,-1,'#3a2a1a'],[1,-1,'#3a2a1a'],[-1,-2,'#6a5236'],[0,-2,'#6a5236'],[1,-2,'#6a5236'],
-      [-1,-3,'#b07a4a'],[0,-3,'#c98a54'],[1,-3,'#a8703f'],[-1,-4,'#b07a4a'],[0,-4,'#c98a54'],[1,-4,'#a8703f'],[-1,-5,'#e0aa7e'],[0,-5,'#d0986c'],[-1,-6,'#2a1d14'],[0,-6,'#2a1d14']])P(dx,dy,cl);
-    if(up){P(-2,-4,'#c98a54');P(-2,-5,'#c98a54');P(-2,-6,'#6a4428');P(-3,-7,'#6a4428');P(-3,-8,'#8a8a8a');P(-4,-8,'#6a6a6a');}
-    else{P(-2,-3,'#c98a54');P(-3,-3,'#c98a54');P(-4,-4,'#6a4428');P(-5,-3,'#8a8a8a');P(-5,-4,'#6a6a6a');
-      const t2=(q-.55)/.45;for(let k=0;k<5;k++){const a=k*1.25+seed*6,dx=Math.round(-4.5+Math.cos(a)*t2*6),dy=Math.round(-3-Math.abs(Math.sin(a))*t2*5+t2*t2*4);c.globalAlpha=ga*(1-t2);L(dx,dy,k%2?'#ffd27a':'#fff0a0');}c.globalAlpha=ga;}
+    const q=(now/520+seed*3)%1,up=q<.55;drawPerson(c,{body:'#8a6a44',pants:'#4a3a2a',pose:up?'hamUp':'hamDn',seed:(seed*97)|0},x0,y0,f>0);
+    if(!up){      const t2=(q-.55)/.45;for(let k=0;k<5;k++){const a=k*1.25+seed*6,dx=Math.round(-6+Math.cos(a)*t2*6),dy=Math.round(-3-Math.abs(Math.sin(a))*t2*5+t2*t2*4);c.globalAlpha=ga*(1-t2);L(dx,dy,k%2?'#ffd27a':'#fff0a0');}c.globalAlpha=ga;}
     return;}
   if(w.k==='pour'){const fx=X+w.fur[0],fy=Y+w.fur[1];for(let k=-2;k<=0;k++)for(const r of[1,2]){const v=hash(k,r,(now/110|0)+i);c.fillStyle=v<.33?'#ffd27a':v<.66?'#ff8a3a':'#ff6a2a';c.fillRect(fx+k*f-(f<0?0:0),fy-r,1,1);}
     const v=(now/90|0)%3;L(2,-3,['#ffe090','#ffb04a','#ff8a3a'][v]);L(2,-2,['#ff8a3a','#ffd070','#ffb04a'][v]);
     for(let k=0;k<3;k++){const q=(now/1400+k/3+seed)%1;c.globalAlpha=ga*(1-q);L(Math.round(Math.sin(q*9+k)*2),Math.round(-1-q*9),q<.4?'#fff0a0':'#ff8a3a');}c.globalAlpha=ga;return;}
   if(w.k==='mortar'){if(seed>.55)return;P(2,0,'#4a2e1a');P(3,0,'#5a3a22');P(4,0,'#4a2e1a');P(2,-1,'#6a4428');P(3,-1,'#7a5233');P(4,-1,'#6a4428');P(3,-2,'#efe6c8');
     if(!work)return;const q=(now/680+seed*5)%1,up=q<.5;
-    for(const[dx,dy,cl]of[[-1,0,'#3a2a1a'],[0,0,'#3a2a1a'],[-1,-1,'#d8c8a0'],[0,-1,'#d8c8a0'],[1,-1,'#c8b890'],[-1,-2,'#d8c8a0'],[0,-2,'#d8c8a0'],[1,-2,'#c8b890'],
-      [-1,-3,'#e8e0c8'],[0,-3,'#e8e0c8'],[1,-3,'#d8d0b8'],[-1,-4,'#e8e0c8'],[0,-4,'#e8e0c8'],[0,-5,'#e0aa7e'],[-1,-5,'#d0986c'],[-1,-6,'#2a1d14'],[0,-6,'#2a1d14'],[-2,-6,'#2a1d14']])P(dx,dy,cl);
-    if(up){P(1,-4,'#e8e0c8');P(2,-5,'#e0aa7e');for(let k=4;k<=10;k++)P(3,-k,'#9a7448');}
-    else{P(1,-3,'#e8e0c8');P(2,-3,'#e0aa7e');for(let k=2;k<=8;k++)P(3,-k,'#9a7448');if(q<.62){c.globalAlpha=ga*.7;L(1,-3,'#efe6c8');L(5,-3,'#efe6c8');c.globalAlpha=ga;}}}}
+    drawPerson(c,{body:'#e8dcc0',pants:'#8a7a62',pose:up?'pesUp':'pesDn',seed:(seed*89)|0,tie:'#c0392b'},x0+(-1)*f,y0+1,f<0);
+    if(!up&&q<.62){c.globalAlpha=ga*.7;L(1,-3,'#efe6c8');L(5,-3,'#efe6c8');c.globalAlpha=ga;}}}
+// One look for every person in town: the street walker's 5x9 figure (hair, face, shirt with arms, trousers, shoes), here in
+// working poses for the people drawn over buildings: sellers calling out, customers with baskets, smiths, potters, stokers and
+// the 단오 wrestlers. personSpr(o) builds (and caches) one frame; o.pose is one of stand, call, point, basket, hamUp, hamDn,
+// pesUp, pesDn, sit, sit2, carry, bend, kid; o.bare draws a bare-chested wrestler with white shorts and a coloured belt.
+const PS_HAIR=['#2a1d14','#4a2e1a','#151318','#3a2a1a','#2a1d14','#5a3a22'],PS_SKIN=['#f0c49a','#e0aa7e','#c98e62','#f6d2b0'],psCache=new Map();
+function personSpr(o){const key=JSON.stringify(o);let sp=psCache.get(key);if(sp)return sp;
+  const hs=o.seed|0,hairC=o.hair||PS_HAIR[hs%PS_HAIR.length],skinC=PS_SKIN[(hs>>2)%PS_SKIN.length],body=o.bare?skinC:o.body,pants=o.bare?'#f2ede0':(o.pants||'#3e3530');
+  const hair=col(hairC),skin=col(skinC),skinD=col(skinC,-.18),sh=col(body),shD=col(body,-.22),shL=col(body,.14),pa=col(pants),paD=col(pants,-.25),shoe=col('#1e1a1a'),
+    wood=col('#7a5233'),iron=col('#6a6a72'),ironL=col('#9a9aa4');
+  const pb=new PB(12,14),Y=2,X=3,P=(x,y,c)=>pb.put(X+x,Y+y,c),pose=o.pose||'stand',kid=pose==='kid',dn=pose==='sit'||pose==='sit2'?2:pose==='bend'?1:0,bx=pose==='bend'?1:0;
+  const head=(ox,oy)=>{P(2+ox,1+oy,hair);P(3+ox,1+oy,hair);P(4+ox,1+oy,hair);P(2+ox,2+oy,hair);P(3+ox,2+oy,skin);P(4+ox,2+oy,skin);P(2+ox,3+oy,skinD);P(3+ox,3+oy,skin);P(4+ox,3+oy,skin);
+    if(o.tie)P(5+ox,1+oy,col(o.tie));if(o.hat){for(let x=1;x<=5;x++)P(x+ox,1+oy,col(o.hat));P(3+ox,0+oy,col(o.hat,-.15));}};
+  if(kid){head(0,3);for(let x=2;x<=4;x++){P(x,7,x===2?shL:sh);P(x,8,x===4?shD:sh);}P(1,8,skin);P(5,8,skin);P(2,9,pa);P(4,9,paD);P(2,10,shoe);P(4,10,shoe);}
+  else{
+    head(bx,dn);
+    for(let x=1;x<=5;x++)P(x+bx,4+dn,x===1||x===5?shD:x===2?shL:sh);P(1+bx,5+dn,shD);P(2+bx,5+dn,shL);P(3+bx,5+dn,sh);P(4+bx,5+dn,sh);P(5+bx,5+dn,shD);
+    if(!o.bare){P(2,6+dn,sh);P(3,6+dn,sh);P(4,6+dn,shD);}
+    if(o.bare){P(2,6,skin);P(3,6,skin);P(4,6,skinD);for(let x=1;x<=5;x++){P(x,7,col(o.belt||'#c0392b',x===5?-.2:0));P(x,8,col('#f2ede0',x===5?-.15:0));}P(1,9,skin);P(5,9,skinD);P(1,10,shoe);P(5,10,shoe);}
+    else if(dn===2){for(let x=2;x<=5;x++)P(x,8,x===5?paD:pa);P(6,8,pa);P(6,9,paD);P(7,10,shoe);P(6,10,shoe);}   // seated, knees forward
+    else{P(2,7,pa);P(3,7,pa);P(4,7,paD);P(2,8,pa);P(4,8,paD);P(2,9,shoe);P(4,9,shoe);}
+    const L=()=>P(1+bx,6+dn,skin),Rdown=()=>P(5+bx,6+dn,skin);
+    if(pose==='stand'||pose==='bend'){L();Rdown();}
+    if(pose==='call'){L();P(6,3,skin);P(6,2,skin);P(6,1,skin);const it=o.item||'#c9d2dc';P(6,0,col(it));P(7,0,col(it));P(6,-1,col(it,.15));P(7,-1,col(it,-.2));}
+    if(pose==='point'){L();P(6,4,sh);P(7,4,skin);P(8,4,skin);}
+    if(pose==='basket'){P(1,6,skin);P(0,6,col('#a37b4c'));P(-1,6,col('#a37b4c',-.15));P(0,7,col('#8a6238'));P(-1,7,col('#8a6238',-.2));P(0,5,col(o.item||'#c9a070'));Rdown();}
+    if(pose==='hamUp'){L();P(6,3,skin);P(6,2,skin);P(7,1,wood);P(7,0,wood);P(6,-1,iron);P(7,-1,ironL);P(8,-1,iron);}
+    if(pose==='hamDn'){L();P(6,5,skin);P(7,6,skin);P(8,6,wood);P(9,6,wood);P(9,7,iron);P(10,7,ironL);P(9,8,iron);}
+    if(pose==='pesUp'){P(6,3,skin);P(1,4,skin);for(let k=-1;k<=6;k++)P(7,k,col('#9a7448',k%3?0:-.1));}
+    if(pose==='pesDn'){P(6,6,skin);P(1,6,skin);for(let k=3;k<=10;k++)P(7,k,col('#9a7448',k%3?0:-.1));}
+    if(pose==='sit'||pose==='sit2'){const u=pose==='sit2'?1:0;P(6,5+dn-u,skin);P(7,6+dn-u,skin);P(1,6+dn,skin);}
+    if(pose==='carry'){const it=o.item||'#8a5a34';P(1,5,skin);P(5,5,skin);for(let x=2;x<=4;x++){P(x,5,col(it));P(x,6,col(it,-.15));}}
+    if(pose==='bend'&&o.item){P(6,7,col(o.item));P(7,7,col(o.item,-.2));}}
+  sp=mk(pb,-X-3,-Y-10);sp.g=0;psCache.set(key,sp);return sp;}
+function drawPerson(c,o,x,y,fl){const sp=personSpr(o);drawSpr(c,fl?flipped(sp):sp,Math.round(x),Math.round(y));}
 // traders at the stone-age trading posts and bronze-age markets, by day: the seller ('v') beside the counter now and then holds up
-// a fish, a pot or a mirror to call out, customers ('c') stand with a basket on the arm, lean in and point at the goods, and a child
-// ('k') fidgets next to its mother. Who is out changes from lot to lot; at night the stalls stand empty.
-const SELL_WEAR=[['#8a6a44','#a07850','#6a5236','#9a7a52'],['#e8dcc0','#c0503a','#3a6fa0','#d9a43a']],SELL_HAIR=['#2a1d14','#3a2a1a','#1e1612','#4a3220'];
-function sellAnim(w,P,seed,i){if(clockT<7||clockT>=19.5)return;const wear=SELL_WEAR[w.era?1:0];
+// a fish, a pot or a mirror to call out, customers ('c') stand with a basket on the arm and lean in to point at the goods, and a
+// child ('k') fidgets next to its mother. Who is out changes from lot to lot; at night the stalls stand empty.
+const SELL_WEAR=[['#c9a070','#d8b880','#a8865a','#e0c890'],['#e8dcc0','#c0503a','#3a6fa0','#d9a43a']],SELL_PANTS=[['#5a4430','#6a5236','#4a3a2a'],['#8a7a62','#6a5236','#5a4a3a']];
+function sellAnim(c,w,X0,Y0,f,seed,i){if(clockT<7||clockT>=19.5)return;const e=w.era?1:0,wear=SELL_WEAR[e];
   w.ppl.forEach(([dx,dy,role,pal],n)=>{const s2=hash(i%N+n*7,(i/N|0)+n*3,91);if(role!=='v'&&s2<.3)return;
-    const cl=wear[pal%wear.length],hair=SELL_HAIR[(pal+n)%4],skin=s2<.5?'#e0aa7e':'#c98a5a',kid=role==='k',H=kid?4:6,
-      q=(now/(role==='v'?2400:3100)+s2*7)%1,lean=role==='c'&&q>.55&&q<.8?1:0,X=dx+lean*(dx<0?1:-1),Y=dy;
-    // legs, body, head, hair (a child is two rows shorter)
-    P(X,Y,'#3a2a1a');P(X+2,Y,'#3a2a1a');if(!kid){P(X,Y-1,skin);P(X+2,Y-1,skin);}
-    for(let r=0;r<(kid?2:3);r++)for(let k=0;k<3;k++)P(X+k,Y-(kid?1:2)-r,cl);P(X+2,Y-(kid?1:2),'#2a1d14');
-    P(X,Y-H,skin);P(X+1,Y-H,skin);P(X,Y-H-1,skin);P(X+1,Y-H-1,skin);P(X+1,Y-H,'#2a1d14');
-    P(X-1,Y-H-1,hair);P(X,Y-H-2,hair);P(X+1,Y-H-2,hair);P(X+2,Y-H-1,hair);if(w.era&&role!=='k'&&pal%2)P(X+2,Y-H-2,'#c0503a');   // a red hair tie in the bronze age
-    if(role==='v'){const up=q<.35;   // the seller calls out with something raised
-      if(up){P(X+3,Y-4,skin);P(X+3,Y-5,skin);P(X+3,Y-6,skin);const it=w.era?['#d9a43a','#9a6a48','#c0503a'][pal%3]:['#c9d2dc','#9a6a48','#a07850'][pal%3];P(X+3,Y-7,it);P(X+4,Y-7,it);P(X+3,Y-8,it);}
-      else{P(X+3,Y-3,skin);P(X+3,Y-2,skin);}P(X-1,Y-3,skin);
-      if(up&&q>.08&&q<.28){P(X+2,Y-H-3,'#ffffff',.55);P(X+4,Y-H-3,'#ffffff',.55);}}   // a little shout
-    else if(role==='c'){P(X-1,Y-3,skin);P(X-2,Y-2,'#a37b4c');P(X-1,Y-2,'#a37b4c');P(X-2,Y-3,'#c9a070');   // basket on the arm
-      if(lean){P(X+3,Y-4,skin);P(X+4,Y-4,skin);}else P(X+3,Y-3,skin);}
-    else{if(q<.5)P(X-1,Y-2-((q*8|0)%2),skin);else P(X+3,Y-2,skin);}});}
+    const q=(now/(role==='v'?2400:3100)+s2*7)%1;let pose='stand',item;
+    if(role==='v'){pose=q<.35?'call':'stand';item=e?['#d9a43a','#9a6a48','#c0503a'][pal%3]:['#c9d2dc','#9a6a48','#a07850'][pal%3];}
+    else if(role==='c')pose=q>.55&&q<.8?'point':'basket';else pose='kid';
+    const o={body:wear[pal%wear.length],pants:SELL_PANTS[e][(pal+n)%3],pose,item,seed:((s2*997)|0)+n,tie:e&&role!=='k'&&pal%2?'#c0392b':undefined};
+    drawPerson(c,o,X0+dx*f,Y0+dy,(f<0)!==(dx>0&&role!=='v'));});}
+// people at work in the dynasty workshops and the bronze foundry, drawn over the building by day: w.ppl entries are
+// [dx,dy,act,palette]; act is hammer, pound, potter, stoke, dip, carry or idle.
+const CREW_WEAR=[['#f2ede0','#e8dcc0','#d8d0b8','#c8b896'],['#8a7a62','#6a5a4a','#5a4a3a']];
+function crewAnim(c,w,X0,Y0,f,seed,i){if(clockT<6.5||clockT>=20)return;
+  w.ppl.forEach(([dx,dy,act,pal,fl],n)=>{const s2=hash(i%N+n*5,(i/N|0)+n,93),body=CREW_WEAR[0][(pal|0)%4],pants=CREW_WEAR[1][(pal|0)%3];let pose='stand',item;
+    if(act==='hammer')pose=(now/520+s2*3)%1<.55?'hamUp':'hamDn';
+    else if(act==='pound')pose=(now/680+s2*5)%1<.5?'pesUp':'pesDn';
+    else if(act==='potter')pose=(now/400+s2)%1<.5?'sit':'sit2';
+    else if(act==='stoke'){const q=(now/2200+s2*4)%1;pose=q<.5?'bend':'stand';item='#7a5233';}
+    else if(act==='dip'){const q=(now/1800+s2*4)%1;pose=q<.45?'bend':'stand';item='#f6f3ea';}
+    else if(act==='carry'){pose='carry';item=['#8a5a34','#9ac8b0','#c4622e'][(pal|0)%3];}
+    drawPerson(c,{body,pants,pose,item,seed:((s2*991)|0)+n,hat:act==='potter'||act==='idle'?undefined:undefined},X0+dx*f,Y0+dy,(f<0)!==!!fl);});}
 // torch flames flicker: a tip that leaps and sways over the static flame, brighter at night, with a rising spark now and then
 function torchFlicker(c,sp,x,y){const ga=c.globalAlpha;for(const[lx,ly]of sp.torches){const X=Math.round(x+sp.ox+lx),Y=Math.round(y+sp.oy+ly),q=now/95+lx*1.7+ly*.9,h=Math.sin(q)+Math.sin(q*2.3+1)*.6;
     if(nightF>.05){c.globalCompositeOperation='lighter';c.globalAlpha=ga*nightF*(.42+.08*h);c.drawImage(glowTexOf('warm'),X-24,Y-10);c.globalCompositeOperation='source-over';c.globalAlpha=ga;}
