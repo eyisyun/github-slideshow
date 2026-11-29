@@ -2767,7 +2767,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     SP.walker=walker;
     SP.veh=[['#8a6a44','#a8865a','#6a5236','#c9a070'].map(b=>walker(b)),
       [...['#e8e0c8','#c9b896'].map(b=>walker(b)),handCart(),handCart('#c9b896')],
-      [...['#f2ede0','#e8e4dc','#3a5a8a'].map(b=>walker(b)),OX4.traffic(1,'#a8622c','#f2ede0','#8a7a62'),OX4.traffic(2,'#6a4026','#e8e4dc','#5a4a3a'),palanquin()],
+      [...['#f2ede0','#e8e4dc','#3a5a8a','#d8d0b8','#c8d8e8','#e8d8b8','#f0d0c8','#d8e8c8'].map(b=>walker(b)),OX4.traffic(1,'#a8622c','#f2ede0','#8a7a62'),palanquin()],   // mostly people on foot; one ox cart in ten
       [carVintage('#2a2a30'),carVintage('#5a2a2a'),carVintage('#2f4a3a'),...['#3a3a4a','#6a4a3a'].map(b=>walker(b))],
       [...SP.car,walker('#2a2e3a','#2a2e3a'),walker('#d9463b'),walker('#f2ede0','#3a5a8a'),walker('#f2c140','#3a3a42'),walker('#5a8a6a','#e8e4dc')]];
     SP.icoFire=mk(bitmapPB(["..#.",".##.","####",".##."],{'#':'#ff8a2a'},'#2a1005'),-2,0,false);
@@ -4778,7 +4778,7 @@ function cartPos(c){const p=c.path,a=p[Math.min(c.i,p.length-1)],b=p[Math.min(c.
   const d=dx>0?0:dy>0?1:dx<0?2:dy<0?3:(c.d||0);c.d=d;const lx=-DIRS[d][1],ly=DIRS[d][0];   // down the middle, or pulled over onto the verge while another cart passes
   const L=c.lat||0;c.fx=ax+dx*c.t+lx*L;c.fy=ay+dy*c.t+ly*L;}
 function stepOx(dt){if(W.era!==1){if(oxCarts.length||farmers.length){oxCarts=[];farmers=[];}return;}if(!dt)return;if(dolBusy()&&oxCarts.length)oxCarts=[];
-  if((oxAcc+=dt)>2.5){oxAcc=0;let mk=0;for(let i=0;i<N*N;i++)if(W.kind[i]===K.COM&&isBld(i))mk++;const want=mk?Math.min(5,1+Math.floor(mk/3)):0;
+  if((oxAcc+=dt)>2.5){oxAcc=0;let mk=0;for(let i=0;i<N*N;i++)if(W.kind[i]===K.COM&&isBld(i))mk++;const want=mk?Math.min(3,1+Math.floor(mk/6)):0;   // a few carts at a time, so the streets stay calm
     if(dolBusy()){}else if(oxCarts.length<want){const c=newCartTrip();if(c)oxCarts.push(c);}else if(oxCarts.length>want&&!seasonPreview)oxCarts.pop();
     // farmers: planting in spring, reaping in early autumn, carrying sheaves after; a few at a time on the paddies
     const m=farmMonth(),pose=m>=3&&m<6?'plant':m>=8&&m<10?'reap':m>=10&&m<11.5?'sheaf':null,fs=[];
@@ -5051,10 +5051,17 @@ function dnSprites(){if(SP.dnS)return SP.dnS;
     for(let y=3;y<7;y++)for(let x=8;x<15;x++)P(x,y,y===3?'#e05a4a':'#c0392b');for(let x=8;x<15;x+=2)P(x,7,'#f2c140');
     for(let k=0;k<7;k++)P(2+k%2,2+k,['#e04a6a','#f2c140','#ffffff','#e04a6a','#7ac25a','#f2c140','#ffffff'][k]);
     P(19,4,'#6a3a1a');P(20,5,'#6a3a1a');P(20,6,'#2a1a10');const s=mk(pb,-11,-14);s.g=0;return s;})();
-  const masked=(face,coat,ph)=>{const pb=new PB(14,15),P=(x,y,c)=>pb.put(x,y,col(c));P(5,0,'#2a1d14');P(6,0,'#2a1d14');P(7,0,'#2a1d14');
-    for(let y=1;y<4;y++)for(let x=5;x<8;x++)P(x,y,face);P(5,2,'#2a1d14');P(7,2,'#2a1d14');P(6,3,'#c0392b');
-    for(let y=4;y<11;y++)for(let x=4;x<9;x++)P(x,y,coat);const up=ph?-1:1;for(let k=0;k<5;k++){P(3-k,5+up*k*.6|0,'#f2ede0');P(9+k,5-up*k*.6|0,'#f2ede0');}
-    P(5,11,'#2a1d14');P(7,11,'#2a1d14');const s=mk(pb,-6,-11);s.g=0;return s;};
+  // mask dancers (탈춤): the town's own figure (personSpr) in a long coat, a painted mask over the face with a black hood, and long
+  // white sleeves (한삼) flung out from the shoulders, one up and one down, swapping on the other frame
+  const masked=(face,coat,ph)=>{const base=personSpr({body:coat,pants:coat===face?'#d8d0c0':'#2a3a5a',seed:coat===face?5:9});
+    const one=key=>{const nt=key==='n',cv=document.createElement('canvas');cv.width=20;cv.height=15;const g=cv.getContext('2d');g.drawImage(base[key],4,1);
+      const C=(x,y,c)=>{g.fillStyle=nt?mixHex(c,'#101830',.55):c;g.fillRect(x,y,1,1);};
+      for(let y=4;y<=6;y++)for(let x=9;x<=11;x++)C(x,y,face);C(9,5,'#1e1a1a');C(11,5,'#1e1a1a');C(10,6,'#c0392b');C(9,4,face==='#f4f0e6'?'#e8a0a0':'#f2c140');   // the mask
+      for(let x=8;x<=12;x++)C(x,3,'#1e1a1a');C(8,4,'#1e1a1a');C(12,4,'#1e1a1a');                                                                    // black hood
+      const up=ph?-1:1,W0='#f6f3ea',W1='#d8d4c8';
+      for(let k=0;k<5;k++){const ly=7-Math.round(up*k*.7),ry=7+Math.round(up*k*.7);C(7-k,ly,k%2?W1:W0);C(7-k,ly+1,W1);C(13+k,ry,k%2?W1:W0);C(13+k,ry+1,W1);}   // 한삼 sleeves
+      return cv;};
+    return{c:one('c'),n:one('n'),ox:-10,oy:-12,w:20,h:15,g:0};};
   // ground: the tree's shade, the trodden patch under the swing, the raised sand ring with straw bales
   const g=document.createElement('canvas');g.width=200;g.height=90;const gx=g.getContext('2d'),G0=[100,30],P=(x,y,cl)=>{gx.fillStyle=cl;gx.fillRect(Math.round(G0[0]+x),Math.round(G0[1]+y),1,1);};
   gx.fillStyle='rgba(20,40,20,.25)';gx.beginPath();gx.ellipse(G0[0]-38,G0[1]-6,30,11,0,0,6.3);gx.fill();
