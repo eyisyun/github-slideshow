@@ -484,7 +484,8 @@ if(LANG==='en'){document.documentElement.lang='en';
 /* ================================================================
    DOT CITY — pixel isometric city builder
    ================================================================ */
-const N=64, SLAB=12;
+const N=96, SLAB=12;   // map size; saves from the old 64x64 map are moved into the middle on load (see deserialize)
+const O64=(N-64)>>1;   // offset of the old 64x64 layout (starter towns, migrated saves) inside the bigger map
 const K={NONE:0,ROAD:1,RES:2,COM:3,IND:4,PARK:5,POLICE:6,WIND:7,COAL:8,FIRE:9,SCHOOL:10,HALL:11,STADIUM:12,TOWER:13,FIREPIT:14,WELL:15,DOLMEN:16,MOUND:17,PALACE:18,STATION:19,ELEV:20,HOSP:21,PORT:22,RAIL:23,DEPOT:24,DECO:25,AIRPORT:26,THEME:27,AD:28,YEOK:29,CHIEF:30,JEONG:31,DISC:32};
 const SIZE={[K.COAL]:2,[K.SCHOOL]:2,[K.HALL]:2,[K.STADIUM]:3,[K.DOLMEN]:2,[K.MOUND]:2,[K.PALACE]:2,[K.STATION]:2,[K.ELEV]:2,[K.AIRPORT]:5,[K.THEME]:3,[K.AD]:2,[K.DEPOT]:2,[K.PORT]:2,[K.YEOK]:2,[K.CHIEF]:3,[K.JEONG]:3,[K.DISC]:2};const sizeOf=k=>SIZE[k]||1;
 const rootOf=i=>W.anchor[i]>=0?W.anchor[i]:i,isRoot=i=>W.anchor[i]===i||W.anchor[i]<0;
@@ -3517,11 +3518,11 @@ function blankWorld(seed){const NN=N*N;return{wb:null,savedAt:0,seed,name:tr('�
 function vnoise(r,cell){const gs=Math.ceil(N/cell)+2,g=new Float32Array(gs*gs);for(let i=0;i<g.length;i++)g[i]=r();
   return(x,y)=>{const fx=x/cell,fy=y/cell,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
     const a=g[iy*gs+ix],b=g[iy*gs+ix+1],c=g[(iy+1)*gs+ix],d=g[(iy+1)*gs+ix+1];return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy;};}
-function genTerrain(w){const r=mulberry(w.seed);const n1=vnoise(r,16),n2=vnoise(r,7),n3=vnoise(r,3),nf=vnoise(r,9);
-  const rb=N*.8+(r()-.5)*3,ph=r()*6.28,ph2=r()*6.28;
+function genTerrain(w,riv){const r=mulberry(w.seed);const n1=vnoise(r,16),n2=vnoise(r,7),n3=vnoise(r,3),nf=vnoise(r,9);
+  let rb=N*.8+(r()-.5)*3,ph=r()*6.28,ph2=r()*6.28,rx=0;if(riv)({rb,ph,ph2,rx}=riv);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,e=n1(x,y)*.6+n2(x,y)*.3+n3(x,y)*.1,dx=(x-N/2)/(N/2),dy=(y-N/2)/(N/2),dist=Math.hypot(dx,dy);
     let water=x+y<N*.3+(n2(x,y)-.5)*12;
-    const ry=rb+Math.sin(x/8+ph)*3.2+Math.sin(x/3.3+ph2)*1.1;if(Math.abs(y+.5-ry)<1.1+n3(x,y)*1.3)water=true;
+    const ry=rb+Math.sin((x-rx)/8+ph)*3.2+Math.sin((x-rx)/3.3+ph2)*1.1;if(Math.abs(y+.5-ry)<1.1+n3(x,y)*1.3)water=true;
     if(e<.34&&dist>.55)water=true;
     w.terrain[i]=water?1:0;}
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(w.terrain[i]===1)continue;
@@ -3562,24 +3563,24 @@ function clearTile(x,y){const w=W,i=idx(x,y),an=w.anchor[i]>=0?w.anchor[i]:i;del
 
 function starterStone(){const w=W;w.era=0;w.eraStart=0;w.cmEra=0;
   const road=(x,y)=>{if(inb(x,y)&&w.terrain[idx(x,y)]!==1)placeRaw(K.ROAD,x,y);};
-  for(let x=27;x<=37;x++)road(x,32);for(let y=28;y<=36;y++)road(32,y);
+  for(let x=27;x<=37;x++)road(x+O64,32+O64);for(let y=28;y<=36;y++)road(32+O64,y+O64);
   const free=(x,y)=>inb(x,y)&&w.kind[idx(x,y)]===0&&w.terrain[idx(x,y)]!==1;
-  [[31,31],[33,33]].forEach(([x,y])=>free(x,y)&&placeRaw(K.FIREPIT,x,y));
-  for(let y=27;y<=37;y++)for(let x=26;x<=38;x++){if(!free(x,y)||Math.hypot(x-32,y-32)>3.6)continue;let near=false;
+  [[31,31],[33,33]].forEach(([x,y])=>free(x+O64,y+O64)&&placeRaw(K.FIREPIT,x+O64,y+O64));
+  for(let y=27+O64;y<=37+O64;y++)for(let x=26+O64;x<=38+O64;x++){if(!free(x,y)||Math.hypot(x-32-O64,y-32-O64)>3.6)continue;let near=false;
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(x+dx,y+dy)&&w.kind[idx(x+dx,y+dy)]===K.ROAD)near=true;if(!near)continue;
-    placeRaw(x>=34&&y>=33?K.IND:x>=33&&y<=31?K.COM:K.RES,x,y);}
+    placeRaw(x>=34+O64&&y>=33+O64?K.IND:x>=33+O64&&y<=31+O64?K.COM:K.RES,x,y);}
   recompute();for(let d=0;d<30*2;d++)simDay(true);
   w.month=0;w.day=0;w.cm=0;w.cmEra=0;w.ct=0;w.funds=150;w.lastNet=0;w.adv={};w.ms=MS.filter(m=>w.st.pop>=m[0]).length;}
 function starter(){const w=W;w.era=4;
   const road=(x,y)=>{if(inb(x,y)&&w.terrain[idx(x,y)]!==1)placeRaw(K.ROAD,x,y);};
-  const h=(y,a,b)=>{for(let x=a;x<=b;x++)road(x,y);},v=(x,a,b)=>{for(let y=a;y<=b;y++)road(x,y);};
+  const h=(y,a,b)=>{for(let x=a;x<=b;x++)road(x+O64,y+O64);},v=(x,a,b)=>{for(let y=a;y<=b;y++)road(x+O64,y+O64);};
   h(32,25,39);v(31,27,37);h(28,29,33);
   const free=(x,y)=>inb(x,y)&&w.kind[idx(x,y)]===0&&w.terrain[idx(x,y)]!==1;
-  [[24,32],[24,31],[24,33]].forEach(([x,y])=>free(x,y)&&placeRaw(K.WIND,x,y));
-  [[30,30]].forEach(([x,y])=>free(x,y)&&placeRaw(K.PARK,x,y));
-  for(let y=26;y<=38;y++)for(let x=24;x<=40;x++){if(!free(x,y))continue;let near=false;
+  [[24,32],[24,31],[24,33]].forEach(([x,y])=>free(x+O64,y+O64)&&placeRaw(K.WIND,x+O64,y+O64));
+  [[30,30]].forEach(([x,y])=>free(x+O64,y+O64)&&placeRaw(K.PARK,x+O64,y+O64));
+  for(let y=26+O64;y<=38+O64;y++)for(let x=24+O64;x<=40+O64;x++){if(!free(x,y))continue;let near=false;
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(x+dx,y+dy)&&w.kind[idx(x+dx,y+dy)]===K.ROAD)near=true;if(!near)continue;
-    const k=x>=36?K.IND:(x>=32&&y>=31&&y<=33)?K.COM:K.RES;placeRaw(k,x,y);}
+    const k=x>=36+O64?K.IND:(x>=32+O64&&y>=31+O64&&y<=33+O64)?K.COM:K.RES;placeRaw(k,x,y);}
   recompute();for(let d=0;d<30*5;d++)simDay(true);
   w.month=0;w.day=0;w.cm=0;w.cmEra=0;w.ct=0;w.funds=15000;w.lastNet=0;w.adv={};const p=w.st.pop;w.ms=MS.filter(m=>p>=m[0]).length;}
 
@@ -3762,16 +3763,33 @@ function rankName(){return ERAS[W.era].short;}
 const KEY='dotcity.save.v1';
 function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);}
 function unb64(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
-function serialize(){const w=W;return JSON.stringify({v:1,seed:w.seed,name:w.name,funds:w.funds,month:w.month,day:w.day,cm:w.cm,cmEra:w.cmEra,ct:w.ct,tax:w.tax,tod:w.tod,ms:w.ms,adv:w.adv,wb:w.wb,savedAt:Date.now(),lastNet:w.lastNet,unl:w.unl,era:w.era,eraStart:w.eraStart,
+function serialize(){const w=W;return JSON.stringify({v:1,n:N,seed:w.seed,name:w.name,funds:w.funds,month:w.month,day:w.day,cm:w.cm,cmEra:w.cmEra,ct:w.ct,tax:w.tax,tod:w.tod,ms:w.ms,adv:w.adv,wb:w.wb,savedAt:Date.now(),lastNet:w.lastNet,unl:w.unl,era:w.era,eraStart:w.eraStart,
   labels:w.labels,own:w.own,fsel:w.fsel,wx:w.wx,wxEnd:w.wxEnd,snow:w.snow,ev:w.ev,fun:w.fun,
   a:{terrain:b64(w.terrain),rail:b64(w.rail),flip:b64(w.flip),trees:b64(w.trees),kind:b64(w.kind),level:b64(w.level),vari:b64(w.vari),build:b64(w.build),fire:b64(w.fire),te:b64(w.te),anchor:b64(new Uint8Array(w.anchor.buffer))}});}
 function deserialize(str){const o=JSON.parse(str);if(o.v!==1)throw new Error('bad save');const w=blankWorld(o.seed);
   for(const k of['name','funds','month','day','tax','tod','ms','adv','lastNet','unl','era','eraStart','wb','savedAt','labels','own','fsel','wx','wxEnd','snow','ev','cm','cmEra','ct','fun'])if(o[k]!=null)w[k]=o[k];
   if(o.cm==null){w.cm=w.month;w.cmEra=w.eraStart;w.ct=0;}   // older saves counted calendar months in W.month
-  for(const k of['terrain','trees','kind','rail','flip','level','vari','build','fire','te'])if(o.a[k])w[k].set(unb64(o.a[k]));
+  const n0=o.n||64;
+  if(n0===N){for(const k of['terrain','trees','kind','rail','flip','level','vari','build','fire','te'])if(o.a[k])w[k].set(unb64(o.a[k]));
+    w.anchor=new Int16Array(unb64(o.a.anchor).buffer);}
+  else growMap(w,o,n0);
   if(o.era==null){w.era=4;w.te.fill(4);}
   if(!(w.funds>=0))w.funds=0;   // older saves could sink into debt
-  w.anchor=new Int16Array(unb64(o.a.anchor).buffer);migrateDisc(w);growDocks(w);derive(w);return w;}
+  migrateDisc(w);growDocks(w);derive(w);return w;}
+// A save from a smaller map (the old 64x64) keeps its city tile for tile in the middle of the bigger map. Fresh land from the same
+// seed fills the new ring around it, and the old river carries on through it so the coast and river do not stop at the old edge.
+function growMap(w,o,n0){const off=(N-n0)>>1,re=i=>((i/n0|0)+off)*N+i%n0+off;
+  const r=mulberry(w.seed);for(const c of[16,7,3,9]){const gs=Math.ceil(n0/c)+2;for(let k=0;k<gs*gs;k++)r();}   // replay the old map's noise draws
+  const rb=n0*.8+(r()-.5)*3,ph=r()*6.28,ph2=r()*6.28;
+  genTerrain(w,{rb:rb+off,ph,ph2,rx:off});
+  for(const k of['terrain','trees','kind','rail','flip','level','vari','build','fire','te']){if(!o.a[k])continue;const src=unb64(o.a[k]);for(let i=0;i<n0*n0;i++)w[k][re(i)]=src[i];}
+  const an=new Int16Array(unb64(o.a.anchor).buffer);for(let i=0;i<n0*n0;i++)w.anchor[re(i)]=an[i]>=0?re(an[i]):-1;
+  const rk=m=>{if(!m)return m;const q={};for(const key in m)q[re(+key)]=m[key];return q;};
+  w.labels=rk(w.labels)||{};w.fsel=rk(w.fsel)||{};
+  if(w.fun){if(w.fun.rare)w.fun.rare=rk(w.fun.rare);if(w.fun.vis&&w.fun.vis.i!=null)w.fun.vis.i=re(w.fun.vis.i);}
+  if(w.ev&&w.ev.dis&&w.ev.dis.tiles)w.ev.dis.tiles=w.ev.dis.tiles.map(re);
+  if(w.wb&&w.wb.a!=null)w.wb.a=re(w.wb.a);
+}
 // stations and harbours saved as 1x1 grow into 2x2 when the three tiles they need are empty land (otherwise they stay small)
 function growDocks(w){const free=(x,y)=>inb(x,y)&&!w.kind[idx(x,y)]&&w.terrain[idx(x,y)]!==1;
   for(let i=0;i<N*N;i++){const k=w.kind[i];if((k!==K.DEPOT&&k!==K.PORT)||w.anchor[i]>=0)continue;const x=i%N,y=i/N|0;
@@ -6769,8 +6787,8 @@ function centerCam(){cam.x=0;cam.y=N*8;cam.s=Math.max(1,Math.round(3*DPR));if(in
 function starterEra(e){const w=W;starter();w.era=e;w.eraStart=0;w.cmEra=0;
   for(let i=0;i<N*N;i++){const k=w.kind[i];if(!k)continue;if(k===K.WIND&&e<4){w.kind[i]=0;w.level[i]=0;continue;}w.te[i]=e;
     if(k>=K.RES&&k<=K.IND)w.level[i]=Math.min(w.level[i],ERAS[e].maxL[k]);}
-  if(e<3){const kd=e===0?K.FIREPIT:K.WELL;for(const[x,y]of[[27,29],[27,35],[33,29],[33,35],[38,29],[38,35]]){const i=idx(x,y);if(!inb(x,y)||w.terrain[i]===1||w.kind[i]===K.ROAD)continue;clearTile(x,y);placeRaw(kd,x,y);}}
-  else{let ok=true;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){const i=idx(23+dx,31+dy);if(w.terrain[i]===1||w.kind[i]===K.ROAD)ok=false;}if(ok){for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]])clearTile(23+dx,31+dy);placeRaw(K.COAL,23,31);}}
+  if(e<3){const kd=e===0?K.FIREPIT:K.WELL;for(const[x0,y0]of[[27,29],[27,35],[33,29],[33,35],[38,29],[38,35]]){const x=x0+O64,y=y0+O64,i=idx(x,y);if(!inb(x,y)||w.terrain[i]===1||w.kind[i]===K.ROAD)continue;clearTile(x,y);placeRaw(kd,x,y);}}
+  else{let ok=true;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){const i=idx(23+O64+dx,31+O64+dy);if(w.terrain[i]===1||w.kind[i]===K.ROAD)ok=false;}if(ok){for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]])clearTile(23+O64+dx,31+O64+dy);placeRaw(K.COAL,23+O64,31+O64);}}
   recompute();for(let d=0;d<30*4;d++)simDay(true);
   w.month=0;w.day=0;w.cm=0;w.cmEra=0;w.ct=0;w.funds=[300,3000,8000,20000,40000,80000][e];w.lastNet=0;w.adv={};w.wb=null;const p=w.st.pop;w.ms=MS.filter(m=>p>=m[0]).length;}
 /* ---------------- fund packs (in-app purchase; the native app provides window.DotIAP) ---------------- */
@@ -6803,7 +6821,7 @@ function buyPack(id){const iap=window.DotIAP;if(!iap||shopBusy)return;shopBusy=i
   iap.buy(id).then(()=>{shopBusy=false;renderShop();}).catch(e=>{shopBusy=false;renderShop();const m=String(e&&(e.message||e.code)||'');if(!/cancel/i.test(m))toast('결제를 마치지 못했어요. 잠시 뒤 다시 해 주세요.','warn');});}
 // test only (the app build strips these buttons): a town of that era with an airport, a plane already on approach
 function airTest(e){newGame('era'+e);closeEra();if(typeof closeMenu==='function')closeMenu();let best=null;
-  for(let r=0;r<20&&!best;r++)for(let dy=-r;dy<=r&&!best;dy++)for(let dx=-r;dx<=r&&!best;dx++){const x=30+dx,y=30+dy;let ok=true;
+  for(let r=0;r<20&&!best;r++)for(let dy=-r;dy<=r&&!best;dy++)for(let dx=-r;dx<=r&&!best;dx++){const x=30+O64+dx,y=30+O64+dy;let ok=true;
     for(let j=-1;j<=5&&ok;j++)for(let i=-1;i<=5;i++){if(!inb(x+i,y+j)){ok=false;break;}const k=W.kind[idx(x+i,y+j)];if(W.terrain[idx(x+i,y+j)]===1||(j>=0&&j<5&&i>=0&&i<5&&k)){ok=false;break;}}if(ok)best=[x,y];}
   if(!best){toast('공항 자리를 찾지 못했어요.','warn');return;}const[x,y]=best;for(let j=0;j<5;j++)for(let i=0;i<5;i++)clearTile(x+i,y+j);
   placeRaw(K.AIRPORT,x,y);W.funds+=50000;recompute();cam.s=Math.max(cam.s,4);cam.x=(x-y)*16-70;cam.y=(x+y+5)*8-10;setSpeed(1);
@@ -6811,14 +6829,14 @@ function airTest(e){newGame('era'+e);closeEra();if(typeof closeMenu==='function'
   toast('✈ 비행기가 곧 내려와요. 착륙 → 잠깐 대기 → 이륙 → 멀리 날아갔다 다시 돌아와요.','good');}
 // test only: a town of that era with a billboard tower on the nearest free 2x2 lot, camera on it
 function adTest(e){newGame('era'+e);closeEra();if(typeof closeMenu==='function')closeMenu();let best=null;
-  for(let r=0;r<20&&!best;r++)for(let dy=-r;dy<=r&&!best;dy++)for(let dx=-r;dx<=r&&!best;dx++){const x=30+dx,y=30+dy;let ok=true;
+  for(let r=0;r<20&&!best;r++)for(let dy=-r;dy<=r&&!best;dy++)for(let dx=-r;dx<=r&&!best;dx++){const x=30+O64+dx,y=30+O64+dy;let ok=true;
     for(let j=0;j<2&&ok;j++)for(let i=0;i<2;i++){if(!inb(x+i,y+j)||W.terrain[idx(x+i,y+j)]===1||W.kind[idx(x+i,y+j)]){ok=false;break;}}if(ok)best=[x,y];}
   if(!best){toast('광고판 빌딩 자리를 찾지 못했어요.','warn');return;}const[x,y]=best;for(let j=0;j<2;j++)for(let i=0;i<2;i++)clearTile(x+i,y+j);
   placeRaw(K.AD,x,y);W.funds+=50000;recompute();cam.s=3;cam.x=(x-y)*16;cam.y=(x+y+1)*8-50;setSpeed(1);updateHud(true);save();
   toast('📺 광고판 빌딩을 세웠어요. 광고 4편이 번갈아 나와요. 밤에 보면 더 화려해요.','good');}
 // test only: a modern town with a fire station; a house a few blocks away catches fire and an engine is sent
 function policeTest(type='theft'){const SK=type==='med'?K.HOSP:K.POLICE;newGame('era4');closeEra();if(typeof closeMenu==='function')closeMenu();W.funds+=50000;
-  if(!builtCount(SK)){outer:for(let r=0;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=30+dx,y=30+dy;if(!inb(x,y)||W.terrain[idx(x,y)]===1)continue;const k=W.kind[idx(x,y)];if(k&&(k<K.RES||k>K.IND))continue;
+  if(!builtCount(SK)){outer:for(let r=0;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=30+O64+dx,y=30+O64+dy;if(!inb(x,y)||W.terrain[idx(x,y)]===1)continue;const k=W.kind[idx(x,y)];if(k&&(k<K.RES||k>K.IND))continue;
       if(!DIRS.some(([a,b])=>isRoad(x+a,y+b)))continue;clearTile(x,y);placeRaw(SK,x,y);break outer;}}
   recompute();let st=-1;for(let j=0;j<N*N;j++)if(W.kind[j]===SK){st=j;break;}
   let best=-1,bd=0;for(let j=0;j<N*N;j++){if(!isBld(j)||(type==='med'&&W.kind[j]!==K.RES))continue;const d=Math.hypot(j%N-st%N,(j/N|0)-(st/N|0));if(d>bd&&d<14&&d>6){bd=d;best=j;}}
@@ -6826,7 +6844,7 @@ function policeTest(type='theft'){const SK=type==='med'?K.HOSP:K.POLICE;newGame(
   const bx=best%N,by=best/N|0,sx2=st%N,sy2=st/N|0;cam.s=Math.max(cam.s,3);cam.x=((bx+sx2)/2-(by+sy2)/2)*16;cam.y=((bx+sx2)/2+(by+sy2)/2)*8;setSpeed(1);updateHud(true);
   toast(type==='med'?`🚑 (${bx}, ${by})에 응급 환자가 생겼어요! 병원에서 구급차가 출동해요.`:`🚨 (${bx}, ${by})에서 도난 사건이 났어요! 경찰서에서 경찰차가 출동해요.`,'warn');}
 function fireTest(){newGame('era4');closeEra();if(typeof closeMenu==='function')closeMenu();W.funds+=50000;
-  if(!builtCount(K.FIRE)){outer:for(let r=0;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=30+dx,y=30+dy;if(!inb(x,y)||W.terrain[idx(x,y)]===1)continue;const k=W.kind[idx(x,y)];if(k&&(k<K.RES||k>K.IND))continue;
+  if(!builtCount(K.FIRE)){outer:for(let r=0;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=30+O64+dx,y=30+O64+dy;if(!inb(x,y)||W.terrain[idx(x,y)]===1)continue;const k=W.kind[idx(x,y)];if(k&&(k<K.RES||k>K.IND))continue;
       if(!DIRS.some(([a,b])=>isRoad(x+a,y+b)))continue;clearTile(x,y);placeRaw(K.FIRE,x,y);break outer;}}
   recompute();let st=-1;for(let j=0;j<N*N;j++)if(W.kind[j]===K.FIRE){st=j;break;}
   let best=-1,bd=0;for(let j=0;j<N*N;j++){if(!isBld(j))continue;const d=Math.hypot(j%N-st%N,(j/N|0)-(st/N|0));if(d>bd&&d<14&&d>6){bd=d;best=j;}}
