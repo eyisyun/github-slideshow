@@ -2067,13 +2067,36 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let k=0;k<6;k++)posts(pb,[[cx+4+k*1.6|0,cy+5-(k*.8|0)]],3+(k&1),'#7a5233');
         if(v>1){combPot(pb,cx+11,cy+1,5);combPot(pb,cx+8,cy+3,6,'#8a5a3a');}else firewood(pb,cx+7,cy+3,5);if(v===1)hide(pb,cx+12,cy-1);if(v===3)shells(pb,cx-12,cy+3,6,v);},
       (cx,cy)=>v===1?{em:[[cx,cy-16,'smoke']]}:{}));
-    // trading spot: a lean-to shelter, a hide mat laid with fish, shells, stone tools and pots, and a basket of acorns
-    for(let v=0;v<3;v++)add(0,C,1,mk1(44,(pb,cx,cy)=>{pb.diamond(cx-2,cy+1,9,(u,w,x,y)=>col(['#b5543a','#c9a070','#8a6a44'][v],(Math.min(u,w,1-u,1-w)<.1?-.2:0)+(hash(x,y,3)<.15?-.08:0)));
-        posts(pb,[[cx+2,cy-6],[cx+10,cy-2],[cx+4,cy+2]],9,'#5a3a22');pb.roof(cx+6,cy-11,8,4,STRAW[v]);
-        for(let k=0;k<3;k++){pb.put(cx-6+k*3,cy-1+k,col('#9aa6b8'));pb.put(cx-5+k*3,cy-1+k,col('#c9d2dc'));}                                   // fish
-        for(let k=0;k<3;k++){pb.put(cx-2+k*2,cy+3-k,col('#4a4a52'));pb.put(cx-1+k*2,cy+3-k,col('#6a6a72'));}                                    // flint blades
-        shells(pb,cx-9,cy+2,5,v);combPot(pb,cx-10,cy-1,5,['#9a6a48','#8a5a3a','#a87a50'][v]);
-        pb.ell(cx+7,cy+5,2.4,(dx)=>col('#a37b4c',dx>0?-.2:0));for(let k=0;k<4;k++)pb.put(cx+6+(k&1),cy+3-(k>>1),col('#7a4a2a',k&1?-.1:.1));}));
+    // 교역터 (trading post), drawn to fill the whole lot: a lean-to of stitched hides on two tall back posts and two short front ones,
+    // a log counter under it laid with the day's goods, hide mats out front, baskets, big comb-pattern pots and a rack hung with
+    // dried fish or pelts. v0 sells fish and shells, v1 pots and flint tools, v2 furs, antlers and dried meat. The trader and the
+    // people come to barter are animated in workAnim ('sell') by day; at night the post stands empty.
+    const quad=(pb,a,b2,c2,d2,fn)=>{for(let t=0;t<=1.0001;t+=1/48)for(let u=0;u<=1.0001;u+=1/48){const x=a[0]+(b2[0]-a[0])*u+(d2[0]-a[0]+(a[0]-b2[0]+c2[0]-d2[0])*u)*t,
+        y=a[1]+(b2[1]-a[1])*u+(d2[1]-a[1]+(a[1]-b2[1]+c2[1]-d2[1])*u)*t;pb.put(Math.round(x),Math.round(y),fn(u,t,Math.round(x),Math.round(y)));}};
+    const basket=(pb,x,y,r,fill)=>{for(let b=0;b<3;b++)pb.ell(x,y-b,r,(dx)=>col('#a37b4c',(dx>.3?-.22:dx<-.3?.1:0)+((b+Math.round(dx*4))%2?-.08:0)));
+        pb.ell(x,y-3,r-.6,(dx,dy,px,py)=>col(fill,(hash(px,py,6)<.35?-.15:.05)+(dx>.3?-.15:0)));};
+    const pelt=(pb,x,y,c)=>{for(let r=0;r<7;r++){const hw=r<1?1:r<5?3:2;for(let k=-hw;k<=hw;k++)pb.put(x+k,y+r,col(c,(k<0?.08:-.12)+(hash(k,r,5)<.2?-.1:0)));}pb.put(x-3,y+1,col(c,-.2));pb.put(x+3,y+1,col(c,-.2));};
+    const antler=(pb,x,y)=>{for(let k=0;k<5;k++)pb.put(x+k,y-k,col('#e8dcc0',k%2?-.08:.05));pb.put(x+2,y-4,col('#e8dcc0'));pb.put(x+4,y-6,col('#d8ccb0'));pb.put(x+1,y-2,col('#d8ccb0'));};
+    for(let v=0;v<3;v++)add(0,C,1,mk1(58,(pb,cx,cy)=>{
+        pb.diamond(cx,cy,15,(u,w,x,y)=>{const e=Math.min(u,w,1-u,1-w);return col(e<.07?'#8f7448':'#a8865a',(hash(x,y,3)<.18?-.1:hash(x,y,4)<.08?.08:0)+(Math.abs(u-w)<.1&&u+w>1?.06:0));});
+        const HC=['#a07850','#b89064','#8a6440'][v],POT=['#9a6a48','#8a5a3a','#a87a50'][v];
+        // back corner: a drying rack (fish, pots on cords or pelts) and big pots
+        if(v===2){posts(pb,[[cx-12,cy-1],[cx-4,cy-5]],11,'#5a3a22');pb.line(cx-12,cy-11,cx-4,cy-15,col('#5a3a22'));pelt(pb,cx-10,cy-10,'#7a5a3a');pelt(pb,cx-6,cy-12,'#a07850');}
+        else{fishLine(pb,cx-12,cy,8);if(v===1)combPot(pb,cx-9,cy+1,6,'#8a5a3a');}
+        combPot(pb,cx+12,cy-1,7,POT);basket(pb,cx+9,cy+2,2.2,['#c9a070','#8a5a3a','#b04a3a'][v]);
+        // the stall: a hide canopy on four poles over a log counter
+        posts(pb,[[cx-4,cy-4],[cx+8,cy-8],[cx-2,cy+2],[cx+10,cy-2]],12,'#5a3a22');
+        pb.box({cx:cx+3,cy:cy-2,hw:6,h:3,L:(a2,b2)=>col('#7a5233',(b2|0)===2?.14:(a2|0)%3===0?-.18:0),R:(a2,b2)=>col('#7a5233',-.3+((b2|0)===2?.1:0)),T:(u,w,x,y)=>col('#5e4028',(x+y)%3===0?-.1:.02)});
+        if(v===0){for(let k=0;k<3;k++){const x=cx-1+k*3,y=cy-6+(k>>1);pb.put(x,y,col('#9aa6b8'));pb.put(x+1,y,col('#dfe6ee'));pb.put(x+2,y,col('#7a8698'));}shells(pb,cx+3,cy-4,5,v);}
+        if(v===1){combPot(pb,cx+1,cy-5,4,'#a87a50');combPot(pb,cx+5,cy-6,3,'#8a5a3a');for(let k=0;k<2;k++){pb.put(cx+7+k*2,cy-4+k,col('#4a4a52'));pb.put(cx+8+k*2,cy-4+k,col('#7a7a82'));}}
+        if(v===2){antler(pb,cx+1,cy-5);for(let k=0;k<3;k++){pb.put(cx+6+k,cy-5+(k>>1),col('#8a3a2a'));pb.put(cx+6+k,cy-6+(k>>1),col('#a04a32'));}}
+        pb.roof(cx+3,cy-14,9,4,HC);for(let k=-9;k<=9;k+=3)pb.put(cx+3+k,cy-14+Math.round(Math.abs(k)/2)+1,col('#5a3a22'));   // lashed hide canopy
+        // a hide mat out front laid with goods for the people who come to barter
+        pb.diamond(cx-6,cy+6,5.5,(u,w,x,y)=>col(['#b5543a','#c9a070','#8a6a44'][v],(Math.min(u,w,1-u,1-w)<.12?-.24:0)+(((x+y)&1)&&Math.min(u,w,1-u,1-w)<.14?.15:0)+(hash(x,y,3)<.12?-.08:0)));
+        if(v===0){for(let k=0;k<2;k++){const x=cx-10+k*4,y=cy+5+k;pb.put(x,y,col('#9aa6b8'));pb.put(x+1,y,col('#dfe6ee'));pb.put(x+2,y,col('#7a8698'));}shells(pb,cx-7,cy+7,6,v+3);}
+        if(v===1){combPot(pb,cx-9,cy+7,5,POT);for(let k=0;k<3;k++){pb.put(cx-5+k*2,cy+6-(k>>1),col('#4a4a52'));pb.put(cx-4+k*2,cy+6-(k>>1),col('#7a7a82'));}}
+        if(v===2){pelt(pb,cx-7,cy+3,'#c09a6a');antler(pb,cx-11,cy+8);}},
+      (cx,cy)=>({work:{k:'sell',at:[cx,cy],era:0,ppl:[[11,0,'v',v],[-8,3,'c',v+1],[-1,6,'c',v+2],[4,5,'k',v]]}})));
     // gathering camp: a hide tent, a drying rack of fish, a grinding stone and quern, flint chips and a basket
     for(let v=0;v<3;v++)add(0,I,1,mk1(44,(pb,cx,cy)=>{pb.ell(cx,cy+1,12,(dx,dy,x,y)=>col('#7a6a4a',0,hash(x,y,2)<.4?150:110));
         thatch(pb,cx+6,cy-2,4.5,9,['#8a6a48','#9a7a52','#7a5a3a'][v],70+v);for(let k=0;k<4;k++)pb.put(cx+3+k,cy-4-k*2,col('#c9a070',.1));
@@ -2130,8 +2153,35 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       pb.roof(x,y-8,6,2,cloth);for(let k=-6;k<=6;k+=2)pb.put(x+k,y-8+Math.round(Math.abs(k)/2),col('#f2ede0',.05));trader(pb,x+5,y+2,['#c9a070','#8a6a44','#a8865a'][s%3]);};
     const sack=(pb,x,y)=>{pb.ell(x,y,2,dx=>col('#d8c8a0',dx>0?-.2:0));pb.ell(x,y-2,1.5,dx=>col('#e8d8b0',dx>0?-.2:0));pb.put(x,y-3,col('#8a6a44'));};
     const CLOTH=['#c0503a','#3a6fa0','#d9a43a','#5a8a4a'];
-    for(let v=0;v<3;v++)add(1,C,1,mk1(44,(pb,cx,cy)=>{stall(pb,cx+1,cy-1,CLOTH[v],v);jar(pb,cx-10,cy+2,.9,'#8a5a38');sack(pb,cx-7,cy+5);if(v!==1)sack(pb,cx-4,cy+6);const TL=[];torch(pb,cx+11,cy+3,8,TL);pb.torches=TL;}));
-    for(let v=0;v<3;v++)add(1,C,2,mk1(46,(pb,cx,cy)=>{stall(pb,cx+5,cy-3,CLOTH[v],v);stall(pb,cx-5,cy+1,CLOTH[(v+1)%4],v+1);goods(pb,cx+7,cy+4,3,v);sack(pb,cx-12,cy+4);const TL=[];torch(pb,cx+12,cy+1,8,TL);torch(pb,cx-13,cy,8,TL);pb.torches=TL;}));
+    // 노점 (C1) and 장터 (C2), drawn to fill the lot. A stall is a striped cloth awning on four posts over a long plank table on
+    // trestles laid with the stall's wares; sacks of grain, baskets and big jars stand round it on a swept, trodden yard.
+    // The sellers and their customers are animated in workAnim ('sell') by day; at night the tables stand empty by torchlight.
+    const mirror=(pb,x,y)=>{pb.ell(x,y,1.6,(dx,dy)=>col('#d9a43a',dx<-.2&&dy<0?.35:dx>.3?-.2:.05));pb.put(x,y,col('#f2d070'));};
+    const dagger=(pb,x,y)=>{for(let k=0;k<4;k++)pb.put(x+k,y-(k>>1),col('#c9a040',k===3?.25:.05));pb.put(x-1,y+1,col('#6a4428'));};
+    const bolt=(pb,x,y,c)=>{pb.box({cx:x,cy:y,hw:2,h:2,L:()=>col(c),R:()=>col(c,-.28),T:(u,w,px,py)=>col(c,.15+((px+py)%2?-.06:0))});};
+    const wares=(pb,x,y,kind)=>{   // goods on a table top round (x,y)
+      if(kind===0){jar(pb,x-4,y,.7,'#8a5a38');jar(pb,x-1,y+1,.6,'#a87a50');jar(pb,x+2,y,.7,'#6a4a3a');jar(pb,x+4,y+2,.5,'#9a6a48');}          // pottery
+      else if(kind===1){mirror(pb,x-3,y);mirror(pb,x+1,y-1);dagger(pb,x+3,y+2);dagger(pb,x-6,y+2);}                                        // bronze mirrors and daggers
+      else if(kind===2){bolt(pb,x-3,y,'#c0503a');bolt(pb,x+1,y-1,'#3a6fa0');bolt(pb,x+4,y+1,'#e8dcc0');}                                     // cloth bolts
+      else{for(let k=0;k<4;k++){pb.put(x-5+k*3,y+(k>>1),col('#9aa6b8'));pb.put(x-4+k*3,y+(k>>1),col('#c9d2dc'));pb.put(x-3+k*3,y+(k>>1),col('#7a8698'));}goods(pb,x-2,y+2,5,3);}};   // fish and greens
+    const bigStall=(pb,x,y,cloth,kind,hw=7)=>{
+      posts(pb,[[x-hw,y-(hw>>1)],[x+hw,y-(hw>>1)-1],[x-hw+2,y+3],[x+hw+2,y-1]],13,'#5a3a22');
+      pb.box({cx:x,cy:y,hw:hw-1,h:4,L:(a2,b2)=>(b2|0)>=3?col('#8a5a34',.06):(a2<1.2||a2>hw-2.2?col('#5a3a22'):null),R:(a2,b2)=>(b2|0)>=3?col('#8a5a34',-.24):(a2>hw-2.2?col('#5a3a22',-.2):null),
+        T:(u,w,px,py)=>col('#6a4428',(px+py)%3===0?-.1:.03)});   // plank table on legs
+      wares(pb,x,y-5,kind);
+      pb.roof(x+1,y-14,hw+2,3,cloth);for(let k=-hw-2;k<=hw+2;k+=2)pb.put(x+1+k,y-14+Math.round(Math.abs(k)/2)+1,col('#f2ede0',.05));};   // striped valance
+    const mktYard=(pb,cx,cy)=>pb.diamond(cx,cy,15,(u,w,x,y)=>{const e=Math.min(u,w,1-u,1-w);return col(e<.06?'#8a7448':'#b49a6a',(hash(x,y,3)<.16?-.1:hash(x,y,4)<.07?.08:0));});
+    for(let v=0;v<3;v++)add(1,C,1,mk1(58,(pb,cx,cy)=>{mktYard(pb,cx,cy);
+        jar(pb,cx-12,cy-1,1,'#6a4a3a');jar(pb,cx-9,cy-3,.8,'#8a5a38');
+        bigStall(pb,cx+2,cy-2,CLOTH[v],v);
+        sack(pb,cx-9,cy+5);sack(pb,cx-6,cy+7);basket(pb,cx+12,cy+3,2.2,['#7aa84a','#e8d8a0','#e05a3a'][v]);
+        const TL=[];torch(pb,cx+13,cy+3,9,TL);pb.torches=TL;},
+      (cx,cy)=>({work:{k:'sell',at:[cx,cy],era:1,ppl:[[11,1,'v',v],[-6,4,'c',v+1],[1,6,'c',v+2],[6,5,'k',v]]}})));
+    for(let v=0;v<3;v++)add(1,C,2,mk1(62,(pb,cx,cy)=>{mktYard(pb,cx,cy);
+        bigStall(pb,cx+5,cy-5,CLOTH[v],v,6);bigStall(pb,cx-6,cy,CLOTH[(v+1)%4],(v+2)%4,6);
+        sack(pb,cx+12,cy+3);jar(pb,cx-13,cy-3,.9,'#8a5a38');basket(pb,cx+6,cy+8,2,'#e8d8a0');
+        const TL=[];torch(pb,cx+13,cy-1,9,TL);torch(pb,cx-14,cy+3,9,TL);pb.torches=TL;},
+      (cx,cy)=>({work:{k:'sell',at:[cx,cy],era:1,ppl:[[11,-3,'v',v],[-12,1,'v',v+1],[0,5,'c',v+2],[-4,5,'c',v],[4,6,'k',v+1]]}})));
     // 논밭: flooded paddies in rows behind earth ridges (논두렁), young green rice (v0), ripe gold rice (v1), half-harvested with sheaves (v2),
     // a scarecrow in a straw hat and a patched coat, and a white heron wading in the water
     const fieldAt=(cx,cy,u,v)=>[Math.round(cx+(u-v)*15.5),Math.round(cy+(u+v-1)*7.75)];
@@ -2471,7 +2521,8 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       const[rx,ry]=P(s0-1.5,t0-1.5,Z+5.5);rroof(pb,rx,ry,A+3,B+3,1.0,STRAW[v],{style:'straw',seed:95+v});
       {const[x,y]=P(13,2);stall(pb,x,y,CLOTH[v],v+1);}{const[x,y]=P(2,10);sack(pb,x,y);sack(pb,x+3,y+1);}
       if(v===2){const[x,y]=P(2,4);jar(pb,x,y,1,'#c4622e');jar(pb,x-3,y-1,.8,'#8a5a38');}
-      const TL=[];{const[x,y]=P(1,1);torch(pb,x,y,9,TL);}pb.torches=TL;}));
+      const TL=[];{const[x,y]=P(1,1);torch(pb,x,y,9,TL);}pb.torches=TL;},
+      (cx,cy)=>({work:{k:'sell',at:[cx,cy],era:1,ppl:[[-3,6,'c',v],[3,6,'c',v+2],[-8,4,'k',v+1],[9,3,'c',v+1]]}})));
     // 청동 주조장 (I3): a long open shed on posts over the casting floor, a tall clay furnace glowing at the mouth, a crucible pouring
     // into a mould that glows orange, stacked ingots and mirrors, a charcoal heap and a smith; v0..v2 differ in the yard goods
     for(let v=0;v<3;v++)SP.b3.I.push(mk1(60,(pb,cx,cy)=>{const P=P1(cx,cy);yard(pb,cx,cy,'#7a6a4a',21+v);
@@ -6297,6 +6348,7 @@ function landmarkAnim(c,k,a,X,Y){const S=lmkSprites(),fl=!!W.flip[a],day=clockT>
 function workAnim(c,sp,sx,sy,i){const w=sp.work,f=w.fl?-1:1,X=sx+sp.ox,Y=sy+sp.oy,x0=X+w.at[0],y0=Y+w.at[1],nf=nightF*.85,ga=c.globalAlpha,
     P=(dx,dy,cl,a)=>{c.fillStyle=a==null?nightCss(cl,nf):nightCss(cl,nf,a);c.fillRect(x0+dx*f,y0+dy,1,1);},L=(dx,dy,cl,a)=>{c.fillStyle=`rgba(${rgbOf(cl).join(',')},${a==null?1:a})`;c.fillRect(x0+dx*f,y0+dy,1,1);},
     seed=hash(i%N,i/N|0,77),work=clockT>=6.5&&clockT<(w.k==='mortar'?18.5:21);
+  if(w.k==='sell'){sellAnim(w,P,seed,i);return;}
   if(w.k==='forge'){L(-4,-2,'#ff8a3a');L(-5,-2,'#ffb04a');if(!work)return;
     const q=(now/520+seed*3)%1,up=q<.55;
     for(const[dx,dy,cl]of[[-1,0,'#3a2a1a'],[1,0,'#3a2a1a'],[-1,-1,'#3a2a1a'],[1,-1,'#3a2a1a'],[-1,-2,'#6a5236'],[0,-2,'#6a5236'],[1,-2,'#6a5236'],
@@ -6314,6 +6366,26 @@ function workAnim(c,sp,sx,sy,i){const w=sp.work,f=w.fl?-1:1,X=sx+sp.ox,Y=sy+sp.o
       [-1,-3,'#e8e0c8'],[0,-3,'#e8e0c8'],[1,-3,'#d8d0b8'],[-1,-4,'#e8e0c8'],[0,-4,'#e8e0c8'],[0,-5,'#e0aa7e'],[-1,-5,'#d0986c'],[-1,-6,'#2a1d14'],[0,-6,'#2a1d14'],[-2,-6,'#2a1d14']])P(dx,dy,cl);
     if(up){P(1,-4,'#e8e0c8');P(2,-5,'#e0aa7e');for(let k=4;k<=10;k++)P(3,-k,'#9a7448');}
     else{P(1,-3,'#e8e0c8');P(2,-3,'#e0aa7e');for(let k=2;k<=8;k++)P(3,-k,'#9a7448');if(q<.62){c.globalAlpha=ga*.7;L(1,-3,'#efe6c8');L(5,-3,'#efe6c8');c.globalAlpha=ga;}}}}
+// traders at the stone-age trading posts and bronze-age markets, by day: the seller ('v') beside the counter now and then holds up
+// a fish, a pot or a mirror to call out, customers ('c') stand with a basket on the arm, lean in and point at the goods, and a child
+// ('k') fidgets next to its mother. Who is out changes from lot to lot; at night the stalls stand empty.
+const SELL_WEAR=[['#8a6a44','#a07850','#6a5236','#9a7a52'],['#e8dcc0','#c0503a','#3a6fa0','#d9a43a']],SELL_HAIR=['#2a1d14','#3a2a1a','#1e1612','#4a3220'];
+function sellAnim(w,P,seed,i){if(clockT<7||clockT>=19.5)return;const wear=SELL_WEAR[w.era?1:0];
+  w.ppl.forEach(([dx,dy,role,pal],n)=>{const s2=hash(i%N+n*7,(i/N|0)+n*3,91);if(role!=='v'&&s2<.3)return;
+    const cl=wear[pal%wear.length],hair=SELL_HAIR[(pal+n)%4],skin=s2<.5?'#e0aa7e':'#c98a5a',kid=role==='k',H=kid?4:6,
+      q=(now/(role==='v'?2400:3100)+s2*7)%1,lean=role==='c'&&q>.55&&q<.8?1:0,X=dx+lean*(dx<0?1:-1),Y=dy;
+    // legs, body, head, hair (a child is two rows shorter)
+    P(X,Y,'#3a2a1a');P(X+2,Y,'#3a2a1a');if(!kid){P(X,Y-1,skin);P(X+2,Y-1,skin);}
+    for(let r=0;r<(kid?2:3);r++)for(let k=0;k<3;k++)P(X+k,Y-(kid?1:2)-r,cl);P(X+2,Y-(kid?1:2),'#2a1d14');
+    P(X,Y-H,skin);P(X+1,Y-H,skin);P(X,Y-H-1,skin);P(X+1,Y-H-1,skin);P(X+1,Y-H,'#2a1d14');
+    P(X-1,Y-H-1,hair);P(X,Y-H-2,hair);P(X+1,Y-H-2,hair);P(X+2,Y-H-1,hair);if(w.era&&role!=='k'&&pal%2)P(X+2,Y-H-2,'#c0503a');   // a red hair tie in the bronze age
+    if(role==='v'){const up=q<.35;   // the seller calls out with something raised
+      if(up){P(X+3,Y-4,skin);P(X+3,Y-5,skin);P(X+3,Y-6,skin);const it=w.era?['#d9a43a','#9a6a48','#c0503a'][pal%3]:['#c9d2dc','#9a6a48','#a07850'][pal%3];P(X+3,Y-7,it);P(X+4,Y-7,it);P(X+3,Y-8,it);}
+      else{P(X+3,Y-3,skin);P(X+3,Y-2,skin);}P(X-1,Y-3,skin);
+      if(up&&q>.08&&q<.28){P(X+2,Y-H-3,'#ffffff',.55);P(X+4,Y-H-3,'#ffffff',.55);}}   // a little shout
+    else if(role==='c'){P(X-1,Y-3,skin);P(X-2,Y-2,'#a37b4c');P(X-1,Y-2,'#a37b4c');P(X-2,Y-3,'#c9a070');   // basket on the arm
+      if(lean){P(X+3,Y-4,skin);P(X+4,Y-4,skin);}else P(X+3,Y-3,skin);}
+    else{if(q<.5)P(X-1,Y-2-((q*8|0)%2),skin);else P(X+3,Y-2,skin);}});}
 // torch flames flicker: a tip that leaps and sways over the static flame, brighter at night, with a rising spark now and then
 function torchFlicker(c,sp,x,y){const ga=c.globalAlpha;for(const[lx,ly]of sp.torches){const X=Math.round(x+sp.ox+lx),Y=Math.round(y+sp.oy+ly),q=now/95+lx*1.7+ly*.9,h=Math.sin(q)+Math.sin(q*2.3+1)*.6;
     if(nightF>.05){c.globalCompositeOperation='lighter';c.globalAlpha=ga*nightF*(.42+.08*h);c.drawImage(glowTexOf('warm'),X-24,Y-10);c.globalCompositeOperation='source-over';c.globalAlpha=ga;}
