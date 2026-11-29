@@ -1879,7 +1879,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
             if(Math.abs(dx+.25)<.18&&b%9>3&&b%9<6&&b<h-4)return hash(k,b,2)<.5?lit('#3a2a22'):col('#3a2a22');return col(Math.floor(b/3)%2?'#e0c098':'#d4b088',dx<-.4?.14:dx<.2?0:-.26);});}
           for(let i=0;i<6;i++)pb.ell(x,y-h-i,Math.max(.6,(r*.45+1.6)*(1-i/6)),dx=>col('#6a5040',dx<0?.1:-.22));});
         lights.push([lx-2,ly-14]);}
-      if(full){lamp(...R(-9,14));lamp(...R(9,14));flag(...R(-40,4),16);flag(...R(33,4),16);plant(...R(-24,11),0);plant(...R(24,11),0);
+      if(full){lamp(...R(-9,14));lamp(...R(9,14));plant(...R(-24,11),0);plant(...R(24,11),0);
         people(...R(0,17),5,th.l.length);people(...R(-14,6),3,th.l.length+3);}
       return mk(pb,-48,48-H,true,{lights});};
     SP.theme=THEMES.map(th=>{const sp=build(th,true),ic=build(th,false);sp.th=th;
