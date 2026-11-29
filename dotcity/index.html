@@ -4138,7 +4138,7 @@ function recompute(){const w=W,S=w.st,NN=N*N;
   const jobs=jc+ji,tf=(w.tax-9)*.06;
   const lb=towers*.05;
   S.dR=clamp((jobs*1.7+100-pop)/Math.max(60,pop*.25)-tf+Math.min(.12,airports*.07)+halls*.05+(cnt[K.CHIEF]?.05:0)+(cnt[K.JEONG]?.04:0)+lb,-1,1);
-  S.dC=clamp((pop*.32-jc+10)/Math.max(40,pop*.12)-tf+(w.wx===3?.05:0)+Math.min(.24,airports*.14)+Math.min(.15,ads*.08)+stadiums*.1+(cnt[K.JEONG]?.06:0)+Math.min(.2,ports*.05)+lb,-1,1);
+  S.dC=clamp((pop*.32-jc+10)/Math.max(40,pop*.12)-tf+(w.wx===3?.05:0)+Math.min(.24,airports*.14)+Math.min(.15,ads*.08)+stadiums*.1+(stadiums&&w.era>=4&&(w.vday||0)%MATCH_EVERY===1?.12:0)+(cnt[K.JEONG]?.06:0)+Math.min(.2,ports*.05)+lb,-1,1);
   S.dI=clamp((pop*.36-ji+30)/Math.max(40,pop*.12)-tf+lb+Math.min(.12,DMC.I*.04),-1,1);S.dR=clamp(S.dR+Math.min(.12,DMC.R*.04),-1,1);S.dC=clamp(S.dC+Math.min(.12,DMC.C*.04),-1,1);}
 // [land value, population] needed for each level
 const REQ={[K.RES]:[null,[0,0],[.27,0],[.44,900],[.62,5000,.5],[.7,18000,.6]],[K.COM]:[null,[0,0],[.27,250],[.45,1800],[.62,8000,.5],[.7,20000,.6]],[K.IND]:[null,[0,0],[0,400],[0,2500],[0,12000]]};
@@ -4195,7 +4195,7 @@ const CAL_T=20;
 // a game month passes every 30*DAY seconds (under 5 s), so later eras, where big populations pile up money, scale both sides of the budget down
 // by ECON: buildings cost real thought and a top-up pack is worth minutes of play. Early eras keep their pace (wonders there are bought with savings).
 const ECON=[1,1,.7,.5,.4,.4];
-function budget(){const S=W.st;const income=Math.round((festOn()?1.25:1)*(jang?1.2:1)*(S.pop+(S.jobsC+S.jobsI)*.9)*W.tax/100*1.1*[.4,.5,.65,.85,1,1.2][W.era]*ECON[W.era]);
+function budget(){const S=W.st;const income=Math.round((festOn()?1.25:1)*(jang?1.2:1)*(isMatchDay()?1.1:1)*(S.pop+(S.jobsC+S.jobsI)*.9)*W.tax/100*1.1*[.4,.5,.65,.85,1,1.2][W.era]*ECON[W.era]);
   const expense=(S.roads*.4+S.avenues*.8+S.police*45+S.wind*6+S.coal*70+S.parks*2+S.fires*40+(S.hosp||0)*20+S.schools*60+S.halls*30+S.stadiums*80+S.towers*20+cntOf(S,K.YEOK)*30+cntOf(S,K.CHIEF)*20+cntOf(S,K.JEONG)*40)*ERAS[W.era].costMul*ECON[W.era];return{income,expense:Math.round(expense),net:income-Math.round(expense)};}
 function monthEnd(quiet){const b=budget();W.funds+=b.net;W.lastNet=b.net;if(W.funds<0)W.funds=0;   // no debt: an empty purse just stays empty
   if(!quiet&&W.era===5&&!W.adv.done&&goalsDone()){W.adv.done=1;toast('모든 목표 달성! 미래 도시가 완성됐어요.','good');fireworks();sfx('win');}
@@ -4227,11 +4227,11 @@ function rankName(){return ERAS[W.era].short;}
 const KEY='dotcity.save.v1';
 function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);}
 function unb64(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
-function serialize(){const w=W;return JSON.stringify({v:1,n:N,seed:w.seed,name:w.name,funds:w.funds,month:w.month,day:w.day,cm:w.cm,cmEra:w.cmEra,ct:w.ct,tax:w.tax,tod:w.tod,ms:w.ms,adv:w.adv,wb:w.wb,savedAt:Date.now(),lastNet:w.lastNet,unl:w.unl,era:w.era,eraStart:w.eraStart,
+function serialize(){const w=W;return JSON.stringify({v:1,n:N,seed:w.seed,name:w.name,funds:w.funds,month:w.month,day:w.day,cm:w.cm,cmEra:w.cmEra,ct:w.ct,tax:w.tax,tod:w.tod,vday:w.vday||0,ms:w.ms,adv:w.adv,wb:w.wb,savedAt:Date.now(),lastNet:w.lastNet,unl:w.unl,era:w.era,eraStart:w.eraStart,
   labels:w.labels,own:w.own,fsel:w.fsel,wx:w.wx,wxEnd:w.wxEnd,snow:w.snow,ev:w.ev,fun:w.fun,
   a:{terrain:b64(w.terrain),rail:b64(w.rail),flip:b64(w.flip),trees:b64(w.trees),kind:b64(w.kind),level:b64(w.level),vari:b64(w.vari),build:b64(w.build),fire:b64(w.fire),te:b64(w.te),anchor:b64(new Uint8Array(w.anchor.buffer))}});}
 function deserialize(str){const o=JSON.parse(str);if(o.v!==1)throw new Error('bad save');const w=blankWorld(o.seed);
-  for(const k of['name','funds','month','day','tax','tod','ms','adv','lastNet','unl','era','eraStart','wb','savedAt','labels','own','fsel','wx','wxEnd','snow','ev','cm','cmEra','ct','fun'])if(o[k]!=null)w[k]=o[k];
+  for(const k of['name','funds','month','day','tax','tod','vday','ms','adv','lastNet','unl','era','eraStart','wb','savedAt','labels','own','fsel','wx','wxEnd','snow','ev','cm','cmEra','ct','fun'])if(o[k]!=null)w[k]=o[k];
   if(o.cm==null){w.cm=w.month;w.cmEra=w.eraStart;w.ct=0;}   // older saves counted calendar months in W.month
   const n0=o.n||64;
   if(n0===N){for(const k of['terrain','trees','kind','rail','flip','level','vari','build','fire','te'])if(o.a[k])w[k].set(unb64(o.a[k]));
@@ -4939,7 +4939,7 @@ function stepTruck(c,dt){
 function rush(t){const g=(c,w)=>Math.exp(-(((t-c)/w)**2));return .28+.72*(t>=6&&t<23?1:0)*(1-g(23,2.5)*.5)+.5*g(8,1.1)+.55*g(18.2,1.3)-.25*g(3,2.2);}
 // while the dolmen procession is under way the streets are cleared: no walkers, handcarts or ox carts until it has arrived
 const dolBusy=()=>!!(dolEv&&dolEv.done==null);
-function stepCars(dt){if(dolBusy()){if(cars.length)cars=cars.filter(c=>c.em>=0);return;}const S=W.st,target=Math.round(Math.min(240,Math.floor(S.roads*.5),4+Math.floor(S.pop/24))*Math.min(1.25,rush(clockT))*(jang&&!jangNight()?1.8:1));   // market day crowds
+function stepCars(dt){if(dolBusy()){if(cars.length)cars=cars.filter(c=>c.em>=0);return;}const S=W.st,target=Math.round(Math.min(240,Math.floor(S.roads*.5),4+Math.floor(S.pop/24))*Math.min(1.25,rush(clockT))*(jang&&!jangNight()?1.8:1)*(matchBusy()?1.35:1));   // market day and match day crowds
   dispAcc+=dt;if(dispAcc>.5){dispAcc=0;dispatchFire();}
   dispatchPolice(dt);fightSet.clear();for(const c of cars)if(c.st==='work'&&c.fire!=null)fightSet.add(c.fire);
   if(cars.length<target&&Math.random()<.5)spawnCar();if(cars.length>target&&Math.random()<.08)for(let n=cars.length-1;n>=0;n--)if(!cars[n].path){cars.splice(n,1);break;}   // thin out gently
@@ -6891,8 +6891,29 @@ function parkAnim(c,fx,sx,sy,i,fl){const t=now/1000,seed=hash(i%N,i/N|0,61),A=(u
 // match day at the stadium: the stands fill with fans in both teams' colours who do the wave and leap up at a goal, two teams of
 // five chase the ball over the pitch, the scoreboard keeps the score, confetti falls on a goal, and at night fireworks go up
 const STAD={},SFONT={'0':['###','#.#','#.#','#.#','###'],'1':['.#.','##.','.#.','.#.','###'],'2':['###','..#','###','#..','###'],'3':['###','..#','.##','..#','###'],'4':['#.#','#.#','###','..#','..#'],'5':['###','#..','###','..#','###'],'6':['###','#..','###','#.#','###'],'7':['###','..#','.#.','.#.','.#.'],'8':['###','#.#','###','#.#','###'],'9':['###','#.#','###','..#','###'],':':['...','.#.','...','.#.','...']};
-function matchOn(){return !!W.matchForce||(W.day%6===2&&clockT>=15&&clockT<22);}
-function stadiumAnim(c,sp,ax,ay,a){const st=sp.stad;if(!st||!matchOn())return;const t=now/1000,OX=ax+sp.ox,OY=ay+sp.oy,fut=st.t===1,nf=nightF*.3;
+// a match every third day on the clock (W.vday counts the day-night cycles) from 3 pm to 10 pm; fans and cars start arriving from half past noon
+const MATCH_EVERY=3,isMatchDay=()=>W.era>=4&&!!builtCount(K.STADIUM)&&(W.vday||0)%MATCH_EVERY===1;
+function matchOn(){return !!W.matchForce||(isMatchDay()&&clockT>=15&&clockT<22);}
+const matchBusy=()=>isMatchDay()&&clockT>=12.5&&clockT<22;
+let fanSets=null,mDayToast=-1;
+function stepMatch(dt){if(!dt)return;
+  if(isMatchDay()&&clockT>=12&&clockT<22&&mDayToast!==(W.vday||0)){mDayToast=W.vday||0;toast(L2('⚽ 오늘은 경기 날! 오후 3시에 경기장에서 경기가 열려요. 오늘 하루 가게 장사가 잘돼요.','⚽ Match day! The game kicks off at 3 pm. Shops do good business all day.'),'good');}
+  const busy=matchBusy();let fans=0;for(const c of cars)if(c.fan)fans++;
+  if(!busy){if(fans)for(let n=cars.length-1;n>=0;n--)if(cars[n].fan)cars.splice(n,1);return;}
+  if(fans>=18||Math.random()>.08)return;
+  let a=-1;for(let i=0;i<N*N;i++)if(W.kind[i]===K.STADIUM&&W.anchor[i]===i){a=i;break;}if(a<0)return;
+  const ax=a%N,ay=a/N|0,near=[];for(let dy=-3;dy<=5;dy++)for(let dx=-3;dx<=5;dx++)if(isRoad(ax+dx,ay+dy))near.push([ax+dx,ay+dy]);if(!near.length)return;
+  if(!fanSets)fanSets=[SP.walker('#e04a3a','#2a2a30'),SP.walker('#3a6fd8','#2a2a30'),SP.walker('#e04a3a','#3a3a42'),SP.walker('#3a6fd8','#f2ede0'),SP.walker('#f2c140','#34405e')];
+  const[x,y]=near[(Math.random()*near.length)|0],opts=[0,1,2,3].filter(d=>isRoad(x+DIRS[d][0],y+DIRS[d][1]));if(!opts.length)return;
+  cars.push({x,y,e:W.era,d:opts[(Math.random()*opts.length)|0],t:Math.random(),c:0,em:-1,ped:true,side:Math.random()<.5?1:-1,sp:.22+Math.random()*.08,ttl:30+Math.random()*30,set:fanSets[(Math.random()*fanSets.length)|0],fan:1});}
+function stadiumAnim(c,sp,ax,ay,a){const st=sp.stad;if(!st)return;const t=now/1000,OX=ax+sp.ox,OY=ay+sp.oy,fut=st.t===1,nf=nightF*.3;
+  if(!matchOn()&&isMatchDay()&&clockT>=13&&clockT<15){const fill=(clockT-13)/2,TM=fut?['#ff6ad5','#5fe6f2']:['#e04a3a','#3a6fd8'];   // the stands fill up before kick-off
+    for(const[x,y]of st.seats){const h=hash(x,y,77);if(hash(x,y,78)>fill)continue;const cl=h<.42?TM[0]:h<.84?TM[1]:'#f2c140';c.fillStyle=nightF>.05?nightCss(cl,nf):cl;c.fillRect(Math.round(OX+x),Math.round(OY+y),1,1);c.fillStyle='#e8b890';c.globalAlpha=.7;c.fillRect(Math.round(OX+x),Math.round(OY+y-1),1,1);c.globalAlpha=1;}return;}
+  if(!matchOn()){if(fut||clockT<7.5||clockT>=18)return;   // no match: by day a groundskeeper mows the pitch up and down in stripes
+    const lane=Math.floor(t/9)%7,q=(t%9)/9,dir=lane%2?-1:1,px=dir*(q*1.6-.8),py=-.6+lane*.2,U=px*.62,V=py*.5,dx=(.96*U-.84*V)/2,dy=(.96*U+.84*V)/2,x=st.cx+dx*st.r,y=st.yc+dy*st.r/2,
+      P=(x2,y2,cl)=>{c.fillStyle=nightF>.05?nightCss(cl,nightF*.8):cl;c.fillRect(Math.round(OX+x2),Math.round(OY+y2),1,1);};
+    for(let k=1;k<10;k++){const pk=px-dir*k*.06;if(Math.abs(pk)>.8)break;const U2=pk*.62,dx2=(.96*U2-.84*V)/2,dy2=(.96*U2+.84*V)/2;P(st.cx+dx2*st.r,st.yc+dy2*st.r/2,'#6cc45a');}   // fresh-cut stripe
+    P(x+dir,y,'#c8ccd2');P(x+dir,y-1,'#e04a3a');P(x,y,'#2a2a30');P(x,y-1,'#ff8a2a');P(x,y-2,'#ff8a2a');P(x,y-3,'#e8b890');return;}
   const dot=(x,y,cl,al)=>{c.globalAlpha=al==null?1:al;c.fillStyle=nf>.02?nightCss(cl,nf):cl;c.fillRect(Math.round(OX+x),Math.round(OY+y),1,1);};
   const at=(px,py)=>{if(fut){const dx=px*.46,dy=py*.4;return[st.cx+dx*st.r,st.yc+dy*st.r/2];}const U=px*.62,V=py*.5,dx=(.96*U-.84*V)/2,dy=(.96*U+.84*V)/2;return[st.cx+dx*st.r,st.yc+dy*st.r/2];};
   const S=STAD[a]||(STAD[a]={bx:0,by:0,tx:.3,ty:0,tt:0,shot:0,sc:[0,0],goal:-99,last:t,pl:null,fw:[]});const dt=Math.min(.1,Math.max(0,t-S.last));S.last=t;
@@ -7283,7 +7304,7 @@ function renderInfo(){const[x,y]=selected,i=idx(x,y),w=W,k=w.kind[i],L=w.level[i
   if(k===K.DECO){const it=DECO[L]||DECO[0];title=it.n;extra=it.disc?`발견 시설 · ${it.dm?DM_TXT[it.dm]+' 상승':'주변 땅값 크게 상승'}`:it.xmas?'🎄 크리스마스 한정 소품'+(it.prem?' · 주변 땅값 크게 상승':''):it.prem?'★ 특별 소품 · 주변 땅값 크게 상승':'꾸미기 소품';}
   {const rr=W.fun&&W.fun.rare&&W.fun.rare[i];if(rr&&k>=K.RES&&k<=K.IND&&L){sub=title+(sub?' · '+sub:'');title='★ '+RARE[rr.e][rr.z];extra=`희귀 건물 · 주변 땅값 상승 · 도감 ${bookN()}/${BOOK_ALL}`;}}
   {const an=w.anchor[i]>=0?w.anchor[i]:i;if(w.labels[an]){sub=title+(sub?' · '+sub:'');title=w.labels[an];}}
-  if(k===K.ROAD)extra=`교통량 ${Math.round(w.traf[i]*100)}%`;if(k===K.WIND)extra='전력 60 공급';if(k===K.COAL)extra=w.te[w.anchor[i]]>=5?'전력 8,000 공급 · 오염 없음':'전력 1,600 공급';if(k===K.FIRE)extra='반경 12칸 화재 진압';if(k===K.HOSP)extra='반경 10칸 건강';if(k===K.PORT)extra=`배가 오가요 · 반경 8칸 땅값·상업 수요`;if(k===K.AIRPORT)extra='★ 특별 건물 · 비행기가 오가요 · 관광객으로 상업·주거 수요와 땅값 상승';if(k===K.DEPOT)extra='기차가 서요 · 반경 9칸 차량 통행 40% 감소';if((k===K.DEPOT||k===K.PORT)&&w.te[i]>=4)extra='★ 특별 건물 · '+extra;if(k===K.RAIL)extra='기차가 다녀요';if(k===K.BPARK)extra='큰 공원 · 반경 9칸 땅값과 행복도 상승';if(k===K.AD)extra='★ 특별 건물 · 광고 영상이 돌아가요 · 반경 10칸 상업 수요와 땅값 상승';if(k===K.THEME)extra='★ 특별 건물 · 관람차와 롤러코스터가 돌아요 · 관광객으로 상업 수요와 땅값 상승';if(k===K.SCHOOL)extra='반경 14칸 교육';if(k>=K.HALL&&k<=K.TOWER)extra='랜드마크';if(k>=K.DOLMEN&&k<K.HOSP)extra='시대의 기념 건축물';if(k===K.FIREPIT)extra='반경 5칸 불씨';if(k===K.WELL)extra='반경 7칸 물';if(w.fire[i])title='불타는 '+title;
+  if(k===K.ROAD)extra=`교통량 ${Math.round(w.traf[i]*100)}%`;if(k===K.WIND)extra='전력 60 공급';if(k===K.COAL)extra=w.te[w.anchor[i]]>=5?'전력 8,000 공급 · 오염 없음':'전력 1,600 공급';if(k===K.FIRE)extra='반경 12칸 화재 진압';if(k===K.HOSP)extra='반경 10칸 건강';if(k===K.PORT)extra=`배가 오가요 · 반경 8칸 땅값·상업 수요`;if(k===K.AIRPORT)extra='★ 특별 건물 · 비행기가 오가요 · 관광객으로 상업·주거 수요와 땅값 상승';if(k===K.DEPOT)extra='기차가 서요 · 반경 9칸 차량 통행 40% 감소';if((k===K.DEPOT||k===K.PORT)&&w.te[i]>=4)extra='★ 특별 건물 · '+extra;if(k===K.RAIL)extra='기차가 다녀요';if(k===K.BPARK)extra='큰 공원 · 반경 9칸 땅값과 행복도 상승';if(k===K.AD)extra='★ 특별 건물 · 광고 영상이 돌아가요 · 반경 10칸 상업 수요와 땅값 상승';if(k===K.THEME)extra='★ 특별 건물 · 관람차와 롤러코스터가 돌아요 · 관광객으로 상업 수요와 땅값 상승';if(k===K.SCHOOL)extra='반경 14칸 교육';if(k>=K.HALL&&k<=K.TOWER)extra=k===K.STADIUM?'랜드마크 · '+(matchOn()?L2('지금 경기 중!','Match on now!'):(()=>{const left=(1-(W.vday||0)%MATCH_EVERY+MATCH_EVERY)%MATCH_EVERY;return left===0?L2('오늘 오후 3시 경기','Match today at 3 pm'):L2(`다음 경기 ${left}일 뒤`,`Next match in ${left} days`);})()):'랜드마크';if(k>=K.DOLMEN&&k<K.HOSP)extra='시대의 기념 건축물';if(k===K.FIREPIT)extra='반경 5칸 불씨';if(k===K.WELL)extra='반경 7칸 물';if(w.fire[i])title='불타는 '+title;
   const m=(lab,v,colr)=>`<div class="kv"><span>${lab}</span><div class="m"><i style="width:${Math.round(v*100)}%;background:${colr}"></i></div><span class="px">${Math.round(v*100)}</span></div>`;
   const fl=(ok,a,b)=>`<span class="flag ${ok?'ok':'no'}">${ok?a:b}</span>`;
   const zone=k>=K.RES&&k<=K.IND;
@@ -7432,12 +7453,12 @@ $('#tcOk').addEventListener('click',()=>commitTarget());$('#tcRot').addEventList
 let last=0,miniT=0;
 function frame(t){frameDt=Math.min(.1,(t-(last||t))/1000);last=t;now=t;if(!document.hidden){playSec+=frameDt;if((playSec|0)%30===0&&frameDt>0&&((playSec-frameDt)|0)%30!==0)try{localStorage.setItem('dotcity.play',String(playSec|0));}catch(e){}}const dt=frameDt,mul=SPEEDS[speed]*warp;
   if(mul){simAcc+=dt*mul;let steps=0;while(simAcc>=DAY&&steps<8){simAcc-=DAY;simDay(false);steps++;}if(steps>=8)simAcc=0;
-    if(dayMode==='auto')W.tod=(W.tod+dt*mul*24/150)%24;}
+    if(dayMode==='auto'){const nt=(W.tod+dt*mul*24/150)%24;if(nt<W.tod)W.vday=(W.vday||0)+1;W.tod=nt;}}
   const td=dayMode==='dusk'?18.3:W.tod;nightF=dayMode==='day'?0:dayMode==='night'?1:(td>=7&&td<17.5?0:td<20&&td>=17.5?(td-17.5)/2.5:td>=20||td<5?1:1-(td-5)/2);
   clockT=dayMode==='day'?14.5:dayMode==='night'?21.5:td;
   duskF=dayMode!=='auto'&&dayMode!=='dusk'?0:Math.max(0,1-Math.abs(td-18.4)/1.5)+Math.max(0,1-Math.abs(td-6.2)/1.2);
   const pan=600*dt*DPR/cam.s*2;if(keys.has('w')||keys.has('arrowup'))cam.y-=pan;if(keys.has('s')||keys.has('arrowdown'))cam.y+=pan;if(keys.has('a')||keys.has('arrowleft'))cam.x-=pan;if(keys.has('d')||keys.has('arrowright'))cam.x+=pan;if(keys.size)clampCam();
-  stepCars(dt*mul*1.1);stepBoats(dt*mul*1.1);stepHunt(dt*mul*1.1);stepOx(dt*mul*1.1);stepPabal(dt*mul*1.1);stepJang(dt*mul*1.1);stepDolmen(dt*mul*1.1);stepJecheon(dt*mul*1.1);stepDano(dt*mul*1.1);stepNaru(dt*mul*1.1);stepTrains(dt*mul*1.1);stepPlanes(dt*Math.min(mul,2));stepParts(dt);{const t0=performance.now();render();hdCost(performance.now()-t0);}placeTarget();updateHud(false);evTick(dt);
+  stepCars(dt*mul*1.1);stepBoats(dt*mul*1.1);stepHunt(dt*mul*1.1);stepOx(dt*mul*1.1);stepPabal(dt*mul*1.1);stepJang(dt*mul*1.1);stepMatch(dt*mul);stepDolmen(dt*mul*1.1);stepJecheon(dt*mul*1.1);stepDano(dt*mul*1.1);stepNaru(dt*mul*1.1);stepTrains(dt*mul*1.1);stepPlanes(dt*Math.min(mul,2));stepParts(dt);{const t0=performance.now();render();hdCost(performance.now()-t0);}placeTarget();updateHud(false);evTick(dt);
   if(t-miniT>300){miniT=t;drawMini();const a=mixHex('#2b3a66','#0d1226',nightF),b=mixHex('#141a30','#070a16',nightF);document.body.style.setProperty('--sky-a',a);document.body.style.setProperty('--sky-b',b);}
   requestAnimationFrame(frame);}
 
