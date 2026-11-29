@@ -6027,7 +6027,10 @@ const xClosed=new Map(),xGate=new Map();   // crossing tiles a train is on or ab
 const xShut=(x,y,slow)=>inb(x,y)&&xClosed.get(idx(x,y))<(slow?8:3.4)&&W.rail[idx(x,y)]&&W.kind[idx(x,y)]===K.ROAD;
 function stepTrains(dt){const S=W.st;let ds=[];for(let i=0;i<N*N;i++)if(W.kind[i]===K.DEPOT&&isRoot(i)&&aroundOf(i).some(([x,y])=>isRail(x,y)))ds.push(i);
   const target=W.era<3||(S.rails||0)<2?0:Math.min(12,ds.length);   // one train per station
-  if(trains.length<target&&Math.random()<.03){const p0=ds[(Math.random()*ds.length)|0],rs=aroundOf(p0).filter(([x,y])=>isRail(x,y));
+  // every station runs its own train: one whose station is gone leaves, and a new one starts from a station that has none yet
+  for(let n=trains.length-1;n>=0;n--)if(trains[n].dep!=null&&!ds.includes(trains[n].dep))trains.splice(n,1);
+  const free=ds.filter(d=>!trains.some(t=>t.dep===d));
+  if(trains.length<target&&free.length&&Math.random()<.03){const p0=free[(Math.random()*free.length)|0],rs=aroundOf(p0).filter(([x,y])=>isRail(x,y));
     if(rs.length){const[x,y]=rs[(Math.random()*rs.length)|0],opts=[0,1,2,3].filter(d=>isRail(x+DIRS[d][0],y+DIRS[d][1]));
       if(opts.length)trains.push({dep:p0,trail:[[x,y]],d:opts[(Math.random()*opts.length)|0],t:0,e:W.era,n:W.era>=4?4:3,sp:W.era>=5?1.5:W.era>=4?1.2:.8,wait:1.5,stop:true});}}
   if(trains.length>target)trains.shift();
