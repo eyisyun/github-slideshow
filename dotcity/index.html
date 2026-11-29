@@ -2915,65 +2915,115 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let i=0;i<16;i++){pb.put(cx,cy-4-i,[col('#bff6ff',0,200),col('#bff6ff',0,230)]);if(i%4===0){pb.put(cx-1,cy-4-i,neon(NEON));pb.put(cx+1,cy-4-i,neon(NEON));}}
         treeInto(pb,cx-9,cy+1,0,3,903);treeInto(pb,cx+9,cy+2,0,3,904);})];
     // 큰 공원 (2x2), one per age from the modern age on, drawn on a 64 px wide canvas so there is room for detail.
-    // SP.bigPark[0] modern: an iron-railed park with gravel walks crossing at a striped bandstand, four flower parterres in box hedges,
-    //   a lily pond with an arched footbridge, benches, gas lamps and old trees.
-    // SP.bigPark[1] present: a central park with a red jogging loop round a big lawn, a boating lake with swan boats and a jetty,
-    //   picnic blankets, a food truck under an awning, a bike path and clumps of trees.
-    // SP.bigPark[2] future: a sky park of three floating islands joined by light bridges, waterfalls pouring off two of them,
-    //   glowing trees and flower terraces, over a pad laid with a light grid.
+    // SP.bigPark[0] modern: an iron-railed park with gravel walks crossing at a bandstand (octagonal stone base, slender white posts,
+    //   a railing, a red-and-white striped roof with a gold finial), three flower parterres in box hedges with a clipped cone in each,
+    //   a lily pond with a railed arched footbridge and ducks, benches, gas lamps, a bin and old trees of mixed kinds round the back.
+    // SP.bigPark[1] present: a central park with a red jogging loop (a white lane line) round a lawn with a grassy knoll and one big
+    //   tree, a boating lake with reeds, a jetty and two swan boats, picnic blankets with baskets, a food truck (serving hatch, striped
+    //   awning, menu board, wheels), a bike path with a dashed line and a rack, a flower strip and clumps of trees.
+    // SP.bigPark[2] future: a sky park of three floating islands balanced over a round pad laid with glowing rings and a garden of
+    //   light-flowers; the islands are joined by railed light bridges, two pour waterfalls that splash on the pad, and their tops carry
+    //   crystal trees, a glass dome pavilion, a path and flower beds.
     {const A2=H=>(u,v)=>[32+(u-v)*32,H-32+(u+v)*16];
-    const pbench=(pb,x,y,d)=>{for(let k=0;k<4;k++){pb.put(x+k*d,y-Math.round(k/2),col('#a8703f',.08));pb.put(x+k*d,y-1-Math.round(k/2),col('#8a5a34'));}pb.put(x,y+1,col('#2a2a30'));pb.put(x+3*d,y-1+1,col('#2a2a30'));};
-    const plamp=(pb,x,y,lights)=>{for(let k=0;k<8;k++)pb.put(x,y-k,col('#5a616c',k>5?.12:k<2?-.1:0));pb.put(x-1,y,col('#2a2e36'));pb.put(x+1,y,col('#2a2e36'));
-      pb.put(x-1,y-8,col('#2a2e36'));pb.put(x+1,y-8,col('#2a2e36'));pb.put(x,y-8,[col('#f2e6c0'),col('#fff2b0')]);pb.put(x,y-9,col('#2a2e36'));lights.push([x,y-8]);};
-     const lawn=(pb,H,base,fn)=>pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);return fn?fn(u,v,x,y,e)||col(base,((x+y)>>2)%2?.04:-.03):col(base,((x+y)>>2)%2?.04:-.03);});
-     const gaslamp=(pb,x,y,L)=>{for(let k=0;k<10;k++)pb.put(x,y-k,col('#2a2e36',k>8?.1:0));pb.put(x-1,y-10,col('#2a2e36'));pb.put(x+1,y-10,col('#2a2e36'));pb.put(x,y-11,[col('#f2e6c0'),col('#fff2b0')]);pb.put(x,y-12,col('#2a2e36'));L.push([x,y-11]);};
-     const flowerBed=(pb,x,y,r,cs,seed)=>{pb.ell(x,y,r+1,(dx,dy)=>dx*dx+dy*dy>.72?col('#2f6a2a',dy>0?-.12:.06):null);pb.ell(x,y,r,(dx,dy,X,Y)=>col(hash(X,Y,seed)<.55?cs[(hash(X,Y,seed+1)*cs.length)|0]:'#3d7f35',hash(X,Y,seed+2)<.2?.15:0));};
+     const pbench=(pb,x,y,d)=>{for(let k=0;k<5;k++){pb.put(x+k*d,y-Math.round(k/2),col('#a8703f',.1));pb.put(x+k*d,y-1-Math.round(k/2),col('#8a5a34'));pb.put(x+k*d,y-2-Math.round(k/2),col('#7a4a2a',-.05));}
+       pb.put(x,y+1,col('#2a2a30'));pb.put(x+4*d,y-1,col('#2a2a30'));};
+     const gaslamp=(pb,x,y,L,c='#2a2e36')=>{for(let k=0;k<11;k++)pb.put(x,y-k,col(c,k>9?.1:k<2?-.1:0));pb.put(x-1,y,col(c));pb.put(x+1,y,col(c));
+       pb.put(x-1,y-11,col(c));pb.put(x+1,y-11,col(c));pb.put(x-1,y-12,[col('#f2e6c0'),col('#fff2b0')]);pb.put(x,y-12,[col('#fff6d0'),col('#ffffc0')]);pb.put(x+1,y-12,[col('#e8dab0'),col('#fff2b0')]);pb.put(x,y-13,col(c));pb.put(x,y-14,col(c,.2));L.push([x,y-12]);};
+     const modLamp=(pb,x,y,L)=>{for(let k=0;k<12;k++)pb.put(x,y-k,col('#5a616c',k>9?.12:0));for(let k=1;k<4;k++)pb.put(x+k,y-12,col('#5a616c'));pb.put(x+3,y-11,[col('#f2f6fa'),col('#ffffff')]);pb.put(x+2,y-11,[col('#dfe6ee'),col('#f6ffff')]);L.push([x+3,y-11]);};
+     const flowerBed=(pb,x,y,r,cs,seed)=>{pb.ell(x,y+.5,r+1.3,(dx,dy,X,Y)=>dx*dx+dy*dy>.7?col('#2f6a2a',(dy>0?-.14:.08)+(hash(X,Y,seed+5)<.25?.1:0)):null);
+       pb.ell(x,y,r,(dx,dy,X,Y)=>{const h=hash(X,Y,seed);return h<.6?col(cs[(hash(X,Y,seed+1)*cs.length)|0],(hash(X,Y,seed+3)<.3?.18:0)):col(h<.8?'#3d7f35':'#4f9a3a');});
+       for(let b=0;b<5;b++){const w=Math.max(0,2.2-b*.5);for(let k=-Math.ceil(w);k<=w;k++)pb.put(x+k,y-1-b,col('#2f7a32',(k<0?.12:-.12)+(b===4?.15:0)));}};   // a clipped cone in the middle
+     const bin=(pb,x,y)=>{for(let k=0;k<3;k++){pb.put(x,y-k,col('#3a5a3a'));pb.put(x+1,y-k,col('#2a4a2a'));}pb.put(x,y-3,col('#2a2e36'));pb.put(x+1,y-3,col('#2a2e36'));};
+     const duck=(pb,x,y,d=1,c='#f4f1ea')=>{pb.put(x,y,col(c));pb.put(x+d,y,col(c));pb.put(x-d,y,col(c,-.1));pb.put(x+d,y-1,col(c==='#f4f1ea'?'#3f8a4a':c));pb.put(x+2*d,y-1,col('#f2a020'));pb.put(x,y+1,[col('#9fd4ff',.2),col('#9fd4ff')]);};
+     const lv=['#2a6a30','#3d8a3a','#6cba50'],lv2=['#356a2a','#4f8f35','#8ac25a'];
      SP.bigPark=[];
-     // modern
-     {const H=92,pb=new PB(64,H),L=[],A=A2(H),P=(x,y,c)=>pb.put(x,y,c);
-      lawn(pb,H,'#5aa046',(u,v,x,y,e)=>{if(e<.025)return col('#8a7a5a');if(Math.abs(u-.5)<.035||Math.abs(v-.5)<.035)return col('#d8c8a0',hash(x,y,3)<.2?-.1:.04);
-        const d=Math.hypot(u-.5,v-.5);if(d<.13)return col('#e2d4ac',hash(x,y,4)<.15?-.08:.04);return null;});
-      {const[x,y]=A(.76,.26);pb.ell(x,y,9.5,(dx,dy,X,Y)=>{const r=dx*dx+dy*dy;return r>.8?col('#8a7a5a',dy>0?-.15:.05):col(r>.55?'#4590c4':'#3a7ab4',((X*3+Y)%7===0?.3:0)+(dy<-.3?.08:0));});
-        for(const[dx,dy]of[[-5,-1],[4,2],[-2,2],[6,-1]]){P(x+dx,y+dy,col('#4f9a3a'));P(x+dx+1,y+dy,col('#6cb44c'));}P(x-5,y-1,col('#f2a0c0'));P(x+4,y+2,col('#ffffff'));
-        for(let k=-6;k<=6;k++){const yy=y-Math.round(Math.sqrt(Math.max(0,1-(k/7)**2))*4);P(x+k,yy,col('#9a6a40',.08));P(x+k,yy+1,col('#7a5233'));if(k%3===0){P(x+k,yy-1,col('#5a3a22'));P(x+k,yy-2,col('#5a3a22'));}}}   // arched footbridge
-      for(const[u,v,cs,sd]of[[.25,.25,['#e04a6a','#f2c140','#ffffff'],1],[.25,.75,['#8a5ac0','#e04a6a','#f6a0c0'],5],[.75,.75,['#f2c140','#ff8a3a','#ffffff'],9]]){const[x,y]=A(u,v);flowerBed(pb,x,y,5.5,cs,sd);}
-      {const[x,y]=A(.5,.5);pb.cyl(x,y,7,2,(dx)=>col('#f4f1ea',dx>.3?-.2:.04),()=>col('#cfc6b4'));
-        for(let k=0;k<6;k++){const a=k/6*6.283+.3,px=Math.round(x+Math.cos(a)*6),py=Math.round(y-2+Math.sin(a)*3);for(let h=0;h<8;h++)P(px,py-h,col('#f4f1ea',Math.sin(a)>0?.04:-.15));}
-        pb.roof(x,y-13,9,6,'#c0392b');for(let k=-9;k<=9;k+=2)for(let r=0;r<5;r++){const yy=y-13+Math.round(Math.abs(k)/2)-r;if(r>Math.abs(k)/2+1)continue;}
-        for(let k=-8;k<=8;k+=4)for(let r=0;r<7;r++)P(x+k+(k<0?-1:1)*0,y-13-r+Math.round(Math.abs(k)/2),col('#f4f1ea',-.05));P(x,y-20,col('#d9a43a'));P(x,y-21,col('#f2c140'));}
-      for(let k=0;k<=32;k++){for(const[u,v]of[[k/32,1],[1,k/32]]){if(Math.abs(u-v)<.06)continue;const[x,y]=A(u,v);P(x,y-1,col('#2a2e36'));if(k%2===0){P(x,y-2,col('#2a2e36'));P(x,y-3,col('#3a3f48',.1));}P(x,y-3,col('#2a2e36'));}}   // iron railing on the two front edges, a gate at the corner
-      for(const[u,v]of[[.44,.2],[.56,.8],[.2,.56],[.8,.44]]){const[x,y]=A(u,v);gaslamp(pb,x,y,L);}
-      {let[x,y]=A(.36,.6);pbench(pb,x,y,1);[x,y]=A(.64,.4);pbench(pb,x,y,-1);}
-      for(const[u,v,sz,sd]of[[.06,.08,6,951],[.32,.04,5,952],[.04,.34,5,953],[.6,.06,4,954],[.06,.6,4,955]]){const[x,y]=A(u,v);treeInto(pb,x,y,0,sz,sd);}
+     // ---- modern ----
+     {const H=98,pb=new PB(64,H),L=[],A=A2(H),P=(x,y,c)=>pb.put(x,y,c);
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v),d=Math.hypot(u-.5,v-.5);
+        if(e<.02)return col('#8a7a5a',-.05);
+        if(d<.16)return col(Math.abs(d-.12)<.012?'#b8a888':'#e2d4ac',hash(x,y,4)<.15?-.08:.04);                                                     // the paved round in the middle
+        const onWalk=Math.abs(u-.5)<.045||Math.abs(v-.5)<.045,edge=onWalk&&(Math.abs(Math.abs(u-.5)-.045)<.012||Math.abs(Math.abs(v-.5)-.045)<.012);
+        if(onWalk)return edge?col('#a89878'):col('#d8c8a0',hash(x,y,3)<.25?-.1:.04);
+        return col('#5aa046',(Math.floor((u-v)*14)%2?.05:-.03)+(hash(x,y,9)<.06?.1:0));});                                                          // mown lawn in stripes
+      // pond and bridge in the right-hand quarter
+      {const[x,y]=A(.76,.24);pb.ell(x,y,10,(dx,dy,X,Y)=>{const r=dx*dx+dy*dy;return r>.84?col('#a8a090',(dy>0?-.18:.06)+(hash(X,Y,2)<.3?-.08:0)):col(r>.6?'#4a96c8':'#3a7ab4',((X*3+Y)%7===0?.3:0)+(dy<-.3?.1:0));});
+        for(const[dx,dy]of[[-6,-1],[5,2],[-3,2],[7,-1],[2,-2]]){P(x+dx,y+dy,col('#4f9a3a'));P(x+dx+1,y+dy,col('#6cb44c'));}P(x-6,y-1,col('#f2a0c0'));P(x+5,y+2,col('#ffffff'));P(x+2,y-2,col('#f2a0c0'));
+        duck(pb,x-3,y+3,1);duck(pb,x+3,y-3,-1,'#8a6a44');
+        for(let k=-7;k<=7;k++){const yy=y+1-Math.round(Math.sqrt(Math.max(0,1-(k/8)**2))*4.5);P(x+k,yy,col('#9a6a40',.1));P(x+k,yy+1,col('#7a5233'));P(x+k,yy-2,col('#6a4428',.05));if(k%2===0)P(x+k,yy-1,col('#5a3a22'));}}   // footbridge with a rail
+      for(const[u,v,cs,sd]of[[.24,.24,['#e04a6a','#f2c140','#ffffff','#ff8a3a'],1],[.24,.76,['#8a5ac0','#e04a6a','#f6a0c0','#ffffff'],5],[.76,.76,['#f2c140','#ff8a3a','#e04a3a','#ffffff'],9]]){const[x,y]=A(u,v);flowerBed(pb,x,y,6.5,cs,sd);}
+      // trees round the back, mixed kinds and sizes
+      for(const[u,v,ty,sz,sd]of[[.05,.05,0,6,951],[.3,.03,1,5,952],[.03,.3,0,5,953],[.52,.04,0,4,954],[.04,.55,1,4,955],[.13,.18,0,3,956]]){const[x,y]=A(u,v);treeInto(pb,x,y,ty,sz,sd,ty?undefined:(sd%2?lv:lv2));}
+      // the bandstand
+      {const[x,y]=A(.5,.5);pb.cyl(x,y,9,3,(dx)=>col('#c8c0b0',dx>.3?-.24:dx<-.4?.08:0),(dx,dy)=>col('#e8dfcc',dx*dx+dy*dy>.75?-.12:0));
+        const posts=[];for(let k=0;k<8;k++){const a=k/8*6.283+.39;posts.push([Math.round(x+Math.cos(a)*7.5),Math.round(y-3+Math.sin(a)*3.7),Math.sin(a)]);}
+        const post=([px,py,s2])=>{for(let h=0;h<10;h++)P(px,py-h,col('#f6f3ea',s2>0?.02:-.18));};
+        posts.filter(q=>q[2]<=0).forEach(post);
+        for(let k=-8;k<=8;k++){const yy=y-3+Math.round(Math.sqrt(Math.max(0,1-(k/8.5)**2))*4.2);P(x+k,yy-3,col('#f6f3ea',-.05));if(k%2===0)P(x+k,yy-2,col('#e8e4dc',-.1));}   // front railing
+        posts.filter(q=>q[2]>0).forEach(post);
+        for(let b=0;b<8;b++){const r=10.5-b*1.35,yy=y-14-b;pb.ell(x,yy,r,(dx,dy)=>{const a=Math.atan2(dy,dx),seg=Math.floor((a+3.1416)/(Math.PI/6))%2;return col(seg?'#c0392b':'#f6f3ea',(dx>.3?-.2:dx<-.3?.08:0)+(b===0&&dy>.3?-.25:0));});}
+        for(let k=-10;k<=10;k+=2)P(x+k,y-13+Math.round(Math.sqrt(Math.max(0,1-(k/10.5)**2))*5),col('#f6f3ea',.1));   // scalloped valance
+        P(x,y-22,col('#d9a43a'));P(x,y-23,col('#f2c140',.2));P(x,y-24,col('#d9a43a'));P(x-1,y-22,col('#b8862a'));}
+      // iron railing with finials on the two front edges, brick gate piers with lamps at the corner, a low hedge inside
+      for(let k=0;k<=46;k++){for(const[u,v]of[[k/46,.985],[.985,k/46]]){if(u>.9&&v>.9)continue;const[x,y]=A(u,v);P(x,y-1,col('#2a2e36'));P(x,y-4,col('#2a2e36'));if(k%2===0){P(x,y-2,col('#2a2e36'));P(x,y-3,col('#2a2e36'));P(x,y-5,col('#4a4f58',.2));}}}
+      for(const[u,v]of[[.9,.985],[.985,.9]]){const[x,y]=A(u,v);pb.box({cx:x,cy:y,hw:1.6,h:7,L:(a2,b2)=>col('#a8503a',(b2|0)%2?-.08:0),R:()=>col('#a8503a',-.28),T:()=>col('#c8c0b0')});gaslamp(pb,x,y-7,L);}
+      for(const[u,v]of[[.44,.18],[.56,.82],[.18,.56],[.82,.44]]){const[x,y]=A(u,v);gaslamp(pb,x,y,L);}
+      {let[x,y]=A(.36,.62);pbench(pb,x,y,1);[x,y]=A(.64,.38);pbench(pb,x,y,-1);[x,y]=A(.62,.64);pbench(pb,x,y,-1);[x,y]=A(.38,.36);pbench(pb,x,y,1);[x,y]=A(.42,.66);bin(pb,x,y);}
       SP.bigPark.push(mk(pb,-32,32-H,true,{lights:L,fx:'big0'}));}
     ;yield;
-    // present
-    {const H=86,pb=new PB(64,H),L=[],A=A2(H),P=(x,y,c)=>pb.put(x,y,c);
-      lawn(pb,H,'#5fae4a',(u,v,x,y,e)=>{if(e<.02)return col('#b8b0a0');const d=Math.hypot((u-.42)/1.1,(v-.42));if(Math.abs(d-.3)<.025)return col('#c0503a',(x+y)%3?0:.12);   // jogging loop
-        if(Math.abs(u-.92)<.025&&v>.05)return col('#7a8494',(y%4===0)?.2:0);return null;});                                                               // bike path
-      {const[x,y]=A(.74,.74);pb.ell(x,y,11,(dx,dy,X,Y)=>{const r=dx*dx+dy*dy;return r>.85?col('#b8b0a0',dy>0?-.15:.05):col(r>.55?'#4a9ad0':'#3a84c0',((X*3+Y)%9===0?.3:0)+(dy<-.3?.08:0));});
-        for(let k=0;k<6;k++){P(x-12+k,y-2+(k>>1),col('#9a7448',.08));P(x-12+k,y-1+(k>>1),col('#7a5233'));}                                             // jetty
-        for(const[dx,dy]of[[-2,-2],[4,1]]){pb.ell(x+dx,y+dy,2,(ex)=>col('#f4f1ea',ex>.3?-.15:.05));P(x+dx+2,y+dy-2,col('#f4f1ea'));P(x+dx+2,y+dy-3,col('#f4f1ea'));P(x+dx+3,y+dy-3,col('#f2a020'));}}   // swan boats
-      for(const[u,v,c1]of[[.36,.3,'#e04a3a'],[.5,.5,'#3a6fa0'],[.28,.52,'#f2c140']]){const[x,y]=A(u,v);for(let r=0;r<4;r++)for(let k=-3+r;k<=3-r;k++){const X=x+k-r+1,Y=y+r-1+Math.round(k/2);P(X,Y,col(((X+Y)>>1)%2?c1:'#f6f0e6',r>2?-.08:0));}}
-      {const[x,y]=A(.9,.4);pb.box({cx:x,cy:y,hw:5,h:6,L:(a,b)=>b>3&&a>1&&a<4.5?col('#2a3a4a'):col('#f2c140',(a|0)%3?0:-.06),R:()=>col('#f2c140',-.25),T:()=>col('#e8e8e8')});
-        pb.roof(x-2,y-8,4,1,'#c0503a');for(let k=-4;k<=4;k+=2)P(x-2+k,y-8+Math.round(Math.abs(k)/2),col('#ffffff'));for(const dx of[-3,3]){P(x+dx,y+2,col('#1e1a1a'));}}   // food truck
-      for(const[u,v]of[[.12,.5],[.5,.12],[.62,.95]]){const[x,y]=A(u,v);plamp(pb,x,y,L);}
-      {let[x,y]=A(.2,.7);pbench(pb,x,y,1);[x,y]=A(.55,.3);pbench(pb,x,y,-1);}
-      for(const[u,v,sz,sd]of[[.05,.05,6,961],[.2,.04,5,962],[.04,.22,5,963],[.08,.86,4,964],[.86,.06,5,965],[.42,.04,4,966]]){const[x,y]=A(u,v);treeInto(pb,x,y,0,sz,sd);}
+    // ---- present ----
+    {const H=92,pb=new PB(64,H),L=[],A=A2(H),P=(x,y,c)=>pb.put(x,y,c);
+      const trackD=(u,v)=>Math.hypot((u-.4)/1.15,(v-.4)/.95);
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v),d=trackD(u,v);
+        if(e<.02)return col('#c8c2b4',-.05);
+        if(Math.abs(d-.3)<.035)return Math.abs(d-.3)<.006?col('#f6f3ea'):col('#c0503a',(x+y)%3?0:.08);                                             // jogging loop with a lane line
+        if(u>.9&&v>.04)return Math.abs(u-.945)<.008&&(y>>1)%2?col('#f6f3ea'):col('#6a7484',hash(x,y,3)<.15?.08:0);                                  // bike path
+        if(d<.17)return col('#6cbc52',(d<.1?.08:0)+(hash(x,y,5)<.08?.1:0));                                                                         // the knoll
+        return col('#5fae4a',(Math.floor((u+v)*12)%2?.04:-.03)+(hash(x,y,9)<.06?.1:0));});
+      for(let k=0;k<16;k++){const[x,y]=A(.86,.1+k*.05);P(x,y,col(['#e04a6a','#f2c140','#ffffff','#8a5ac0'][k%4]));P(x+1,y,col('#3d7f35'));}            // flower strip by the bike path
+      // the boating lake, front left
+      {const[x,y]=A(.74,.76);pb.ell(x,y,12,(dx,dy,X,Y)=>{const r=dx*dx+dy*dy;return r>.86?col('#c8c2b4',dy>0?-.18:.06):col(r>.6?'#4a9ad0':'#3a84c0',((X*3+Y)%9===0?.3:0)+(dy<-.3?.1:0));});
+        for(const dx of[-10,-9,-8,9,10]){for(let k=0;k<4+(dx&1);k++)P(x+dx,y-2-k,col('#4a7a2a',k>2?.15:0));P(x+dx,y-6-(dx&1),col('#7a4a22'));}
+        for(let k=0;k<7;k++){P(x-3+k,y+5+(k>>1),col('#a8865a',.08));P(x-3+k,y+6+(k>>1),col('#7a5233'));}P(x-3,y+7,col('#5a3a22'));P(x+3,y+10,col('#5a3a22'));   // jetty
+        for(const[dx,dy,s2]of[[-4,-2,1],[4,1,-1]]){const bx=x+dx,by=y+dy;pb.ell(bx,by,2.4,(ex,ey)=>col(ey<-.2?'#3a6fa0':'#f4f1ea',ex*s2>.3?-.15:.05));
+          P(bx+2*s2,by-2,col('#f4f1ea'));P(bx+2*s2,by-3,col('#f4f1ea'));P(bx+3*s2,by-4,col('#f4f1ea'));P(bx+4*s2,by-4,col('#f2a020'));P(bx,by+2,[col('#9fd4ff',.2),col('#9fd4ff')]);}}   // swan boats
+      for(const[u,v,c1]of[[.3,.22,'#e04a3a'],[.5,.42,'#3a6fa0'],[.22,.5,'#f2c140']]){const[x,y]=A(u,v);for(let r=0;r<4;r++)for(let k=-3+r;k<=3-r;k++){const X=x+k-r+1,Y=y+r-1+Math.round(k/2);P(X,Y,col(((X+Y)>>1)%2?c1:'#f6f0e6',r>2?-.08:0));}
+        P(x+2,y-1,col('#a37b4c'));P(x+3,y-1,col('#8a6238'));P(x+2,y-2,col('#c9a070'));}
+      {const[x,y]=A(.4,.4);treeInto(pb,x,y-2,0,6,961,lv);}                                                                                       // the big tree on the knoll
+      for(const[u,v,ty,sz,sd]of[[.04,.04,0,6,962],[.2,.03,0,5,963],[.03,.22,1,5,964],[.06,.84,0,4,965],[.84,.04,1,4,966],[.42,.03,0,4,967]]){const[x,y]=A(u,v);treeInto(pb,x,y,ty,sz,sd,ty?undefined:(sd%2?lv:lv2));}
+      // food truck by the path
+      {const[x,y]=A(.9,.5);pb.box({cx:x,cy:y,hw:6,h:8,L:(a2,b2)=>{if(b2>3.5&&b2<6.5&&a2>1.5&&a2<5)return[col('#3a4a5a'),col('#ffd88a')];if(b2<1)return col('#2a2e36');return col('#f2c140',(a2|0)%4===0?-.08:.02);},
+          R:(a2,b2)=>b2<1?col('#2a2e36',-.2):(b2>3.5&&b2<6&&a2>2&&a2<4.5)?col('#5a7a9a',-.1):col('#f2c140',-.26),T:()=>col('#e8e8e8')});
+        pb.roof(x-3,y-10,4.5,1,'#c0503a');for(let k=-4;k<=4;k+=2)P(x-3+k,y-10+Math.round(Math.abs(k)/2),col('#ffffff'));
+        for(const[dx,dy]of[[-4,2],[2,-1],[5,1]]){P(x+dx,y+dy,col('#1e1a1a'));P(x+dx,y+dy-1,col('#4a4a52'));}
+        pb.box({cx:x-9,cy:y+3,hw:1.3,h:4,L:()=>col('#2a2e36'),R:()=>col('#2a2e36'),T:()=>col('#f6f3ea')});P(x-10,y-1,col('#e04a3a'));P(x-9,y-2,col('#f2c140'));L.push([x-2,y-5]);}
+      {const[x,y]=A(.95,.25);for(let k=0;k<4;k++){P(x-k,y-1+(k>>1),col('#7a8494'));P(x-k,y-3+(k>>1),col('#9aa2ac'));}}                              // bike rack
+      for(const[u,v]of[[.12,.5],[.5,.14],[.62,.96]]){const[x,y]=A(u,v);modLamp(pb,x,y,L);}
+      {let[x,y]=A(.2,.72);pbench(pb,x,y,1);[x,y]=A(.58,.24);pbench(pb,x,y,-1);}
       SP.bigPark.push(mk(pb,-32,32-H,true,{lights:L,fx:'big1'}));}
-    // future
-    {const H=104,pb=new PB(64,H),L=[],A=A2(H),P=(x,y,c)=>pb.put(x,y,c);
-      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.02)return neon(NEON);if(((u*12)%1<.06)||((v*12)%1<.06))return col('#2e4a66',.1);return col('#1c2a3a',(x+y)%4===0?.05:0);});
-      const isle=(x,y,r,seed,fall)=>{for(let b=0;b<8;b++)pb.ell(x,y+7-b,Math.max(2,r-b*1.4)*(b<1?.3:1),(dx,dy,X,Y)=>col(b>5?'#6a5a4a':'#8a7a6a',(dx>.2?-.25:.05)+(hash(X,Y,b+seed)<.15?-.1:0)));
-        for(let b=0;b<3;b++)pb.ell(x,y+8+b*2,Math.max(1,3-b),(dx)=>col('#5a4a3a',dx>.2?-.25:0));pb.ell(x,y,r,(dx,dy,X,Y)=>col(LEAF,(hash(X,Y,seed)<.2?.15:0)+(dy<-.4?.08:0)));
-        for(let k=0;k<6;k++)pb.put(x+((hash(k,seed,1)*r*1.4)|0)-((r*.7)|0),y+((hash(k,seed,2)*r*.6)|0)-((r*.3)|0),col(['#e04a6a','#f2c140','#ff7ae0','#ffffff'][k%4]));
-        if(fall)for(let k=0;k<16;k++)pb.put(x+r-1,y+2+k,[col('#bfe6ff',k%3?0:.2),col('#9fd4ff')]);};
-      const glowTree=(x,y,h)=>{for(let k=0;k<h;k++)pb.put(x,y-k,col('#6a5a8a'));pb.ell(x,y-h-2,3.2,(dx,dy)=>[col(dx<-.2?'#7af2e0':'#4ac8c0',dy<-.3?.15:0),col('#9ffff0')]);};
-      const[ax,ay]=A(.42,.42),[bx,by]=A(.82,.3),[cx2,cy2]=A(.3,.85);
-      for(const[x0,y0,x1,y1]of[[ax,ay-30,bx,by-22],[ax,ay-30,cx2,cy2-18]])for(let k=0;k<=24;k++){const t=k/24,x=Math.round(x0+(x1-x0)*t),y=Math.round(y0+(y1-y0)*t+Math.sin(t*3.14)*2);pb.put(x,y,neon(NEON));pb.put(x,y-1,col('#c8f6ff',.2));}   // light bridges
-      isle(bx,by-22,8,7,true);isle(cx2,cy2-18,7,8,false);isle(ax,ay-30,14,9,true);
-      glowTree(ax-6,ay-31,5);glowTree(ax+5,ay-33,6);glowTree(bx+1,by-23,4);treeInto(pb,cx2,cy2-19,0,3,971);treeInto(pb,ax,ay-28,0,4,972);
-      for(const[u,v]of[[.15,.15],[.85,.85],[.85,.15],[.15,.85]]){const[x,y]=A(u,v);pb.ell(x,y,3,(dx,dy)=>dx*dx+dy*dy>.55?neon(NEON):col('#24324a'));}   // hover pads
+    // ---- future ----
+    {const H=112,pb=new PB(64,H),L=[],A=A2(H),P=(x,y,c)=>pb.put(x,y,c);
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v),d=Math.hypot(u-.5,v-.5);if(e<.02)return neon(NEON);
+        if(Math.abs(d-.42)<.012||Math.abs(d-.3)<.01)return neon(NEON,-.1);                                                                       // rings of light
+        if(d<.22){const h=hash(x,y,7);return h<.35?[col(['#ff7ae0','#7af2e0','#f2c140','#9f7aff'][(hash(x,y,8)*4)|0]),col('#ffffff')]:col('#2a5a4a',h<.6?.1:0);}   // a garden of light-flowers
+        return col('#1c2a3a',((x+y)%4===0?.06:0)+(Math.abs(u-v)<.01||Math.abs(u+v-1)<.01?.12:0));});
+      for(const[u,v]of[[.12,.12],[.88,.88],[.88,.12],[.12,.88]]){const[x,y]=A(u,v);pb.ell(x,y,3.2,(dx,dy)=>dx*dx+dy*dy>.55?neon(PINK):col('#24324a'));}
+      const isle=(x,y,r,seed,fallX)=>{for(let b=0;b<8;b++)pb.ell(x,y+7-b,Math.max(2,r-b*1.4)*(b<1?.3:1),(dx,dy,X,Y)=>col(b>5?'#6a5a4a':'#8a7a6a',(dx>.2?-.25:.05)+(hash(X,Y,b+seed)<.15?-.1:0)));
+        for(let b=0;b<3;b++)pb.ell(x,y+8+b*2,Math.max(1,3-b),(dx)=>col('#5a4a3a',dx>.2?-.25:0));
+        pb.ell(x,y,r,(dx,dy,X,Y)=>col(LEAF,(hash(X,Y,seed)<.2?.15:0)+(dy<-.4?.08:0)+(dx*dx+dy*dy>.8?-.12:0)));
+        for(let k=0;k<8;k++)P(x+((hash(k,seed,1)*r*1.4)|0)-((r*.7)|0),y+((hash(k,seed,2)*r*.6)|0)-((r*.3)|0),col(['#e04a6a','#f2c140','#ff7ae0','#ffffff'][k%4]));
+        for(let k=-r+2;k<=r-2;k+=3)P(x+k,y+Math.round(Math.sqrt(Math.max(0,1-(k/r)**2))*r*.5),[col('#9fe8ff'),col('#c8f6ff')]);};
+      const crystal=(x,y,h)=>{for(let k=0;k<h;k++)P(x,y-k,col('#6a5a8a'));for(let b=0;b<6;b++){const w=Math.max(0,3-Math.abs(b-2)*.9);for(let k=-Math.ceil(w);k<=w;k++)P(x+k,y-h-b,[col(k<0?'#7af2e0':'#3ab8b0',b<2?.12:0),col('#9ffff0')]);}};
+      const fall=(x,y0,y1)=>{for(let y=y0;y<=y1;y++){P(x,y,[col('#bfe6ff',(y%3)?0:.2),col('#9fd4ff')]);if(y%2)P(x+1,y,[col('#9fd4ff',-.1),col('#7fc4ff')]);}pb.ell(x,y1+1,2.5,(dx,dy)=>dx*dx+dy*dy>.5?[col('#c8f6ff'),col('#c8f6ff')]:col('#2a4a6a'));};
+      const[mx,my]=A(.5,.5),[lx,ly]=A(.25,.78),[rx2,ry2]=A(.78,.25);
+      const bridge=(x0,y0,x1,y1)=>{for(let k=0;k<=30;k++){const t=k/30,x=Math.round(x0+(x1-x0)*t),y=Math.round(y0+(y1-y0)*t+Math.sin(t*3.14)*2);P(x,y,neon(NEON));P(x,y+1,col('#2a4a6a'));if(k%3===0){P(x,y-1,col('#c8f6ff',.1));P(x,y-2,col('#c8f6ff',.1));}P(x,y-3,neon(NEON,-.1));}};
+      fall(rx2+8,ry2-22,ry2-2);fall(mx+12,my-30,my-4);
+      bridge(mx-6,my-30,lx+3,ly-18);bridge(mx+6,my-31,rx2-3,ry2-22);
+      isle(lx,ly-18,7,8);isle(rx2,ry2-22,8,7);isle(mx,my-32,13,9);
+      // dome pavilion and crystal trees on the big island, a path across it
+      for(let k=-9;k<=9;k++)P(mx+k,my-32+Math.round(k*.25),col('#e8e0c8',.05));
+      for(let b=0;b<5;b++)pb.ell(mx+4,my-35-b,4.2-b*.8,(dx,dy)=>[col('#bfe6ff',(dx<-.2?.25:0)+(b===4?.2:0)),col('#e6f9ff')]);P(mx+4,my-40,col('#f2c140'));
+      crystal(mx-6,my-33,4);crystal(mx-1,my-36,6);treeInto(pb,mx+9,my-31,0,3,972,lv);
+      crystal(rx2,ry2-23,4);treeInto(pb,lx,ly-19,0,3,971,lv2);
       SP.bigPark.push(mk(pb,-32,32-H,true,{fx:'big2'}));}}
     SP.lotR[5]=lotSet((u,v,x,y)=>col('#363c52',((Math.floor(u*8)+Math.floor(v*8))%2)?.04:-.02),()=>[col('#9fdce4'),col(NEON,.35)]);
     // smart road: dark composite with glowing guide lines
