@@ -6890,7 +6890,7 @@ function parkAnim(c,fx,sx,sy,i,fl){const t=now/1000,seed=hash(i%N,i/N|0,61),A=(u
 // the light bridges, the light-flowers twinkle and fireflies come out at night.
 // match day at the stadium: the stands fill with fans in both teams' colours who do the wave and leap up at a goal, two teams of
 // five chase the ball over the pitch, the scoreboard keeps the score, confetti falls on a goal, and at night fireworks go up
-const STAD={},SFONT={'0':['###','#.#','#.#','#.#','###'],'1':['.#.','##.','.#.','.#.','###'],'2':['###','..#','###','#..','###'],'3':['###','..#','.##','..#','###'],'4':['#.#','#.#','###','..#','..#'],'5':['###','#..','###','..#','###'],'6':['###','#..','###','#.#','###'],'7':['###','..#','.#.','.#.','.#.'],'8':['###','#.#','###','#.#','###'],'9':['###','#.#','###','..#','###'],':':['...','.#.','...','.#.','...']};
+const STAD={},SFONT={'0':['###','#.#','#.#','#.#','###'],'1':['.#.','##.','.#.','.#.','###'],'2':['###','..#','###','#..','###'],'3':['###','..#','.##','..#','###'],'4':['#.#','#.#','###','..#','..#'],'5':['###','#..','###','..#','###'],'6':['###','#..','###','#.#','###'],'7':['###','..#','.#.','.#.','.#.'],'8':['###','#.#','###','#.#','###'],'9':['###','#.#','###','..#','###'],':':['...','.#.','...','.#.','...'],'-':['...','...','###','...','...'],'D':['##.','#.#','#.#','#.#','##.']};
 // a match every third day on the clock (W.vday counts the day-night cycles) from 3 pm to 10 pm; fans and cars start arriving from half past noon
 const MATCH_EVERY=3,isMatchDay=()=>W.era>=4&&!!builtCount(K.STADIUM)&&(W.vday||0)%MATCH_EVERY===1;
 function matchOn(){return !!W.matchForce||(isMatchDay()&&clockT>=15&&clockT<22);}
@@ -6906,17 +6906,29 @@ function stepMatch(dt){if(!dt)return;
   if(!fanSets)fanSets=[SP.walker('#e04a3a','#2a2a30'),SP.walker('#3a6fd8','#2a2a30'),SP.walker('#e04a3a','#3a3a42'),SP.walker('#3a6fd8','#f2ede0'),SP.walker('#f2c140','#34405e')];
   const[x,y]=near[(Math.random()*near.length)|0],opts=[0,1,2,3].filter(d=>isRoad(x+DIRS[d][0],y+DIRS[d][1]));if(!opts.length)return;
   cars.push({x,y,e:W.era,d:opts[(Math.random()*opts.length)|0],t:Math.random(),c:0,em:-1,ped:true,side:Math.random()<.5?1:-1,sp:.22+Math.random()*.08,ttl:30+Math.random()*30,set:fanSets[(Math.random()*fanSets.length)|0],fan:1});}
-function stadiumAnim(c,sp,ax,ay,a){const st=sp.stad;if(!st)return;const t=now/1000,OX=ax+sp.ox,OY=ay+sp.oy,fut=st.t===1,nf=nightF*.3;
-  if(!matchOn()&&isMatchDay()&&clockT>=13&&clockT<15){const fill=(clockT-13)/2,TM=fut?['#ff6ad5','#5fe6f2']:['#e04a3a','#3a6fd8'];   // the stands fill up before kick-off
-    for(const[x,y]of st.seats){const h=hash(x,y,77);if(hash(x,y,78)>fill)continue;const cl=h<.42?TM[0]:h<.84?TM[1]:'#f2c140';c.fillStyle=nightF>.05?nightCss(cl,nf):cl;c.fillRect(Math.round(OX+x),Math.round(OY+y),1,1);c.fillStyle='#e8b890';c.globalAlpha=.7;c.fillRect(Math.round(OX+x),Math.round(OY+y-1),1,1);c.globalAlpha=1;}return;}
-  if(!matchOn()){if(fut||clockT<7.5||clockT>=18)return;   // no match: by day a groundskeeper mows the pitch up and down in stripes
-    const lane=Math.floor(t/9)%7,q=(t%9)/9,dir=lane%2?-1:1,px=dir*(q*1.6-.8),py=-.6+lane*.2,U=px*.62,V=py*.5,dx=(.96*U-.84*V)/2,dy=(.96*U+.84*V)/2,x=st.cx+dx*st.r,y=st.yc+dy*st.r/2,
-      P=(x2,y2,cl)=>{c.fillStyle=nightF>.05?nightCss(cl,nightF*.8):cl;c.fillRect(Math.round(OX+x2),Math.round(OY+y2),1,1);};
-    for(let k=1;k<10;k++){const pk=px-dir*k*.06;if(Math.abs(pk)>.8)break;const U2=pk*.62,dx2=(.96*U2-.84*V)/2,dy2=(.96*U2+.84*V)/2;P(st.cx+dx2*st.r,st.yc+dy2*st.r/2,'#6cc45a');}   // fresh-cut stripe
-    P(x+dir,y,'#c8ccd2');P(x+dir,y-1,'#e04a3a');P(x,y,'#2a2a30');P(x,y-1,'#ff8a2a');P(x,y-2,'#ff8a2a');P(x,y-3,'#e8b890');return;}
+function stadiumAnim(c,sp,ax,ay,a){const st=sp.stad;if(!st)return;const t=now/1000,OX=ax+sp.ox,OY=ay+sp.oy,fut=st.t===1,on=matchOn(),nf=on?nightF*.3:nightF*.8;
   const dot=(x,y,cl,al)=>{c.globalAlpha=al==null?1:al;c.fillStyle=nf>.02?nightCss(cl,nf):cl;c.fillRect(Math.round(OX+x),Math.round(OY+y),1,1);};
   const at=(px,py)=>{if(fut){const dx=px*.46,dy=py*.4;return[st.cx+dx*st.r,st.yc+dy*st.r/2];}const U=px*.62,V=py*.5,dx=(.96*U-.84*V)/2,dy=(.96*U+.84*V)/2;return[st.cx+dx*st.r,st.yc+dy*st.r/2];};
   const S=STAD[a]||(STAD[a]={bx:0,by:0,tx:.3,ty:0,tt:0,shot:0,sc:[0,0],goal:-99,last:t,pl:null,fw:[]});const dt=Math.min(.1,Math.max(0,t-S.last));S.last=t;
+  if(on&&S.vd!==(W.vday||0)){S.vd=W.vday||0;S.sc=[0,0];S.goal=-99;}   // each match starts at 0:0
+  const TEAM=fut?['#ff6ad5','#ffd25f']:['#e04a3a','#3a6fd8'],sinceGoal=t-S.goal,cheer=on&&sinceGoal<3.5;
+  // the scoreboard: the score during a match, 0:0 before kick-off, otherwise days to the next match (D-2)
+  const board=(txt,lit)=>{const[bx,by]=st.board,w=txt.length*4-1;
+    if(fut)for(let j=-3;j<=3;j++)for(let i=-8;i<=7;i++)dot(bx+i,by+j,'#0e1226',.92);
+    if(!fut){for(let j=-4;j<=4;j++)for(let i=-Math.ceil(w/2)-2;i<=Math.ceil(w/2)+1;i++){const edge=Math.abs(j)===4||i===-Math.ceil(w/2)-2||i===Math.ceil(w/2)+1;dot(bx+i,by+j,edge?'#5a616c':'#14161c');}
+      for(let k=1;k<6;k++){dot(bx-4,by+4+k,'#5a616c');dot(bx+4,by+4+k,'#5a616c');}}
+    let i0=Math.round(bx-w/2);for(const ch of txt){const g=SFONT[ch];if(g)for(let r=0;r<5;r++)for(let q=0;q<3;q++)if(g[r][q]==='#'){c.globalAlpha=lit?1:.75;
+      c.fillStyle=ch===':'||ch==='-'?'#ffffff':cheer&&((t*4)|0)%2?'#ffffff':fut?'#9ff4ff':'#ffd25f';c.fillRect(Math.round(OX+i0+q),Math.round(OY+by-2+r),1,1);}i0+=4;}c.globalAlpha=1;};
+  if(!on){const pre=isMatchDay()&&clockT>=13&&clockT<15,left=(1-(W.vday||0)%MATCH_EVERY+MATCH_EVERY)%MATCH_EVERY;
+    if(pre){const fill=(clockT-13)/2;for(const[x,y]of st.seats){if(hash(x,y,78)>fill)continue;const h=hash(x,y,77),cl=h<.42?TEAM[0]:h<.84?TEAM[1]:'#f2c140';   // the stands fill up before kick-off
+      if(fut)dot(x,y,cl,.35);else{dot(x,y,cl);dot(x,y-1,'#e8b890',.7);}}}
+    board(pre||left===0?'0:0':'D-'+left,pre);
+    if(!pre&&clockT>=7.5&&clockT<18){   // no match: by day the pitch is mown in stripes (a groundskeeper; in the future a hovering drone with a scan beam)
+      const lane=Math.floor(t/9)%7,q=(t%9)/9,dir=lane%2?-1:1,px=dir*(q*1.6-.8),py=-.6+lane*.2,[x,y]=at(px,py);
+      for(let k=1;k<10;k++){const pk=px-dir*k*.06;if(Math.abs(pk)>.8)break;const[sx2,sy2]=at(pk,py);dot(sx2,sy2,fut?'#3f9a80':'#6cc45a',fut?.8:1);}
+      if(fut){for(let k=1;k<6;k++)dot(x,y-6+k,'#9ff4ff',.3);dot(x,y,'#0e1220',.4);dot(x-1,y-6,'#c9ced8');dot(x,y-6,'#6a7088');dot(x+1,y-6,'#c9ced8');dot(x-2,y-7,'#9aa3ad');dot(x+2,y-7,'#9aa3ad');if(((t*3)|0)%2)dot(x,y-7,'#ff4a6a');}
+      else{dot(x+dir,y,'#c8ccd2');dot(x+dir,y-1,'#e04a3a');dot(x,y,'#2a2a30');dot(x,y-1,'#ff8a2a');dot(x,y-2,'#ff8a2a');dot(x,y-3,'#e8b890');}}
+    c.globalAlpha=1;return;}
   const HOME=[[-.8,0],[-.45,-.4],[-.45,.4],[-.1,-.22],[.15,.22]];
   if(!S.pl)S.pl=[0,1].flatMap(tm=>HOME.map(([hx,hy])=>({tm,hx:tm?-hx:hx,hy:tm?-hy:hy,x:tm?-hx:hx,y:tm?-hy:hy})));
   // the ball goes from pass to pass, now and then a shot at goal
@@ -6926,28 +6938,40 @@ function stadiumAnim(c,sp,ax,ay,a){const st=sp.stad;if(!st)return;const t=now/10
   // players: each keeps a spot in the formation and leans toward the ball; the nearest of each team runs at it
   for(const tm of[0,1]){let best=null,bd=9;for(const q of S.pl)if(q.tm===tm){const d=Math.hypot(q.x-S.bx,q.y-S.by);if(d<bd){bd=d;best=q;}}
     for(const q of S.pl)if(q.tm===tm){const gx=q===best?S.bx-(tm?-.04:.04):q.hx+(S.bx-q.hx)*.2,gy=q===best?S.by:q.hy+(S.by-q.hy)*.2,dx=gx-q.x,dy=gy-q.y,d=Math.hypot(dx,dy),v=(q===best?.62:.3)*dt;if(d>v){q.x+=dx/d*v;q.y+=dy/d*v;}else{q.x=gx;q.y=gy;}}}
-  const TEAM=fut?['#ff6ad5','#5fe6f2']:['#e04a3a','#3a6fd8'];
-  // the crowd
-  const sinceGoal=t-S.goal,cheer=sinceGoal<3.5,MIX=['#f2c140','#f2ede0','#5a8a6a','#2a2e3a'];
-  for(let n=0;n<st.seats.length;n++){const[x,y,ang]=st.seats[n],h=hash(x,y,77),cl=h<.42?TEAM[0]:h<.84?TEAM[1]:MIX[(h*40|0)%4];
+  // the crowd: fans in both teams' colours doing the wave (in the future, dark stands with light sticks that sweep round in a wave of light)
+  const MIX=['#f2c140','#f2ede0','#5a8a6a','#2a2e3a'];
+  for(let n=0;n<st.seats.length;n++){const[x,y,ang]=st.seats[n],h=hash(x,y,77),cl=h<.42?TEAM[0]:h<.84?TEAM[1]:fut?'#9ff4ff':MIX[(h*40|0)%4];
     let up=((ang-t*1.7)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)<.32;if(cheer&&(h<.42?S.gt===0:h<.84?S.gt===1:true))up=((t*6+h*7)|0)%2===0;
+    if(fut){dot(x,y,cl,.3);if(up){dot(x,y-1,cl);dot(x,y-2,'#ffffff',.55);}continue;}
     dot(x,y,cl,.95);if(up){dot(x,y-1,cl,.95);dot(x,y-2,'#e8b890',.9);}else dot(x,y-1,'#e8b890',.7);}
   // the match, drawn back to front
   const fig=[...S.pl.map(q=>({q,p:at(q.x,q.y)})),{ball:1,p:at(S.bx,S.by)}].sort((u,v)=>u.p[1]-v.p[1]);
-  for(const f of fig){const[x,y]=f.p;if(f.ball){const hop=S.shot?0:Math.abs(Math.sin(t*5))*1.5;dot(x,y,'#1a3a1a',.4);dot(x,y-1-hop,'#ffffff');continue;}
-    const run=((t*8+f.q.hx*9)|0)%2;dot(x+1,y,'#1a3a1a',.35);dot(x,y,'#2a2a30');if(run)dot(x+(f.q.tm?-1:1),y,'#2a2a30');dot(x,y-1,'#f2f2f2');dot(x,y-2,TEAM[f.q.tm]);dot(x,y-3,TEAM[f.q.tm]);dot(x,y-4,'#e8b890');}
-  // scoreboard
-  {const[bx,by]=st.board,txt=S.sc[0]+':'+S.sc[1],w=txt.length*4-1;
-    if(!fut){c.globalAlpha=1;for(let j=-4;j<=4;j++)for(let i=-Math.ceil(w/2)-2;i<=Math.ceil(w/2)+1;i++){const edge=Math.abs(j)===4||i===-Math.ceil(w/2)-2||i===Math.ceil(w/2)+1;dot(bx+i,by+j,edge?'#5a616c':'#14161c');}
-      for(let k=1;k<6;k++){dot(bx-4,by+4+k,'#5a616c');dot(bx+4,by+4+k,'#5a616c');}}
-    let i0=Math.round(bx-w/2);for(const ch of txt){const g=SFONT[ch];if(g)for(let r=0;r<5;r++)for(let q=0;q<3;q++)if(g[r][q]==='#'){c.globalAlpha=1;c.fillStyle=ch===':'?'#ffffff':cheer&&((t*4)|0)%2?'#ffffff':fut?'#9ff4ff':'#ffd25f';c.fillRect(Math.round(OX+i0+q),Math.round(OY+by-2+r),1,1);}i0+=4;}}
+  for(const f of fig){const[x,y]=f.p;
+    if(f.ball){if(fut){const hv=2+Math.sin(t*4);dot(x,y,'#0e1220',.5);dot(x,y-2-hv,'#ffffff');dot(x-1,y-2-hv,'#9ff4ff',.5);dot(x+1,y-2-hv,'#9ff4ff',.5);dot(x,y-3-hv,'#9ff4ff',.4);}   // a hovering light ball
+      else{const hop=S.shot?0:Math.abs(Math.sin(t*5))*1.5;dot(x,y,'#1a3a1a',.4);dot(x,y-1-hop,'#ffffff');}continue;}
+    const run=((t*8+f.q.hx*9)|0)%2,cl=TEAM[f.q.tm];
+    if(fut){dot(x+1,y,'#0e1220',.45);for(let k=1;k<=4;k++)dot(x-1,y-k,'#0e1220',.5);dot(x,y,'#1e2236');if(run)dot(x+(f.q.tm?-1:1),y,'#1e2236');dot(x,y-1,cl);dot(x,y-2,cl);dot(x,y-3,'#ffffff',.9);dot(x,y-4,'#e8eef4');continue;}
+    dot(x+1,y,'#1a3a1a',.35);dot(x,y,'#2a2a30');if(run)dot(x+(f.q.tm?-1:1),y,'#2a2a30');dot(x,y-1,'#f2f2f2');dot(x,y-2,cl);dot(x,y-3,cl);dot(x,y-4,'#e8b890');}
+  board(S.sc[0]+':'+S.sc[1],true);
   // confetti after a goal
   if(cheer){const CF=['#ff4a5a','#ffd25f','#5fe6f2','#ffffff','#7aff9a','#ff6ad5'];for(let k=0;k<70;k++){const h=hash(k,3,91),h2=hash(k,5,93),x=st.cx+(h-.5)*st.r*1.8,y=st.yc-st.r*.45+((sinceGoal*(10+h2*8)+h2*18)%34)-14+Math.sin(sinceGoal*3+k)*1.5;
     c.globalAlpha=Math.min(1,(3.5-sinceGoal)*.8);c.fillStyle=CF[k%CF.length];c.fillRect(Math.round(OX+x),Math.round(OY+y),1,1);}}
-  // fireworks at night: one every few seconds, and a volley at each goal
-  if(nightF>.3){if(!S.nfw||t>S.nfw){S.nfw=t+2.2+Math.random()*2;S.fw.push({t0:t,x:st.cx+(Math.random()-.5)*70,y:st.yc-40-Math.random()*18,h:Math.random()});}
-    fwQ.push(()=>fwDraw(c,S,OX,OY,t));}
+  // at night: fireworks (a volley at each goal, and one every few seconds in the modern stadium); the future stadium puts on a drone light show
+  if(nightF>.3){if(!fut&&(!S.nfw||t>S.nfw)){S.nfw=t+2.2+Math.random()*2;S.fw.push({t0:t,x:st.cx+(Math.random()-.5)*70,y:st.yc-40-Math.random()*18,h:Math.random()});}
+    fwQ.push(()=>{if(fut)droneShow(c,st,OX,OY,t);fwDraw(c,S,OX,OY,t);});}
   c.globalAlpha=1;}
+// drone light show over the future stadium: forty drones glide from shape to shape (a ring, a heart, a star, a football) every few seconds
+function droneShow(c,st,OX,OY,t){const n=60,P=5,ph=t/P,k0=Math.floor(ph)%4,k1=(k0+1)%4,f=ph%1,e=f<.7?0:(f-.7)/.3,E=e*e*(3-2*e),CX=st.cx,CY=st.yc-58,R=16,COL=['#5fe6f2','#ff6ad5','#ffd25f','#ffffff'];
+  const shape=(k,i)=>{const s=i/n,a=s*6.283;if(k===0)return[Math.cos(a)*R,Math.sin(a)*R*.9];
+    if(k===1){const x=16*Math.sin(a)**3,y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));return[x*R/16,y*R/16];}
+    if(k===2){const v=s*10,j=Math.floor(v),fr=v-j,r0=j%2?R*.42:R,r1=j%2?R:R*.42,a0=-Math.PI/2+j*Math.PI/5,a1=a0+Math.PI/5;return[Math.cos(a0)*r0*(1-fr)+Math.cos(a1)*r1*fr,Math.sin(a0)*r0*(1-fr)+Math.sin(a1)*r1*fr];}
+    return i%2?[Math.cos(a*2+.3)*R*.45,Math.sin(a*2+.3)*R*.45]:[Math.cos(a)*R,Math.sin(a)*R];};
+  // a soft glow behind the whole shape
+  {const gt=glowTexOf(['cyan','pink','gold','white'][E<.5?k0:k1]);c.globalCompositeOperation='lighter';c.globalAlpha=.35;c.drawImage(gt,Math.round(OX+CX-gt.width),Math.round(OY+CY-gt.height),gt.width*2,gt.height*2);}
+  c.globalCompositeOperation='lighter';const cl=E<.5?COL[k0]:COL[k1];
+  for(let i=0;i<n;i++){const[x0,y0]=shape(k0,i),[x1,y1]=shape(k1,i),x=OX+CX+x0+(x1-x0)*E,y=OY+CY+y0+(y1-y0)*E+Math.sin(t*2+i)*.4,tw=.75+.25*Math.sin(t*6+i*1.7);
+    c.fillStyle=cl;c.globalAlpha=.22*tw;c.fillRect(Math.round(x)-1,Math.round(y),1,1);c.fillRect(Math.round(x)+1,Math.round(y),1,1);c.fillRect(Math.round(x),Math.round(y)-1,1,1);c.fillRect(Math.round(x),Math.round(y)+1,1,1);c.globalCompositeOperation='source-over';c.globalAlpha=tw;c.fillRect(Math.round(x),Math.round(y),1,1);c.globalCompositeOperation='lighter';}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1;}
 // fireworks are drawn after everything else so roofs in front of the stadium don't cut them off
 const fwQ=[];
 function fwDraw(c,S,OX,OY,t){
