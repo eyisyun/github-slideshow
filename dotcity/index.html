@@ -1691,7 +1691,10 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       return col('#4fae45',(Math.floor((px+1)*6))%2?0:.08);});
     for(let b=0;b<3;b++)se(cy-17-b,R0+1,(dx,dy,q)=>q>.8&&dy<-.15?col(b<2?'#9aa0a8':'#f4f6f8',b<2?-.1:dx<0?.04:-.12):null);
     towers.filter(t=>t[1]>=cy).forEach(tower);
-    SP.stadium=mk(pb,-48,48-H,true,{lights}); }
+    // seats for the match-day crowd (every other seat, skipping aisles and the front floodlight masts)
+    const seats=[],yc=cy-15,front=towers.filter(t=>t[1]>=cy);for(let y=0;y<H;y++)for(let x=0;x<96;x++){if((x+y)%2)continue;const dx=(x+.5-cx)/R0,dy=(y+.5-yc)/(R0/2),U=(dx+dy)/.96,V=(dy-dx)/.84,q=Math.abs(U)**3.6+Math.abs(V)**3.6;
+      if(q<=.3||q>=.8||Math.floor((Math.atan2(V,U)+Math.PI)/(Math.PI*2)*24)%4===0)continue;if(front.some(([tx,ty])=>Math.abs(x-tx)<=(y<ty-33?3:1)&&y<=ty))continue;seats.push([x,y,Math.atan2(V,U)]);}
+    SP.stadium=mk(pb,-48,48-H,true,{lights,stad:{t:0,cx,yc,r:R0,seats,board:[cx,yc-R0/2-11]}}); }
   ;yield;
   { // world theme parks (★ 3×3): a landscaped plaza with one large, detailed landmark per country
     const H=150;
@@ -3412,7 +3415,8 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let k=-2;k<=2;k++){pb.put(x+k,y-30,[col('#e8eef4'),col('#fffbe0')]);pb.put(x+k,y-31,col('#3a3f56'));}lights.push([x,y-30]);});
       for(let j=0;j<8;j++)for(let i=0;i<18;i++)pb.put(cx-9+i,cy-46+j,j===0||j===7||i===0||i===17?neon(PINK):[col('#1e2236'),col(hash(i>>1,j,11)<.5?'#5fe6f2':'#ff6ad5',-.1)]);   // holo scoreboard
       for(let i=0;i<6;i++)pb.put(cx,cy-38+i,col('#6a7088'));
-      SP.stadiumF=mk(pb,-48,48-H,true,{lights:[...lights,[cx,cy-42]]});}
+      const seats=[];for(let y=0;y<H;y++)for(let x=0;x<96;x++){if((x+y)%2)continue;const dx=(x+.5-cx)/R0,dy=(y+.5-(cy-14))/(R0/2),r=Math.hypot(dx,dy);if(r<=.65||r>=.92)continue;if(Math.abs(x-cx)<=1&&dy<0)continue;seats.push([x,y,Math.atan2(dy,dx)]);}
+      SP.stadiumF=mk(pb,-48,48-H,true,{lights:[...lights,[cx,cy-42]],stad:{t:1,cx,yc:cy-14,r:R0,seats,board:[cx,cy-42.5]}});}
 
     // hospitals, one look per era
     const plaque=(pb,x,y,red=[col('#e0302a'),col('#ff5a4a')],bg=col('#ffffff'))=>{for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const edge=Math.abs(dx)===3||Math.abs(dy)===3;pb.put(x+dx,y+dy,edge?col('#c9d2dc'):(Math.abs(dx)<=0||Math.abs(dy)<=0)&&Math.abs(dx)<=2&&Math.abs(dy)<=2?red:bg);}};
@@ -6547,10 +6551,11 @@ function render(){scrQ.length=0;seasonGrass();
     else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);}
     else if(k===K.WIND){drawSpr(c,SP.wind,sx,sy);blades(c,sx,sy,i);}
     else if(k===K.TOWER){const sp=FL(civSprite(K.TOWER,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
-    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);}fronts(a,sz);}}
+    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);}fronts(a,sz);}}
     if(w.fire[i])flames(c,i,sx,sy);
     const cs=bucket.get(i);if(cs)for(const car of cs)drawCar(c,car);}
   c.globalAlpha=1;castSh=false;capA=0;
+  for(const f of fwQ)f();fwQ.length=0;c.globalAlpha=1;c.globalCompositeOperation='source-over';
   if(ghost&&tl.id==='deco'){const[x,y]=ghost,L=subSel.deco,sp=decoView(L,decoRot);
     if(sp){c.globalAlpha=.75;drawSpr(c,sp,(x-y)*16-X0,(x+y)*8-Y0+(sp.gp?8:0));c.globalAlpha=1;}ghost=null;}
   if(moving){const g=moving.dest||hover;if(g&&moveOk(g[0],g[1])){const sp=moveSprite(moving.a);if(sp){c.globalAlpha=.7;drawSpr(c,sp,(g[0]-g[1])*16-X0,(g[0]+g[1])*8-Y0);c.globalAlpha=1;}}}
@@ -6883,6 +6888,56 @@ function parkAnim(c,fx,sx,sy,i,fl){const t=now/1000,seed=hash(i%N,i/N|0,61),A=(u
 // Present: two joggers circle the red loop, a swan boat paddles round the lake, people queue at the food truck under a wisp of
 // steam and a family sits on a picnic blanket. Future: the waterfalls pour in moving streaks and splash on the pad, visitors cross
 // the light bridges, the light-flowers twinkle and fireflies come out at night.
+// match day at the stadium: the stands fill with fans in both teams' colours who do the wave and leap up at a goal, two teams of
+// five chase the ball over the pitch, the scoreboard keeps the score, confetti falls on a goal, and at night fireworks go up
+const STAD={},SFONT={'0':['###','#.#','#.#','#.#','###'],'1':['.#.','##.','.#.','.#.','###'],'2':['###','..#','###','#..','###'],'3':['###','..#','.##','..#','###'],'4':['#.#','#.#','###','..#','..#'],'5':['###','#..','###','..#','###'],'6':['###','#..','###','#.#','###'],'7':['###','..#','.#.','.#.','.#.'],'8':['###','#.#','###','#.#','###'],'9':['###','#.#','###','..#','###'],':':['...','.#.','...','.#.','...']};
+function matchOn(){return !!W.matchForce||(W.day%6===2&&clockT>=15&&clockT<22);}
+function stadiumAnim(c,sp,ax,ay,a){const st=sp.stad;if(!st||!matchOn())return;const t=now/1000,OX=ax+sp.ox,OY=ay+sp.oy,fut=st.t===1,nf=nightF*.3;
+  const dot=(x,y,cl,al)=>{c.globalAlpha=al==null?1:al;c.fillStyle=nf>.02?nightCss(cl,nf):cl;c.fillRect(Math.round(OX+x),Math.round(OY+y),1,1);};
+  const at=(px,py)=>{if(fut){const dx=px*.46,dy=py*.4;return[st.cx+dx*st.r,st.yc+dy*st.r/2];}const U=px*.62,V=py*.5,dx=(.96*U-.84*V)/2,dy=(.96*U+.84*V)/2;return[st.cx+dx*st.r,st.yc+dy*st.r/2];};
+  const S=STAD[a]||(STAD[a]={bx:0,by:0,tx:.3,ty:0,tt:0,shot:0,sc:[0,0],goal:-99,last:t,pl:null,fw:[]});const dt=Math.min(.1,Math.max(0,t-S.last));S.last=t;
+  const HOME=[[-.8,0],[-.45,-.4],[-.45,.4],[-.1,-.22],[.15,.22]];
+  if(!S.pl)S.pl=[0,1].flatMap(tm=>HOME.map(([hx,hy])=>({tm,hx:tm?-hx:hx,hy:tm?-hy:hy,x:tm?-hx:hx,y:tm?-hy:hy})));
+  // the ball goes from pass to pass, now and then a shot at goal
+  S.tt-=dt;if(S.tt<=0){if(Math.random()<.2){S.tx=Math.random()<.5?-.95:.95;S.ty=(Math.random()-.5)*.2;S.shot=1;}else{S.tx=(Math.random()*2-1)*.7;S.ty=(Math.random()*2-1)*.6;S.shot=0;}S.tt=1+Math.random()*1.6;}
+  {const dx=S.tx-S.bx,dy=S.ty-S.by,d=Math.hypot(dx,dy),v=(S.shot?1.1:.5)*dt;if(d>v){S.bx+=dx/d*v;S.by+=dy/d*v;}else{S.bx=S.tx;S.by=S.ty;}}
+  if(S.shot&&Math.abs(S.bx)>.9){S.sc[S.bx>0?0:1]++;S.goal=t;S.gt=S.bx>0?0:1;S.bx=S.by=S.tx=S.ty=0;S.shot=0;S.tt=2;if(nightF>.3)for(let k=0;k<3;k++)S.fw.push({t0:t+k*.45,x:st.cx+(Math.random()-.5)*60,y:st.yc-38-Math.random()*16,h:Math.random()});}
+  // players: each keeps a spot in the formation and leans toward the ball; the nearest of each team runs at it
+  for(const tm of[0,1]){let best=null,bd=9;for(const q of S.pl)if(q.tm===tm){const d=Math.hypot(q.x-S.bx,q.y-S.by);if(d<bd){bd=d;best=q;}}
+    for(const q of S.pl)if(q.tm===tm){const gx=q===best?S.bx-(tm?-.04:.04):q.hx+(S.bx-q.hx)*.2,gy=q===best?S.by:q.hy+(S.by-q.hy)*.2,dx=gx-q.x,dy=gy-q.y,d=Math.hypot(dx,dy),v=(q===best?.62:.3)*dt;if(d>v){q.x+=dx/d*v;q.y+=dy/d*v;}else{q.x=gx;q.y=gy;}}}
+  const TEAM=fut?['#ff6ad5','#5fe6f2']:['#e04a3a','#3a6fd8'];
+  // the crowd
+  const sinceGoal=t-S.goal,cheer=sinceGoal<3.5,MIX=['#f2c140','#f2ede0','#5a8a6a','#2a2e3a'];
+  for(let n=0;n<st.seats.length;n++){const[x,y,ang]=st.seats[n],h=hash(x,y,77),cl=h<.42?TEAM[0]:h<.84?TEAM[1]:MIX[(h*40|0)%4];
+    let up=((ang-t*1.7)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)<.32;if(cheer&&(h<.42?S.gt===0:h<.84?S.gt===1:true))up=((t*6+h*7)|0)%2===0;
+    dot(x,y,cl,.95);if(up){dot(x,y-1,cl,.95);dot(x,y-2,'#e8b890',.9);}else dot(x,y-1,'#e8b890',.7);}
+  // the match, drawn back to front
+  const fig=[...S.pl.map(q=>({q,p:at(q.x,q.y)})),{ball:1,p:at(S.bx,S.by)}].sort((u,v)=>u.p[1]-v.p[1]);
+  for(const f of fig){const[x,y]=f.p;if(f.ball){const hop=S.shot?0:Math.abs(Math.sin(t*5))*1.5;dot(x,y,'#1a3a1a',.4);dot(x,y-1-hop,'#ffffff');continue;}
+    const run=((t*8+f.q.hx*9)|0)%2;dot(x+1,y,'#1a3a1a',.35);dot(x,y,'#2a2a30');if(run)dot(x+(f.q.tm?-1:1),y,'#2a2a30');dot(x,y-1,'#f2f2f2');dot(x,y-2,TEAM[f.q.tm]);dot(x,y-3,TEAM[f.q.tm]);dot(x,y-4,'#e8b890');}
+  // scoreboard
+  {const[bx,by]=st.board,txt=S.sc[0]+':'+S.sc[1],w=txt.length*4-1;
+    if(!fut){c.globalAlpha=1;for(let j=-4;j<=4;j++)for(let i=-Math.ceil(w/2)-2;i<=Math.ceil(w/2)+1;i++){const edge=Math.abs(j)===4||i===-Math.ceil(w/2)-2||i===Math.ceil(w/2)+1;dot(bx+i,by+j,edge?'#5a616c':'#14161c');}
+      for(let k=1;k<6;k++){dot(bx-4,by+4+k,'#5a616c');dot(bx+4,by+4+k,'#5a616c');}}
+    let i0=Math.round(bx-w/2);for(const ch of txt){const g=SFONT[ch];if(g)for(let r=0;r<5;r++)for(let q=0;q<3;q++)if(g[r][q]==='#'){c.globalAlpha=1;c.fillStyle=ch===':'?'#ffffff':cheer&&((t*4)|0)%2?'#ffffff':fut?'#9ff4ff':'#ffd25f';c.fillRect(Math.round(OX+i0+q),Math.round(OY+by-2+r),1,1);}i0+=4;}}
+  // confetti after a goal
+  if(cheer){const CF=['#ff4a5a','#ffd25f','#5fe6f2','#ffffff','#7aff9a','#ff6ad5'];for(let k=0;k<70;k++){const h=hash(k,3,91),h2=hash(k,5,93),x=st.cx+(h-.5)*st.r*1.8,y=st.yc-st.r*.45+((sinceGoal*(10+h2*8)+h2*18)%34)-14+Math.sin(sinceGoal*3+k)*1.5;
+    c.globalAlpha=Math.min(1,(3.5-sinceGoal)*.8);c.fillStyle=CF[k%CF.length];c.fillRect(Math.round(OX+x),Math.round(OY+y),1,1);}}
+  // fireworks at night: one every few seconds, and a volley at each goal
+  if(nightF>.3){if(!S.nfw||t>S.nfw){S.nfw=t+2.2+Math.random()*2;S.fw.push({t0:t,x:st.cx+(Math.random()-.5)*70,y:st.yc-40-Math.random()*18,h:Math.random()});}
+    fwQ.push(()=>fwDraw(c,S,OX,OY,t));}
+  c.globalAlpha=1;}
+// fireworks are drawn after everything else so roofs in front of the stadium don't cut them off
+const fwQ=[];
+function fwDraw(c,S,OX,OY,t){
+    const FC=['#ff6a5a','#ffd25f','#5fe6f2','#ff6ad5','#9aff8a','#ffffff'];
+    S.fw=S.fw.filter(f=>t-f.t0<2.2);for(const f of S.fw){const e=t-f.t0;if(e<0)continue;const cl=FC[(f.h*FC.length)|0];
+      if(e<.5){c.globalAlpha=.9;c.fillStyle='#fff2c0';c.fillRect(Math.round(OX+f.x),Math.round(OY+f.y+(.5-e)*40),1,2);continue;}   // the rocket going up
+      const r=Math.min(11,(e-.5)*16),al=Math.max(0,1-(e-.5)/1.7),gk=['red','gold','cyan','pink','green','white'][(f.h*6)|0];
+      if(e<1.1){c.globalCompositeOperation='lighter';c.globalAlpha=(1.1-e)*.9;const gt=glowTexOf(gk);c.drawImage(gt,Math.round(OX+f.x-gt.width/2),Math.round(OY+f.y-gt.height/2));c.globalCompositeOperation='source-over';}   // the flash lights the sky
+      for(let k=0;k<24;k++){const an=k/24*6.283+f.h*3,dr=e*e*3;for(let q=0;q<3;q++){const rr=r-q*1.6;if(rr<0)continue;c.globalAlpha=al*(1-q*.3);c.fillStyle=q?cl:(e<1?'#ffffff':cl);
+        c.fillRect(Math.round(OX+f.x+Math.cos(an)*rr),Math.round(OY+f.y+Math.sin(an)*rr*.8+dr),1,1);}}}
+  c.globalAlpha=1;}
 function bigParkAnim(c,sp,ax,ay,a){const t=now/1000,fl=!!W.flip[a],seed=hash(a%N,a/N|0,67),A=(u,v)=>fl?[ax+(v-u)*32,ay+(u+v)*16]:[ax+(u-v)*32,ay+(u+v)*16],
     dot=(x,y,cl,al)=>{c.globalAlpha=al==null?1:al;c.fillStyle=nightF>.05?nightCss(cl,nightF*.8):cl;c.fillRect(Math.round(x),Math.round(y),1,1);c.globalAlpha=1;},
     day=clockT>=6.5&&clockT<19.5,ws=k=>SP.walker&&(SP['bpW'+k]||(SP['bpW'+k]=SP.walker(['#d9463b','#3a6fa0','#f2c140','#f2ede0','#5a8a6a','#8a5ac0'][k],['#34405e','#3a3a42','#5a4a3a'][k%3]))),
