@@ -3111,6 +3111,16 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
      const hover=(pb,x,y,c,bar,glow)=>{pb.ell(x+3,y+3,3.5,(dx,dy)=>dy>-.2?[col('#20242e',.0),col(glow,-.3)]:null);   // underglow on the ground
        ibox(pb,x,y-2,5,2.5,2,(s,z)=>z===0?neon(glow):col(c,-.12),col(c,-.3),col(c));
        ibox(pb,x+1,y-3.5,2.5,2,1,()=>[col('#2a3a50'),col('#9ff4ff',-.2)],col('#2a3a50',-.1),col(c,.1));if(bar){pb.put(x+3,y-5,neon(bar[0]));pb.put(x+4,y-5,neon(bar[1]));}};
+     // depth: darken what is already painted (ground under a building, cars and trees), so the lot reads as lying under them
+     const dk=(pb,x,y,f)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=pb.w||y>=pb.h)return;const i=y*pb.w+x;if(!(pb.d[i]>>>24))return;pb.d[i]=tone(pb.d[i],f);pb.n[i]=tone(pb.n[i],f*.6);};
+     const dkEll=(pb,cx,cy,rx,f)=>{const ry=Math.max(1,rx/2);for(let y=-Math.ceil(ry);y<=ry;y++)for(let x=-Math.ceil(rx);x<=rx;x++){const r=(x/rx)**2+(y/ry)**2;if(r<=1)dk(pb,cx+x,cy+y,f*(r<.45?1:.55));}};
+     // contact shadow along the two front edges of a footprint whose left corner is (x,y): strongest at the wall, gone 4 px out
+     const ao=(pb,x,y,LA,LB,s=1)=>{const m=new Map(),add=(X,Y,f)=>{X=Math.round(X);Y=Math.round(Y);const k=X+','+Y;if(!m.has(k)||m.get(k)>f)m.set(k,f);};
+       for(let a=0;a<=LA;a+=.5)for(let k=1;k<=4;k++)add(x+a-(k-1),y+a/2+k-.5*(k-1),[-.42,-.3,-.18,-.08][k-1]*s);
+       for(let b=0;b<=LB;b+=.5)for(let k=1;k<=4;k++)add(x+LA+b+(k-1),y+LA/2-b/2+k-.5*(k-1),[-.36,-.24,-.13,-.06][k-1]*s);
+       for(const[k,f]of m){const[X,Y]=k.split(',').map(Number);dk(pb,X,Y,f);}};
+     // a window set into the wall: lintel shadow on its top row, jamb shadow on its first column, a pale sill under it
+     const recess=(v,top,first)=>top||first?tone(v,top&&first?-.38:-.24):v;
      SP.policeB=[];SP.fireB=[];
      // ---------------- police, modern ----------------
      {const H=74,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),s=7301,wall='#eef1f5',nav='#24396e',blu='#3a6fd8';
@@ -3125,25 +3135,30 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       // the station
       {const u0=.06,u1=.94,v0=.06,v1=.38,[x,y]=A(u0,v1),LA=(u1-u0)*32,LB=(v1-v0)*32,h=20;
        const fL=(sI,z)=>{const c=sI*LA,ci=c|0;if(z>=h-1)return col('#f4f6f8');if(z>=h-2)return col(nav,-.2);
-         if(z>=8){const f=(z-8)%5;if(f>=1&&f<=3&&ci%3!==0&&c>1&&c<LA-1&&!(c>=11&&c<17))return winC(ci,(z/5|0),s,.55,'#6a8ac8');return col(nav,f===0?-.1:0);}
+         if(z>=8){const f=(z-8)%5,win=ci%3!==0&&c>1&&c<LA-1&&!(c>=11&&c<17);if(f>=1&&f<=3&&win)return recess(winC(ci,(z/5|0),s,.55,'#6a8ac8'),f===3,ci%3===1);
+           if(f===0)return win&&z>8?col('#c8ccd2',.1):col(nav,.16);if(f===4&&z<h-2)return col(nav,-.22);if(ci%6===0)return col(nav,.1);if(ci%6===1)return col(nav,-.12);return col(nav);}   // ledges with a shadow under, piers, sills
          if(z>=6)return z===7?col('#f4f6f8'):col(blu);
          if(c>=11&&c<17){if(z>=5)return col('#c8ccd2');if(c<11.6||c>=16.4||(c>=13.8&&c<14.3))return col('#c8ccd2',-.1);return[col('#4a7ab8',z>2?.12:0),col('#ffe6a0')];}   // glass lobby doors
-         if(z>=1&&z<=4&&ci%4!==0&&c>1&&c<LA-1)return winC(ci,9,s,.45,'#4a6fbf');return col(wall,z<1?-.15:0);};
+         if(z===5&&c>=10&&c<18)return col(wall,-.3);                                                                                    // canopy shadow on the wall
+         if(z>=1&&z<=4&&ci%4!==0&&c>1&&c<LA-1)return recess(winC(ci,9,s,.45,'#4a6fbf'),z===4,ci%4===1);if(z===0&&ci%4!==0)return col(wall,-.1);return col(wall,ci%4===0?.04:-.04);};
        const fR=(sI,z)=>{const c=sI*LB,ci=c|0;if(z>=h-1)return col('#f4f6f8',-.2);if(z>=h-2)return col(nav,-.4);
-         if(z>=8){const f=(z-8)%5;if(f>=1&&f<=3&&ci%3!==2&&c>1&&c<LB-1)return winC(ci+40,(z/5|0),s,.55,'#5a7ab8');return col(nav,-.22+(f===0?-.1:0));}
+         if(z>=8){const f=(z-8)%5,win=ci%3!==2&&c>1&&c<LB-1;if(f>=1&&f<=3&&win)return recess(winC(ci+40,(z/5|0),s,.55,'#5a7ab8'),f===3,ci%3===0);
+           if(f===0)return win&&z>8?col('#c8ccd2',-.15):col(nav,-.08);if(f===4&&z<h-2)return col(nav,-.42);return col(nav,-.24);}
          if(z>=6)return z===7?col('#f4f6f8',-.2):col(blu,-.22);if(c>=5&&c<8&&z<5)return col('#5a6a80',-.2);
-         if(z>=1&&z<=4&&ci%3!==0&&c>1&&c<LB-1)return winC(ci+60,9,s,.45,'#4a6fbf');return col(wall,-.22+(z<1?-.15:0));};
-       const fT=(a,b)=>{const e=Math.min(a,b,1-a,1-b)*Math.min(LA,LB);if(e<1)return col('#f4f6f8');return col('#7a8088',((Math.floor(a*LA/2)+Math.floor(b*LB/2))%2)?-.04:.02);};
-       ibox(pb,x,y,LA,LB,h,fL,fR,fT);
+         if(z>=1&&z<=4&&ci%3!==0&&c>1&&c<LB-1)return recess(winC(ci+60,9,s,.45,'#4a6fbf'),z===4,ci%3===1);return col(wall,-.22+(z<1?-.15:0));};
+       const fT=(a,b)=>{const ea=Math.min(a,1-a)*LA,eb=Math.min(b,1-b)*LB,e=Math.min(ea,eb);if(e<1)return col('#f4f6f8',a<.5&&ea<1?.06:0);
+         const back=(a*LA<2.2)||((1-b)*LB<2.2);return col('#7a8088',(((Math.floor(a*LA/2)+Math.floor(b*LB/2))%2)?-.04:.02)+(e<2?-.2:back?-.1:0));};   // parapet with its shadow inside
+       ao(pb,x,y,LA,LB);ibox(pb,x,y,LA,LB,h,fL,fR,fT);
        // canopy on two posts over the lobby, steps under it
        {const[cx0,cy0]=A(u0+10.5/32,v1+.12);
         for(let a=0;a<=7;a+=.5)for(let b=0;b<=4.5;b+=.5)if(a>.5&&a<6.5)pb.put(Math.floor(cx0+a+b),Math.floor(cy0+a/2-b/2)+1,col(b<1.2?'#b8b4ac':b<2.4?'#cfcbc3':'#e2ded6'));   // two steps up to the doors
+        for(let a=1;a<7;a++)dk(pb,cx0+a+1,cy0+a/2+1,-.18);
         ibox(pb,cx0,cy0,7,3.8,7,(sI,z)=>z>=6?col(nav,.1):(sI<.08||sI>.92)?col('#c8ccd2',sI>.5?-.15:0):null,(sI,z)=>z>=6?col(nav,-.15):null,(a,b)=>col(b>.7?'#f4f6f8':blu,b>.7?0:.1));}
        // gold badge above the canopy
        {const bx=x+12,by=y-9;for(let j=0;j<7;j++)for(let i=0;i<5;i++){const w=j<4?2:2-(j-4);if(Math.abs(i-2)>w)continue;
          P(bx+i,by+j+Math.floor(i/2),(Math.abs(i-2)===w||j===0)?[col('#d9a43a'),col('#ffd25f')]:i===2&&j>1&&j<5?col('#f4f6f8'):[col('#f2c140'),col('#ffe08a')]);}}
        // roof: AC units, a mast with light bar, a flag
-       {const[rx,ry]=A(.25,.2);ibox(pb,rx,ry-h,4,3,3,col('#c8ccd2'),col('#a8acb4'),(a,b)=>col('#dfe2e6',Math.hypot(a-.5,b-.5)<.3?-.3:0));
+       {const[rx,ry]=A(.25,.2);dkEll(pb,rx+3,ry-h+1,3,-.25);const[qx0,qy0]=A(.45,.18);dkEll(pb,qx0+3,qy0-h+1,3,-.25);ibox(pb,rx,ry-h,4,3,3,col('#c8ccd2'),col('#a8acb4'),(a,b)=>col('#dfe2e6',Math.hypot(a-.5,b-.5)<.3?-.3:0));
         const[qx,qy]=A(.45,.18);ibox(pb,qx,qy-h,4,3,3,col('#c8ccd2'),col('#a8acb4'),(a,b)=>col('#dfe2e6',Math.hypot(a-.5,b-.5)<.3?-.3:0));
         const[mx,my]=A(.72,.16);for(let i=0;i<14;i++)P(mx,my-h-i,col('#a8acb4',i>11?.15:0));for(let i=3;i<14;i+=3){P(mx-1,my-h-i,col('#a8acb4'));P(mx+1,my-h-i,col('#a8acb4'));}
         const[bx,by]=A(.6,.3);P(bx,by-h-1,[col('#3a6fff'),col('#6a9aff')]);P(bx+1,by-h-1,col('#c8ccd2'));P(bx+2,by-h-1,[col('#ff3a3a'),col('#ff8a8a')]);
@@ -3151,12 +3166,12 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
        L.push([x+13,y+4],[x+16,y+5]);}
       // patrol cars in the bays, an unmarked car
       {const cars=[[.68,.5725,'#f4f6f8',['#3a6fff','#ff3a3a']],[.68,.6775,'#f4f6f8',['#3a6fff','#ff3a3a']],[.68,.8875,'#2a3a5a']];
-       for(const[u,v,c,bar]of cars){const[x,y]=A(u,v+.04);miniCar(pb,x,y,c,bar);}}
+       for(const[u,v,c,bar]of cars){const[x,y]=A(u,v+.04);dkEll(pb,x+3.5,y+2,3.5,-.35);miniCar(pb,x,y,c,bar);}}
       // guard booth with a barrier at the gate
-      {const[x,y]=A(.94,.5);ibox(pb,x,y,3,3,6,(sI,z)=>z>=5?col(nav):z>=2&&z<4?[col('#4a7ab8',.1),col('#ffe6a0')]:col(wall),(sI,z)=>z>=5?col(nav,-.2):col(wall,-.22),col('#7a8088'));
+      {const[x,y]=A(.94,.5);ao(pb,x,y,3,3,.8);ibox(pb,x,y,3,3,6,(sI,z)=>z>=5?col(nav):z>=2&&z<4?[col('#4a7ab8',.1),col('#ffe6a0')]:col(wall),(sI,z)=>z>=5?col(nav,-.2):col(wall,-.22),col('#7a8088'));
        for(let k=0;k<7;k++)P(x-1-k,y-3+Math.floor(k/2)+1,col(k%2?'#e04a3a':'#f4f6f8'));L.push([x+2,y-3]);}
       // lawn: trees, a sign board, a planter
-      {let[x,y]=A(.08,.62);treeInto(pb,x,y,0,5,7311);[x,y]=A(.24,.88);treeInto(pb,x,y,0,4,7312);[x,y]=A(.07,.9);treeInto(pb,x,y,1,4,7313);
+      {const tr=(u,v,t,sz,sd)=>{const[x,y]=A(u,v);dkEll(pb,x+1,y+1,sz,-.28);treeInto(pb,x,y,t,sz,sd);};tr(.08,.62,0,5,7311);tr(.24,.88,0,4,7312);tr(.07,.9,1,4,7313);let x,y;
        [x,y]=A(.2,.62);ibox(pb,x-4,y,7,1,6,(sI,z)=>z<2?col('#8a8f98'):z===5?col('#f4f6f8'):[col(nav),col('#5a8aff',-.2)],col('#8a8f98'),col('#c8ccd2'));
        for(let i=1;i<6;i++)P(x-4+i,y-3+Math.floor(i/2),[col('#f4f6f8'),col('#ffffff')]);}
       // lamps and bollards along the forecourt
@@ -3173,27 +3188,28 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
           return col('#b8b4ac',(hash(x,y,9)<.07?.06:0)+(hash(x>>2,y>>2,3)<.1?-.05:0));}
         return col('#a8a49c',hash(x,y,3)<.1?-.05:0);});
       // hose tower at the back right
-      {const[x,y]=A(.78,.26),h=46;ibox(pb,x,y,5.5,5.5,h,(sI,z)=>z>=h-2?col(trim):z%9===4&&sI>.3&&sI<.7?[col('#2a2a30'),col('#ffd88a')]:z%9===0?col(trim,-.05):bk(0,sI*6,z),
+      {const[x,y]=A(.78,.26),h=46;ao(pb,x,y,5.5,5.5);ibox(pb,x,y,5.5,5.5,h,(sI,z)=>z>=h-2?col(trim):z%9===4&&sI>.3&&sI<.7?[col('#1a1a20'),col('#ffd88a')]:z%9===3&&sI>.3&&sI<.7?col(trim,.05):z%9===8?col(BR,-.3):z%9===0?col(trim,-.05):(sI<.12||sI>.88)?bk(.08,sI*6,z):bk(0,sI*6,z),
          (sI,z)=>z>=h-2?col(trim,-.25):(z%9>=3&&z%9<=6)&&sI>.25&&sI<.75?col('#2a2a30'):z%9===0?col(trim,-.3):bk(-.25,sI*6,z),col('#4a3a34'));
        ibox(pb,x-.5,y-h+.25,6.5,6.5,2,col('#6a4a3a'),col('#4a3a34'),col('#5a3a2a',.1));P(x+5,y-h-5,col('#a8acb4'));P(x+5,y-h-6,[col('#ff3a3a'),col('#ff8a8a')]);L.push([x+5,y-h-6]);
        for(let k=0;k<34;k++)if(k%2===0)P(x+11,y-6-k,col('#c8ccd2'));}                                                                   // ladder up the side
       // the hall
       {const u0=.06,u1=.74,v0=.08,v1=.46,[x,y]=A(u0,v1),LA=(u1-u0)*32,LB=(v1-v0)*32,h=24;
-       const bay=(c,z,b0,open,k)=>{const a=c-b0;if(z>=10||a<0||a>=5)return null;if(z>=9||a<.6||a>=4.4)return col(trim,-.05);
-         if(!open)return[col(z%2?'#e8473a':'#ff6a50',-.06),col('#ffb070',-.2)];
-         if(z>=7)return[col('#2a2a30'),col('#5a4a3a')];                                                                                // dark bay above the cab
+       const bay=(c,z,b0,open,k)=>{const a=c-b0;if(z>=10||a<0||a>=5)return null;if(z>=9||a<.6||a>=4.4)return col(trim,a<.6?.06:-.12);
+         if(!open)return z===8?col('#a8301f'):[col(z%2?'#e8473a':'#ff6a50',-.06-(a<1.2?.1:0)),col('#ffb070',-.2)];                      // shut door, set back under the header
+         if(z>=7||a<1.1)return[col('#1e1e24',z===8?-.2:0),col('#4a3a2e')];                                                            // deep, dark bay round the cab                                                                                // dark bay above the cab
          if(z>=4)return a<1.2||a>=3.8?col('#d8392a',-.2):[col('#2a3a50',.1),col('#ffd88a',-.2)];                                       // cab windscreen
          if(z>=1)return z===1&&(a<1.6||a>=3.4)?[col('#f2f2ea'),col('#fff6c0')]:col('#d8392a',a>=2&&a<3?-.25:0);                        // grille and headlights
          return col('#1a1a1e');};
-       const fL=(sI,z)=>{const c=sI*LA;if(z>=h-1)return col('#4a3a34',.1);if(z>=h-2)return col(trim);
+       const fL=(sI,z)=>{const c=sI*LA;if(z>=h-1)return col('#4a3a34',.1);if(z>=h-2)return col(trim,.08);if(z===h-3)return col(BR,-.32);   // cornice and its shadow
+         if(z<10&&[0,7,14,21].some(p=>c>=p&&c<p+1.4)&&c<LA-.5)return bk(.12,c,z);                                                       // brick piers between the bays
          for(const[b0,o]of[[1.5,1],[8.5,1],[15.5,0]]){const r=bay(c,z,b0,o);if(r)return r;}
-         if(z===10||z===11)return col(trim,z===11?-.08:0);
+         if(z===10||z===11)return col(trim,z===11?.06:-.06);if(z===12)return col(BR,-.3);
          if(z>=14&&z<=20&&c>=6.5&&c<16.5)return(z===14||z===20||c<7||c>=16)?col('#d8d4cc',-.1):col('#f4f6f8');                                                               // plate for the 119
-         if(z>=14&&z<=17&&((c|0)%4===1||(c|0)%4===2)&&c>1&&c<LA-1)return winC(c|0,1,s,.6,'#5a7ab8');return bk(0,c,z);};
-       const fR=(sI,z)=>{const c=sI*LB;if(z>=h-1)return col('#4a3a34',-.15);if(z>=h-2)return col(trim,-.25);if(z===10||z===11)return col(trim,-.3);
+         if(z>=14&&z<=17&&((c|0)%4===1||(c|0)%4===2)&&c>1&&c<LA-1)return recess(winC(c|0,1,s,.6,'#5a7ab8'),z===17,(c|0)%4===1);if(z===13&&((c|0)%4===1||(c|0)%4===2)&&c>1&&c<LA-1&&!(c>=6.5&&c<16.5))return col(trim,-.05);return bk(0,c,z);};
+       const fR=(sI,z)=>{const c=sI*LB;if(z>=h-1)return col('#4a3a34',-.15);if(z>=h-2)return col(trim,-.2);if(z===h-3)return col(BR,-.5);if(z===10||z===11)return col(trim,-.3);if(z===12)return col(BR,-.5);
          if(c>=2&&c<4.5&&z<7)return z>=6||c<2.5||c>=4?col(trim,-.3):col('#5a3a2a');
-         if(((z>=2&&z<=5)||(z>=14&&z<=17))&&(c|0)%3===1&&c>5&&c<LB-1)return winC((c|0)+30,z>9?1:0,s,.6,'#5a7ab8');return bk(-.25,c,z);};
-       ibox(pb,x,y,LA,LB,h,fL,fR,(a,b)=>Math.min(a,b,1-a,1-b)<.05?col('#4a3a34',.15):col('#5a5f66',hash(a*40|0,b*40|0,3)<.08?.06:0));
+         if(((z>=2&&z<=5)||(z>=14&&z<=17))&&(c|0)%3===1&&c>5&&c<LB-1)return recess(winC((c|0)+30,z>9?1:0,s,.6,'#5a7ab8'),z===5||z===17,false);return bk(-.25,c,z);};
+       ao(pb,x,y,LA,LB);ibox(pb,x,y,LA,LB,h,fL,fR,(a,b)=>{const ea=Math.min(a,1-a)*LA,eb=Math.min(b,1-b)*LB,e=Math.min(ea,eb);if(e<1)return col('#4a3a34',.15);return col('#5a5f66',(hash(a*40|0,b*40|0,3)<.08?.06:0)+(e<2?-.22:(a*LA<2.4||(1-b)*LB<2.4)?-.1:0));});
        slopeText(pb,x+7.5|0,y+4-20+0,'119',col('#d8392a'));
        // roof siren and AC
        const[rx,ry]=A(.3,.22);ibox(pb,rx,ry-h,4,3,3,col('#c8ccd2'),col('#a8acb4'),col('#dfe2e6'));const[sx,sy]=A(.55,.3);for(let i=0;i<4;i++)P(sx,sy-h-i,col('#a8acb4'));
@@ -3201,13 +3217,13 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
        L.push([x+3,y+1],[x+10,y+5],[x+18,y+8]);
        pb._siren=[sx,sy-h-5];}
       // an engine on the apron for washing, a hose snaking from the yard, a firefighter's helmet rack, cones, hydrant
-      {let[x,y]=A(.48,.66);fireTruck(pb,x,y);[x,y]=A(.12,.72);
+      {let[x,y]=A(.48,.66);dkEll(pb,x+5,y+3,5.5,-.35);fireTruck(pb,x,y);[x,y]=A(.12,.72);
        for(let k=0;k<5;k++){const[cx0,cy0]=A(.82+k*.03,.52);P(cx0,cy0,col('#ff8a2a'));P(cx0,cy0-1,col('#f4f6f8'));P(cx0,cy0-2,col('#ff8a2a'));}
        [x,y]=A(.86,.78);P(x,y,col('#a82a1e'));P(x,y-1,col('#e04a3a'));P(x,y-2,col('#e04a3a',.1));P(x-1,y-1,col('#c8ccd2'));P(x+1,y-1,col('#c8ccd2'));P(x,y-3,col('#f2c140'));
        [x,y]=A(.9,.36);for(let k=0;k<7;k++){P(x,y-k,col('#5a616c'));P(x+6,y-3-k,col('#5a616c'));}for(let k=0;k<7;k++){P(x+k,y-7-Math.floor(k/2),col('#5a616c'));for(let j=0;j<4;j++)if(k%2)P(x+k,y-6-Math.floor(k/2)+j,col('#e8e4dc',-.05*j));}   // hose drying rack
        for(let k=0;k<14;k++){const[hx,hy]=A(.79+k*.012,.62+Math.sin(k*.7)*.05);P(hx,hy,col('#e8e4dc'));}
        for(const[u,v]of[[.04,.56],[.74,.96]]){const[lx,ly]=A(u,v);lamp(pb,lx,ly,L);}
-       [x,y]=A(.04,.86);treeInto(pb,x,y,0,4,7411);}
+       [x,y]=A(.04,.86);dkEll(pb,x+1,y+1,4,-.28);treeInto(pb,x,y,0,4,7411);}
       SP.fireB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L}));}
      ;yield;
      // ---------------- police, future ----------------
@@ -3218,7 +3234,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         if(v>.4&&u<.6){const d=Math.hypot(u-.3,v-.75);if(Math.abs(d-.16)<.012)return neon(PB2);return col('#363c52',((Math.floor(u*8)+Math.floor(v*8))%2)?.04:-.02);}
         return col('#2c3044',((Math.floor(u*8)+Math.floor(v*8))&1)?.04:-.02);});
       {const u0=.06,u1=.94,v0=.06,v1=.38,[x,y]=A(u0,v1),LA=(u1-u0)*32,LB=(v1-v0)*32,h=21;
-       const wl=cpW(0,7501,5,PB2,PB2),wr=cpW(-.24,7502,5,PB2,PB2);
+       const wl=cpW(0,7501,5,PB2,PB2),wr=cpW(-.24,7502,5,PB2,PB2);ao(pb,x,y,LA,LB,1.2);
        ibox(pb,x,y,LA,LB,h,(sI,z)=>{const c=sI*LA;if(z>=h-2)return band(0,(c|0)%4<2?PB2:HRED);if(c>=11&&c<17&&z<7)return(c<10.8||c>=17.2||z>=6)?neon(PB2):[col('#1e2236'),col('#9ff4ff',-.2)];return wl(c,z+.5,LA,h);},
          (sI,z)=>{const c=sI*LB;if(z>=h-2)return band(-.2,(c|0)%4<2?HRED:PB2);return wr(c,z+.5,LB,h);},cpRoof);
        // holo badge over the lobby
@@ -3233,7 +3249,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       for(const[u,v]of[[.68,.6],[.68,.72],[.82,.84]]){const[x,y]=A(u,v);hover(pb,x,y,'#e9eef4',[PB2,HRED],PB2);}
       {const[x,y]=A(.95,.55);pb.cyl(x,y,1.5,14,(dx,b)=>b%4<1?neon(PB2):col(CPK,dx<0?.1:-.2),()=>neon(HRED));L.push([x,y-14]);}
       {const[x,y]=A(.3,.75);pb.cyl(x,y,3,2,()=>col('#3a3f56'),()=>neon(PB2,-.1));glyph(pb,x-3,y-12,7,8,PB2,7511);}
-      {const[x,y]=A(.08,.9);treeInto(pb,x,y,0,4,7512);}
+      {const[x,y]=A(.08,.9);dkEll(pb,x+1,y+1,4,-.3);treeInto(pb,x,y,0,4,7512);}
       SP.policeB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L}));}
      // ---------------- fire, future ----------------
      {const H=84,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c);
@@ -3243,11 +3259,11 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         if(u>.76&&v>.3){const d=Math.hypot(u-.88,v-.65);if(Math.abs(d-.1)<.012)return neon(HRED);}
         return col('#2c3044',((Math.floor(u*8)+Math.floor(v*8))&1)?.04:-.02);});
       // drone tower
-      {const[x,y]=A(.86,.17);pb.cyl(x,y,4,44,(dx,b)=>b%6<1?band(dx>.2?-.25:0,HRED):col(CPK,dx<-.4?.12:dx<.2?0:-.26),()=>neon(HRED));
+      {const[x,y]=A(.86,.17);dkEll(pb,x,y+2,6,-.35);pb.cyl(x,y,4,44,(dx,b)=>b%6<1?band(dx>.2?-.25:0,HRED):col(CPK,dx<-.4?.12:dx<.2?0:-.26),()=>neon(HRED));
        for(let k=0;k<6;k++)P(x-3,y-40+k*6,neon(YEL));for(const[dx,dy]of[[-7,-48],[6,-52]]){P(x+dx-1,y+dy,col('#c9ced8'));P(x+dx,y+dy,neon(HRED));P(x+dx+1,y+dy,col('#c9ced8'));P(x+dx,y+dy+1,col('#6a7088'));}
        L.push([x,y-45]);}
       {const u0=.06,u1=.74,v0=.08,v1=.46,[x,y]=A(u0,v1),LA=(u1-u0)*32,LB=(v1-v0)*32,h=22;
-       const wl=cpW(0,7601,6,HRED,YEL),wr=cpW(-.24,7602,6,HRED,YEL);
+       const wl=cpW(0,7601,6,HRED,YEL),wr=cpW(-.24,7602,6,HRED,YEL);ao(pb,x,y,LA,LB,1.2);
        ibox(pb,x,y,LA,LB,h,(sI,z)=>{const c=sI*LA;if(z>=h-2)return band(0,HRED);
          for(const b0 of[1.5,8.5,15.5]){const a=c-b0;if(a>=0&&a<5&&z<11){if(a<.7||a>=4.3||z>=10)return neon(HRED);if(z>=6)return[col('#1e2236'),col('#ff8a5a',-.3)];
            if(z>=3)return a<1.4||a>=3.6?col('#e9eef4',-.1):[col('#2a3354'),col('#9ff4ff',-.1)];if(z===2)return neon(HRED);if(z===1)return a<1.4||a>=3.6?neon('#ffffff'):col('#e9eef4',-.15);return[col('#1e2236'),col('#ff8a5a',-.1)];}}
@@ -3260,7 +3276,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
        ibox(pb,x,y-3,9,3,3,(s2,z)=>z===0?neon(HRED):s2>.75&&z===2?[col('#2a3a50'),col('#9ff4ff')]:z===1?col('#e9eef4'):col(c,-.08),(s2,z)=>z===2?[col('#2a3a50'),col('#9ff4ff')]:col(c,-.3),(a,b)=>a>.75?col(c,.1):col('#c9ced8',(Math.floor(a*12)%2)?-.15:.05));
        P(x+7,y-2,neon('#4a7aff'));P(x+8,y-2,neon(HRED));
        [x,y]=A(.5,.72);pb.cyl(x,y,1.5,6,(dx)=>col('#e04a3a',dx>.2?-.25:0),()=>neon(YEL));
-       [x,y]=A(.04,.86);treeInto(pb,x,y,0,4,7611);}
+       [x,y]=A(.04,.86);dkEll(pb,x+1,y+1,4,-.3);treeInto(pb,x,y,0,4,7611);}
       SP.fireB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L}));}}
     ;yield;
     SP.schoolF=mk2(88,(pb,cx,cy)=>{cpBase(pb,cx,cy,30);
