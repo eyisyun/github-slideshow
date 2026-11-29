@@ -4113,7 +4113,7 @@ function recompute(){const w=W,S=w.st,NN=N*N;
       case K.DEPOT:if(isRoot(i)){const c2=w.anchor[i]===i?1:.5;depots++;stamp(tmpD,x+c2,y+c2,6,.06);if(fleetPrem(i)){stamp(tmpC,x+c2,y+c2,7,.12);stamp(tmpD,x+c2,y+c2,6,.06);}}break;
       case K.FIRE:if(w.anchor[i]<0||w.anchor[i]===i){const c2=w.anchor[i]===i?.5:0;fires++;stamp(w.fcov,cx+c2,cy+c2,12,1.4);}break;
       case K.SCHOOL:if(w.anchor[i]===i){schools++;stamp(w.edu,x+1,y+1,14,1.4);}break;
-      case K.HALL:if(w.anchor[i]===i){halls++;stamp(tmpG,x+1,y+1,9,.2);}break;
+      case K.HALL:if(w.anchor[i]===i){halls++;stamp(tmpG,x+1,y+1,9,w.era>=4&&(w.vday||0)%5===3?.28:.2);}break;
       case K.THEME:if(w.anchor[i]===i){stamp(tmpG,x+1.5,y+1.5,14,.2);stamp(tmpD,x+1.5,y+1.5,10,.1);}break;
       case K.STADIUM:if(w.anchor[i]===i){stadiums++;stamp(tmpG,x+1.5,y+1.5,12,.18);}break;
       case K.AD:if(w.anchor[i]===i){ads++;stamp(tmpD,x+1,y+1,10,.12);stamp(tmpG,x+1,y+1,10,.16);}break;
@@ -4138,7 +4138,7 @@ function recompute(){const w=W,S=w.st,NN=N*N;
   Object.assign(S,{hosp,ports,rails,depots,airports,apts,fusion,cnt,lvc,fires,schools,halls,stadiums,towers,burning,pop,jobsC:jc,jobsI:ji,roads,avenues:aves,police,wind,coal,parks,unpowered:unp,noroad:nor,emptyR:eR,emptyC:eC,emptyI:eI,zones,avgPolR:nR?polR/nR:0});
   const jobs=jc+ji,tf=(w.tax-9)*.06;
   const lb=towers*.05;
-  S.dR=clamp((jobs*1.7+100-pop)/Math.max(60,pop*.25)-tf+Math.min(.12,airports*.07)+halls*.05+(cnt[K.CHIEF]?.05:0)+(cnt[K.JEONG]?.04:0)+lb,-1,1);
+  S.dR=clamp((jobs*1.7+100-pop)/Math.max(60,pop*.25)-tf+Math.min(.12,airports*.07)+halls*.05+(halls&&w.era>=4&&(w.vday||0)%5===3?.1:0)+(cnt[K.CHIEF]?.05:0)+(cnt[K.JEONG]?.04:0)+lb,-1,1);
   S.dC=clamp((pop*.32-jc+10)/Math.max(40,pop*.12)-tf+(w.wx===3?.05:0)+Math.min(.24,airports*.14)+Math.min(.15,ads*.08)+stadiums*.1+(stadiums&&w.era>=4&&(w.vday||0)%MATCH_EVERY===1?.12:0)+(cnt[K.JEONG]?.06:0)+Math.min(.2,ports*.05)+lb,-1,1);
   S.dI=clamp((pop*.36-ji+30)/Math.max(40,pop*.12)-tf+lb+Math.min(.12,DMC.I*.04),-1,1);S.dR=clamp(S.dR+Math.min(.12,DMC.R*.04),-1,1);S.dC=clamp(S.dC+Math.min(.12,DMC.C*.04),-1,1);}
 // [land value, population] needed for each level
@@ -4196,7 +4196,7 @@ const CAL_T=20;
 // a game month passes every 30*DAY seconds (under 5 s), so later eras, where big populations pile up money, scale both sides of the budget down
 // by ECON: buildings cost real thought and a top-up pack is worth minutes of play. Early eras keep their pace (wonders there are bought with savings).
 const ECON=[1,1,.7,.5,.4,.4];
-function budget(){const S=W.st;const income=Math.round((festOn()?1.25:1)*(jang?1.2:1)*(isMatchDay()?1.1:1)*(S.pop+(S.jobsC+S.jobsI)*.9)*W.tax/100*1.1*[.4,.5,.65,.85,1,1.2][W.era]*ECON[W.era]);
+function budget(){const S=W.st;const income=Math.round((festOn()?1.25:1)*(jang?1.2:1)*(isMatchDay()?1.1:1)*(S.halls?1.05:1)*(W.era>=4&&S.halls&&(W.vday||0)%5===3?1.05:1)*(S.pop+(S.jobsC+S.jobsI)*.9)*W.tax/100*1.1*[.4,.5,.65,.85,1,1.2][W.era]*ECON[W.era]);
   const expense=(S.roads*.4+S.avenues*.8+S.police*45+S.wind*6+S.coal*70+S.parks*2+S.fires*40+(S.hosp||0)*20+S.schools*60+S.halls*30+S.stadiums*80+S.towers*20+cntOf(S,K.YEOK)*30+cntOf(S,K.CHIEF)*20+cntOf(S,K.JEONG)*40)*ERAS[W.era].costMul*ECON[W.era];return{income,expense:Math.round(expense),net:income-Math.round(expense)};}
 function monthEnd(quiet){const b=budget();W.funds+=b.net;W.lastNet=b.net;if(W.funds<0)W.funds=0;   // no debt: an empty purse just stays empty
   if(!quiet&&W.era===5&&!W.adv.done&&goalsDone()){W.adv.done=1;toast('모든 목표 달성! 미래 도시가 완성됐어요.','good');fireworks();sfx('win');}
@@ -4422,7 +4422,7 @@ function qMake(){const f=funState(),S=W.st,e=W.era,opts=[],r=n=>n+((Math.random(
   if(xmasOn()&&Math.random()<.6){opts.length=0;for(const[L,n]of[[25,'크리스마스트리'],[26,'눈사람']])opts.push({t:'disc',tool:'deco',L,n:1,txt:`🎄 ${n} 하나 놓기`,en:`🎄 Put up a ${tr(n)}`});
 }
   const pick=opts.filter(o=>o.t!==(f.q&&f.q.t)||o.t==='disc');const q=pick[(Math.random()*pick.length)|0];q.base=qValue(q);q.rw=(f.qn|0)%2?'gift':'boost';f.q=q;}
-function qDone(){const f=funState(),q=f.q;f.qn=(f.qn|0)+1;f.q=null;f.qWait=evState().c+4;if(f.qn>=2)askReview(2500);
+function qDone(){const f=funState(),q=f.q;hallCheer=now/1000;f.qn=(f.qn|0)+1;f.q=null;f.qWait=evState().c+4;if(f.qn>=2)askReview(2500);
   if(q.rw==='gift'){const g=funGift();W.funds+=g;toast(L2(`📜 ${GIVER[W.era]}의 부탁을 들어줬어요! 답례 +${money(g)}`,`📜 Request done for the ${tr(GIVER[W.era])}! A thank-you gift +${money(g)}`),'good');}
   else{funBoost();toast(L2(`📜 ${GIVER[W.era]}의 부탁을 들어줬어요! 2분 동안 마을이 50% 더 빨리 자라요.`,`📜 Request done for the ${tr(GIVER[W.era])}! The town grows 50% faster for 2 minutes.`),'good');}
   sfx('win');save();updateHud(true);}
@@ -6896,8 +6896,9 @@ const STAD={},SFONT={'0':['###','#.#','#.#','#.#','###'],'1':['.#.','##.','.#.',
 const MATCH_EVERY=3,isMatchDay=()=>W.era>=4&&!!builtCount(K.STADIUM)&&(W.vday||0)%MATCH_EVERY===1;
 function matchOn(){return !!W.matchForce||(isMatchDay()&&clockT>=15&&clockT<22);}
 const matchBusy=()=>isMatchDay()&&clockT>=12.5&&clockT<22;
-let fanSets=null,mDayToast=-1;
+let fanSets=null,mDayToast=-1,cDayToast=-1;
 function stepMatch(dt){if(!dt)return;
+  if(civicOn()&&!W.civicForce&&cDayToast!==(W.vday||0)){cDayToast=W.vday||0;toast(L2('🎈 오늘은 시민의 날! 시청 앞에서 시장님이 연설해요. 오늘 하루 집을 찾는 사람이 늘어요.','🎈 Citizens\' day! The mayor speaks outside city hall. More people want to move in today.'),'good');}
   if(isMatchDay()&&clockT>=12&&clockT<22&&mDayToast!==(W.vday||0)){mDayToast=W.vday||0;toast(L2('⚽ 오늘은 경기 날! 오후 3시에 경기장에서 경기가 열려요. 오늘 하루 가게 장사가 잘돼요.','⚽ Match day! The game kicks off at 3 pm. Shops do good business all day.'),'good');}
   const busy=matchBusy();let fans=0;for(const c of cars)if(c.fan)fans++;
   if(!busy){if(fans)for(let n=cars.length-1;n>=0;n--)if(cars[n].fan)cars.splice(n,1);return;}
@@ -6966,7 +6967,7 @@ function stadiumAnim(c,sp,ax,ay,a){const st=sp.stad;if(!st)return;const t=now/10
 // the mayor speaks from a lectern under bunting, a crowd gathers and claps, balloons rise; the future hall shows the mayor as a
 // giant hologram instead, with drones trailing ribbons round it.
 const civicOn=()=>!!W.civicForce||(W.era>=4&&!!builtCount(K.HALL)&&(W.vday||0)%5===3&&clockT>=10&&clockT<14);
-let HALLW=null;
+let HALLW=null,hallCheer=-99;
 function hallAnim(c,sp,ax,ay,a){const h=sp.hall;if(!h)return;const t=now/1000,OX=ax+sp.ox,OY=ay+sp.oy,fut=h.t===1,day=clockT>=6.5&&clockT<20,nf=nightF*.8;
   const dot=(x,y,cl,al)=>{c.globalAlpha=al==null?1:al;c.fillStyle=nf>.02?nightCss(cl,nf):cl;c.fillRect(Math.round(OX+x),Math.round(OY+y),1,1);};
   if(!HALLW)HALLW={cit:[SP.walker('#d9463b','#34405e'),SP.walker('#f2ede0','#3a5a8a'),SP.walker('#5a8a6a','#3a3a42'),SP.walker('#f2c140','#3a3a42'),SP.walker('#8a5ac0','#2a2a30'),SP.walker('#3a6fa0','#e8e4dc')],
@@ -6984,16 +6985,27 @@ function hallAnim(c,sp,ax,ay,a){const h=sp.hall;if(!h)return;const t=now/1000,OX
   const PZ=(sx2,w)=>[h.cx+sx2*32,h.cy-16+(w-Math.abs(sx2))*16];   // a point on the front plaza
   // guards at the doors, citizens crossing the plaza to and from the doors by day
   wk(HALLW.guard,h.doors[0][0]-3,h.doors[0][1]+1,1,false);wk(HALLW.guard,h.doors[1][0]+3,h.doors[1][1]+1,0,false);
+  // the mayor's request: a scroll bubble bobs over the dome while one is open; when it's done, streamers burst over the hall
+  if(funState().q){const bx=h.dome[0]+7,by=h.dome[1]-24+Math.round(Math.sin(t*2.5));c.globalAlpha=1;
+    for(let j2=0;j2<7;j2++)for(let i2=0;i2<9;i2++){const e=j2===0||j2===6||i2===0||i2===8;if((j2===0||j2===6)&&(i2===0||i2===8))continue;c.fillStyle=e?'#3a3f48':'#fffdf4';c.fillRect(Math.round(OX+bx+i2),Math.round(OY+by+j2),1,1);}
+    c.fillStyle='#3a3f48';c.fillRect(Math.round(OX+bx+1),Math.round(OY+by+7),1,1);c.fillRect(Math.round(OX+bx),Math.round(OY+by+8),1,1);
+    c.fillStyle='#e8d0a0';c.fillRect(Math.round(OX+bx+3),Math.round(OY+by+2),3,3);c.fillStyle='#a8703f';c.fillRect(Math.round(OX+bx+2),Math.round(OY+by+2),1,3);c.fillRect(Math.round(OX+bx+6),Math.round(OY+by+2),1,3);
+    c.fillStyle='#7a4a2a';c.fillRect(Math.round(OX+bx+3),Math.round(OY+by+3),3,1);}
+  if(t-hallCheer<4){const e=t-hallCheer;fwQ.push(()=>{const CF=['#ff4a5a','#ffd25f','#5fe6f2','#ffffff','#7aff9a','#ff6ad5'];for(let k=0;k<50;k++){const a2=k*2.4,r=e*22*(.4+hash(k,1,5)*.6);
+      c.globalAlpha=Math.max(0,1-e/4);c.fillStyle=CF[k%6];c.fillRect(Math.round(OX+h.dome[0]+Math.cos(a2)*r),Math.round(OY+h.dome[1]-10+Math.sin(a2)*r*.6+e*e*6),1,1);}c.globalAlpha=1;});}
   const civic=civicOn();
   if(day&&!civic)for(let k=0;k<4;k++){const side=k%2?1:-1,[dx2,dy2]=h.doors[k%2],q=(t/(7+k)+k*.37)%1,f=q<.5?q*2:2-q*2,[x0,y0]=PZ(side*.06,h.plaza[1]-.04),x=x0+(dx2-x0)*f,y=y0+(dy2+1-y0)*f,
       d=q<.5?(side<0?2:3):(side<0?0:1);if(f>.95)continue;wk(HALLW.cit[(k+((t/(7+k)+k*.37)|0))%6],x,y,d,true);}
   if(civic){const[w0,w1]=h.plaza,[sx,sy]=PZ(0,w1-.06);
     if(!fut){for(const[px,py]of h.poles){const n=Math.round(Math.hypot(sx-px,sy-10-py));for(let k=0;k<=n;k++){const f=k/n,x=px+(sx-px)*f,y=py+(sy-10-py)*f+Math.sin(f*Math.PI)*3;dot(x,y,'#3a3f48',.8);if(k%3===0){const cl=['#e04a3a','#f2c140','#3a6fd8','#5aa046'][(k/3)%4|0];dot(x,y+1,cl);dot(x,y+2,cl,.8);}}}   // bunting
-      for(let j2=0;j2<3;j2++)for(let i2=-5+j2*2;i2<=5-j2*2;i2++)dot(sx+i2,sy-2+j2,j2===0?'#c8b090':'#b8302a');   // a low stage at the front of the plaza
-      wk(HALLW.mayor,sx,sy-2,((t*.7)|0)%2,((t*2)|0)%2===0);for(let k=0;k<3;k++){dot(sx-1+k,sy-3,'#7a4a2a');dot(sx-1+k,sy-4,k===1?'#d9a43a':'#8a5a34');}dot(sx,sy-5,'#3a3f48');}   // the mayor behind a lectern with a gold crest
+      const SH=5;for(let i2=-6;i2<=6;i2++){const top=sy-SH-Math.round(Math.abs(i2)/2)+3;for(let z=0;z<SH;z++)dot(sx+i2,top+z+1,z===0?'#e8d8b0':i2<0?'#8a2a22':'#6a1e18');dot(sx+i2,top,'#b8302a');}   // a raised stage draped in red
+      for(let k=0;k<4;k++){dot(sx-7-k,sy-2+k,'#c8b090');dot(sx+7+k,sy-2+k,'#a89070');}                                                            // steps up each side
+      const my=sy-SH+1;wk(HALLW.mayor,sx,my,((t*.7)|0)%2,((t*2)|0)%2===0);for(let k=0;k<3;k++){dot(sx-1+k,my-1,'#7a4a2a');dot(sx-1+k,my-2,k===1?'#d9a43a':'#8a5a34');}dot(sx,my-3,'#3a3f48');   // the mayor at a lectern with a gold crest
+      if(((t*1.2)|0)%3!==2){const bx=sx+3,by=my-15;for(let j2=0;j2<5;j2++)for(let i2=0;i2<7;i2++){const e=j2===0||j2===4||i2===0||i2===6;if((j2===0||j2===4)&&(i2===0||i2===6))continue;dot(bx+i2,by+j2,e?'#3a3f48':'#ffffff');}
+        dot(bx+1,by+5,'#3a3f48');dot(bx,by+6,'#3a3f48');for(const i2 of[2,4])dot(bx+i2,by+2,'#3a3f48');dot(bx+3,by+2,((t*3)|0)%2?'#3a3f48':'#ffffff');}}   // a speech bubble
     else for(let j2=0;j2<2;j2++)for(let i2=-5+j2*2;i2<=5-j2*2;i2++){c.globalAlpha=.9;c.fillStyle=j2===0||Math.abs(i2)>=5-j2*2-.5?'#5fe6f2':'#1e2a40';c.fillRect(Math.round(OX+sx+i2),Math.round(OY+sy-2+j2),1,1);}   // a glowing pad
     // the crowd on the plaza either side, facing the middle and clapping
-    const spots=[];for(const sg of[-1,1])for(const[s2,w]of[[.22,w1-.04],[.34,w1-.07],[.3,w0+.14]])spots.push([sg*s2,w]);
+    const spots=[];for(const sg of[-1,1])for(const[s2,w]of[[.3,w1-.04],[.41,w1-.07],[.36,w0+.12]])spots.push([sg*s2,w]);
     spots.sort((p1,p2)=>(p1[1]-Math.abs(p1[0]))-(p2[1]-Math.abs(p2[0])));
     spots.forEach(([s2,w],k)=>{const[x,y]=PZ(s2,w),clap=((t*6+k*1.7)|0)%2===0;wk(HALLW.cit[k%6],x,y,s2<0?0:1,clap);if(clap&&k%3===0)dot(x+(s2<0?2:-2),y-10,'#fff2a0',.9);});
     fwQ.push(()=>civicSky(c,h,OX,OY,t,fut,sx,sy));}}
@@ -7375,7 +7387,8 @@ function renderInfo(){const[x,y]=selected,i=idx(x,y),w=W,k=w.kind[i],L=w.level[i
   if(k===K.DECO){const it=DECO[L]||DECO[0];title=it.n;extra=it.disc?`발견 시설 · ${it.dm?DM_TXT[it.dm]+' 상승':'주변 땅값 크게 상승'}`:it.xmas?'🎄 크리스마스 한정 소품'+(it.prem?' · 주변 땅값 크게 상승':''):it.prem?'★ 특별 소품 · 주변 땅값 크게 상승':'꾸미기 소품';}
   {const rr=W.fun&&W.fun.rare&&W.fun.rare[i];if(rr&&k>=K.RES&&k<=K.IND&&L){sub=title+(sub?' · '+sub:'');title='★ '+RARE[rr.e][rr.z];extra=`희귀 건물 · 주변 땅값 상승 · 도감 ${bookN()}/${BOOK_ALL}`;}}
   {const an=w.anchor[i]>=0?w.anchor[i]:i;if(w.labels[an]){sub=title+(sub?' · '+sub:'');title=w.labels[an];}}
-  if(k===K.ROAD)extra=`교통량 ${Math.round(w.traf[i]*100)}%`;if(k===K.WIND)extra='전력 60 공급';if(k===K.COAL)extra=w.te[w.anchor[i]]>=5?'전력 8,000 공급 · 오염 없음':'전력 1,600 공급';if(k===K.FIRE)extra='반경 12칸 화재 진압';if(k===K.HOSP)extra='반경 10칸 건강';if(k===K.PORT)extra=`배가 오가요 · 반경 8칸 땅값·상업 수요`;if(k===K.AIRPORT)extra='★ 특별 건물 · 비행기가 오가요 · 관광객으로 상업·주거 수요와 땅값 상승';if(k===K.DEPOT)extra='기차가 서요 · 반경 9칸 차량 통행 40% 감소';if((k===K.DEPOT||k===K.PORT)&&w.te[i]>=4)extra='★ 특별 건물 · '+extra;if(k===K.RAIL)extra='기차가 다녀요';if(k===K.BPARK)extra='큰 공원 · 반경 9칸 땅값과 행복도 상승';if(k===K.AD)extra='★ 특별 건물 · 광고 영상이 돌아가요 · 반경 10칸 상업 수요와 땅값 상승';if(k===K.THEME)extra='★ 특별 건물 · 관람차와 롤러코스터가 돌아요 · 관광객으로 상업 수요와 땅값 상승';if(k===K.SCHOOL)extra='반경 14칸 교육';if(k>=K.HALL&&k<=K.TOWER)extra=k===K.STADIUM?'랜드마크 · '+(matchOn()?L2('지금 경기 중!','Match on now!'):(()=>{const left=(1-(W.vday||0)%MATCH_EVERY+MATCH_EVERY)%MATCH_EVERY;return left===0?L2('오늘 오후 3시 경기','Match today at 3 pm'):L2(`다음 경기 ${left}일 뒤`,`Next match in ${left} days`);})()):'랜드마크';if(k>=K.DOLMEN&&k<K.HOSP)extra='시대의 기념 건축물';if(k===K.FIREPIT)extra='반경 5칸 불씨';if(k===K.WELL)extra='반경 7칸 물';if(w.fire[i])title='불타는 '+title;
+  if(k===K.ROAD)extra=`교통량 ${Math.round(w.traf[i]*100)}%`;if(k===K.WIND)extra='전력 60 공급';if(k===K.COAL)extra=w.te[w.anchor[i]]>=5?'전력 8,000 공급 · 오염 없음':'전력 1,600 공급';if(k===K.FIRE)extra='반경 12칸 화재 진압';if(k===K.HOSP)extra='반경 10칸 건강';if(k===K.PORT)extra=`배가 오가요 · 반경 8칸 땅값·상업 수요`;if(k===K.AIRPORT)extra='★ 특별 건물 · 비행기가 오가요 · 관광객으로 상업·주거 수요와 땅값 상승';if(k===K.DEPOT)extra='기차가 서요 · 반경 9칸 차량 통행 40% 감소';if((k===K.DEPOT||k===K.PORT)&&w.te[i]>=4)extra='★ 특별 건물 · '+extra;if(k===K.RAIL)extra='기차가 다녀요';if(k===K.BPARK)extra='큰 공원 · 반경 9칸 땅값과 행복도 상승';if(k===K.AD)extra='★ 특별 건물 · 광고 영상이 돌아가요 · 반경 10칸 상업 수요와 땅값 상승';if(k===K.THEME)extra='★ 특별 건물 · 관람차와 롤러코스터가 돌아요 · 관광객으로 상업 수요와 땅값 상승';if(k===K.SCHOOL)extra='반경 14칸 교육';if(k===K.HALL){const left=(3-(W.vday||0)%5+5)%5;extra=L2('랜드마크 · 세금 +5%','Landmark · taxes +5%')+' · '+(civicOn()?L2('시민의 날 행사 중!',"Citizens' day is on!"):left===0?L2('오늘은 시민의 날',"Citizens' day today"):L2(`시민의 날 ${left}일 뒤`,`Citizens' day in ${left} days`));}
+  else if(k>=K.HALL&&k<=K.TOWER)extra=k===K.STADIUM?'랜드마크 · '+(matchOn()?L2('지금 경기 중!','Match on now!'):(()=>{const left=(1-(W.vday||0)%MATCH_EVERY+MATCH_EVERY)%MATCH_EVERY;return left===0?L2('오늘 오후 3시 경기','Match today at 3 pm'):L2(`다음 경기 ${left}일 뒤`,`Next match in ${left} days`);})()):'랜드마크';if(k>=K.DOLMEN&&k<K.HOSP)extra='시대의 기념 건축물';if(k===K.FIREPIT)extra='반경 5칸 불씨';if(k===K.WELL)extra='반경 7칸 물';if(w.fire[i])title='불타는 '+title;
   const m=(lab,v,colr)=>`<div class="kv"><span>${lab}</span><div class="m"><i style="width:${Math.round(v*100)}%;background:${colr}"></i></div><span class="px">${Math.round(v*100)}</span></div>`;
   const fl=(ok,a,b)=>`<span class="flag ${ok?'ok':'no'}">${ok?a:b}</span>`;
   const zone=k>=K.RES&&k<=K.IND;
