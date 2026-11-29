@@ -1540,10 +1540,18 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     const bush=(pb,x,y,r)=>pb.ell(x,y,r,(dx,dy,X,Y)=>col(dy<-.2&&dx<.2?'#6cb44c':'#3d7f35',hash(X,Y,504)<.15?.12:0));
     SP.park=[];
     // the parks' big trees are drawn as ordinary trees (so they follow the seasons and sway): [u, v, tree sprite] per layout
-    SP.parkTrees=[[[.12,.12,5],[.5,.08,4]],[[.08,.1,0]],[[.1,.12,4],[.08,.62,1]]];
-    { const H=46,pb=new PB(32,H),L=[],A=(u,v)=>at(H,u,v);
-      let[x,y]=A(.08,.6);bush(pb,x,y,1.8);[x,y]=A(.95,.3);bush(pb,x,y,1.5);
-      [x,y]=A(.42,.34);bench(pb,x,y,1);[x,y]=A(.66,.72);bench(pb,x,y,-1);[x,y]=A(.14,.86);lamp(pb,x,y,L);
+    SP.parkTrees=[[[.08,.08,5],[.5,.06,4],[.06,.52,4],[.92,.34,5],[.9,.08,1]],[[.08,.1,0]],[[.1,.12,4],[.08,.62,1]]];
+    // the modern park fills its lot: a round fountain in the middle with a jet and spray, flower beds in the corners, benches facing
+    // the fountain, two lamps and a ring of big trees (drawn live as ordinary trees, see parkTrees[0])
+    { const H=56,pb=new PB(32,H),L=[],A=(u,v)=>at(H,u,v),P=(x,y,c)=>pb.put(x,y,c);
+      const bed=(u,v,cs)=>{const[x,y]=A(u,v);pb.ell(x,y,3.2,(dx,dy,X,Y)=>col(hash(X,Y,7)<.45?cs[(hash(X,Y,9)*cs.length)|0]:'#3d7f35',hash(X,Y,8)<.2?.15:0));for(let k=-3;k<=3;k++)P(x+k,y+2-(Math.abs(k)>2?1:0),col('#b8b0a0'));};
+      bed(.2,.82,['#e04a6a','#f2c140','#ffffff']);bed(.82,.78,['#8a5ac0','#e04a6a','#f6a0c0']);bed(.82,.2,['#f2c140','#ff8a3a','#ffffff']);
+      // fountain: a stone rim round a blue basin, a two-tier bowl and a jet of water with spray falling back
+      {const[x,y]=A(.52,.5);pb.ell(x,y+1,7.5,(dx,dy)=>col('#cfc8b8',dy>.2?-.22:.08));pb.ell(x,y+.5,6.2,(dx,dy,X,Y)=>col('#4aa0d8',((X+Y*2)%5===0?.35:0)+(dy<-.3?.1:0)));
+        for(let b=0;b<4;b++)P(x,y-b,col('#d8d2c4',b===3?.15:0));pb.ell(x,y-4,2.6,(dx)=>col('#cfc8b8',dx>.2?-.2:.08));pb.ell(x,y-4.5,1.8,()=>col('#6ab8e8'));
+        for(let k=0;k<8;k++)P(x,y-5-k,[col('#dff4ff',k>5?.2:0),col('#bfe6ff')]);P(x,y-13,col('#ffffff'));for(const s2 of[-1,1])for(const[dx,dy]of[[1,-13],[2,-12],[3,-10],[3,-8],[4,-6]])P(x+s2*dx,y+dy,[col('#e6f6ff',dy<-11?.2:0),col('#bfe6ff')]);}
+      let[x,y]=A(.3,.34);bench(pb,x,y,1);[x,y]=A(.74,.6);bench(pb,x,y,-1);[x,y]=A(.32,.7);bench(pb,x,y,1);
+      [x,y]=A(.14,.86);lamp(pb,x,y,L);[x,y]=A(.86,.14);lamp(pb,x,y,L);[x,y]=A(.98,.6);bush(pb,x,y,1.8);[x,y]=A(.6,.96);bush(pb,x,y,1.6);
       SP.park.push(mk(pb,-16,16-H,true,{lights:L})); }
     ;yield;
     { const H=44,pb=new PB(32,H),L=[],A=(u,v)=>at(H,u,v),P=(x,y,c)=>pb.put(x,y,c);
@@ -2890,9 +2898,18 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         return k<2.4?col('#3f8f4a',t+(hash(a|0,b|0,v)<.3?.15:0)):[col('#6a3a7a',t),col('#ff7ae0',t*.3)];},nRoof(GR));
       for(const x of[-5,4])pb.cyl(cx+x,cy-42+(x>0?2:0),2,5,side('#4a5470'),()=>neon(v?PINK:NEON));holo(pb,cx-12,cy-26,4,10,GR,710+v);ant(pb,cx+1,cy-44,8,m);m.lights.push([cx,cy-20]);}));
     ;yield;
-    SP.parkF=[mk1(48,(pb,cx,cy)=>{pb.ell(cx,cy+2,6,()=>col('#1c2a3a',0,70));pb.cyl(cx,cy+1,4,1,()=>neon(NEON),()=>neon(NEON));
-        for(let b=0;b<6;b++)pb.ell(cx,cy-8+b,8-b*1.2,(dx)=>col('#8a7a6a',dx>.2?-.25:.05));pb.ell(cx,cy-9,8,(dx,dy,x,y)=>col(LEAF,hash(x,y,3)<.2?.15:0));
-        treeInto(pb,cx-2,cy-9,0,4,901);treeInto(pb,cx+4,cy-8,0,2,902);}),
+    // 하늘정원 (sky garden): a wide island of rock and soil hovering over a glowing landing ring that covers the lot, planted with three
+    // trees and flower beds, a stream running across it and spilling off the edge in a thin waterfall, and little lights round the rim
+    SP.parkF=[mk1(66,(pb,cx,cy)=>{pb.diamond(cx,cy,14,(u,w,x,y)=>{const e=Math.min(u,w,1-u,1-w);return e<.05?neon(NEON):col('#24324a',(x+y)%4===0?.06:0);});
+        pb.ell(cx,cy+1,10,()=>col('#101a28',0,90));pb.cyl(cx,cy,4,1,()=>neon(NEON),()=>neon(NEON));
+        const iy=cy-16;for(let b=0;b<9;b++)pb.ell(cx,iy+8-b,Math.max(2,13-b*1.5)*(b<1?.3:1),(dx,dy,x,y)=>col(b>6?'#6a5a4a':'#8a7a6a',(dx>.2?-.25:.05)+(hash(x,y,b)<.15?-.1:0)));
+        for(let b=0;b<4;b++)pb.ell(cx,iy+9+b*2,Math.max(1,4-b),(dx)=>col('#5a4a3a',dx>.2?-.25:0));                                                       // the root of rock hanging under it
+        pb.ell(cx,iy,13,(dx,dy,x,y)=>col(LEAF,(hash(x,y,3)<.2?.15:0)+(dy<-.4?.08:0)));
+        for(let k=-11;k<=11;k++){const y2=iy+Math.round(Math.sin(k*.5)*1.2)+1;if(Math.abs(k)<12)pb.put(cx+k,y2,col('#6ab8e8',(k&1)?.2:0));}                        // the stream
+        for(let k=0;k<12;k++)pb.put(cx+12,iy+2+k,[col('#bfe6ff',k%3?0:.2),col('#9fd4ff')]);                                                            // waterfall off the edge
+        for(const[dx,dy,cs]of[[-8,-2,'#e04a6a'],[-5,3,'#f2c140'],[7,-3,'#ff7ae0'],[3,4,'#ffffff']])for(let k=0;k<5;k++)pb.put(cx+dx+((hash(k,dx,1)*4)|0)-2,iy+dy+((hash(k,dy,2)*2)|0),col(cs));
+        for(let k=-12;k<=12;k+=4)pb.put(cx+k,iy+Math.round(Math.sqrt(Math.max(0,1-(k/13)**2))*6.5)+1,[col('#9fe8ff'),col('#9fe8ff')]);                          // rim lights
+        treeInto(pb,cx-5,iy-1,0,5,901);treeInto(pb,cx+4,iy-3,0,4,902);treeInto(pb,cx+1,iy+3,0,3,903);}),
       mk1(46,(pb,cx,cy)=>{pb.cyl(cx,cy-1,7,2,side('#d6dde3'),(dx,dy)=>dx*dx+dy*dy>.6?col('#f6f9fc'):col(PAL.w2,.2));
         for(let i=0;i<16;i++){pb.put(cx,cy-4-i,[col('#bff6ff',0,200),col('#bff6ff',0,230)]);if(i%4===0){pb.put(cx-1,cy-4-i,neon(NEON));pb.put(cx+1,cy-4-i,neon(NEON));}}
         treeInto(pb,cx-9,cy+1,0,3,903);treeInto(pb,cx+9,cy+2,0,3,904);})];
