@@ -1645,10 +1645,11 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     pb.cyl(cx,cy-20,8,7,(dx,b,x,y)=>b>=1&&b<6&&(x%3===1)&&Math.abs(dx)<.9?[col('#6a7a92',dx>.2?-.2:0),col('#ffe6a0')]:col('#ffffff',dx<-.45?.04:dx<.15?-.02:dx<.6?-.18:-.3),()=>col(stone));
     for(let b=0;b<=11;b++){const rb=8.6*Math.sqrt(Math.max(0,1-(b/11.5)**2));pb.ell(cx,cy-27-b,Math.max(.8,rb),(dx,dy,x,y)=>col('#f8f6f0',(dx<-.4?.04:dx<.2?-.04:-.22)+(Math.abs(dx*4-Math.round(dx*4))<.16?-.1:0)));}
     pb.cyl(cx,cy-38,1.8,3,(dx)=>dx<.3?[col('#ffffff'),col('#ffe0a0')]:col('#e8e4dc',-.2),()=>col('#d8b040'));pb.put(cx,cy-42,col('#d8b040'));
-    for(let i=0;i<7;i++)pb.put(cx,cy-43-i,col('#d0d4da'));for(let i=0;i<3;i++)for(let j=0;j<4;j++)pb.put(cx+1+j,cy-50+i+(j>>1),col(i===1?'#ffffff':'#3a6fd0'));
-    for(const[x,y,c]of[[cx-25,cy+5,'#3a6fd0'],[cx+25,cy+5,'#c0392b']]){for(let i=0;i<14;i++)pb.put(x,y-i,col('#d0d4da'));for(let i=0;i<3;i++)for(let j=0;j<4;j++)pb.put(x+1+j,y-14+i+(j>>1),col(i===1?'#ffffff':c));}
+    for(let i=0;i<7;i++)pb.put(cx,cy-43-i,col('#d0d4da'));   // the flags themselves wave in hallAnim
+    for(const[x,y,c]of[[cx-25,cy+5,'#3a6fd0'],[cx+25,cy+5,'#c0392b']]){for(let i=0;i<14;i++)pb.put(x,y-i,col('#d0d4da'));}
     for(const[x,y]of[[cx-16,cy+10],[cx+16,cy+10]]){for(let i=0;i<8;i++)pb.put(x,y-i,col('#3a3f48'));pb.put(x,y-8,[col('#e8e4d4'),col('#fff2c0')]);pb.put(x-1,y-8,col('#3a3f48'));pb.put(x+1,y-8,col('#3a3f48'));}
-    SP.hall=mk(pb,-32,32-H,true,{lights:[[cx-10,cy+1],[cx+10,cy+1],[cx-16,cy+2],[cx+16,cy+2],[cx,cy-23]]}); }
+    SP.hall=mk(pb,-32,32-H,true,{lights:[[cx-10,cy+1],[cx+10,cy+1],[cx-16,cy+2],[cx+16,cy+2],[cx,cy-23]],
+      hall:{t:0,cx,cy,flags:[[cx+1,cy-50,'#3a6fd0',5],[cx-24,cy-9,'#3a6fd0',4],[cx+26,cy-9,'#c0392b',4]],doors:[[cx-10,cy+2],[cx+10,cy+2]],plaza:[1.52,1.82],poles:[[cx-25,cy-9],[cx+25,cy-9]],dome:[cx,cy-31]}}); }
     // giant billboard tower (2x2, present day / future): a podium of shops, a slim tower wrapped in two huge LED screens and a
     // ticker band, a rooftop sign frame with spotlights. The screens are left dark here; adAnim() plays the ads on them live.
     SP.adtw=[0,1].map(fut=>{const H=160,pb=new PB(64,H),cx=32,cy=H-16,meta={lights:[],blink:[]},
@@ -3393,10 +3394,10 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       dome(pb,cx,cy-19,10,10,'#2a3a5a',true);
       for(let b=0;b<=10;b+=2){const r=10.5*Math.sqrt(Math.max(0,1-(b/10.8)**2));ring(pb,cx,cy-19-b,Math.max(1,r),b%4?NEON:YEL);}
       for(let b=0;b<10;b++){const r=10.5*Math.sqrt(Math.max(0,1-(b/10.8)**2));for(const f of[-.7,0,.7])pb.put(Math.round(cx+f*r),cy-19-b+Math.round(Math.sqrt(Math.max(0,1-f*f))*r/2),neon(NEON));}   // meridians
-      for(let i=0;i<10;i++)pb.put(cx,cy-30-i,col('#6a7088'));pb.put(cx,cy-40,neon(YEL));
+      for(let i=0;i<16;i++)pb.put(cx,cy-30-i,col('#6a7088'));pb.put(cx,cy-40,neon(YEL));   // a taller mast for the holo flag
       for(const s of[-1,1]){for(let i=0;i<20;i++)pb.put(cx+s*24,cy+2-i,col('#6a7088'));glyph(pb,cx+s*24-(s<0?3:0),cy-22,3,12,s<0?YEL:NEON,7105+s);}   // banner masts
       vent(pb,cx+10,cy-20);dish(pb,cx-11,cy-20);},
-      (cx,cy)=>({lights:[[cx,cy-14],[cx-24,cy-16],[cx+24,cy-16]],blink:[[cx,cy-41,'#ffd25f']]}));
+      (cx,cy)=>({lights:[[cx,cy-14],[cx-24,cy-16],[cx+24,cy-16]],blink:[[cx,cy-41,'#ffd25f']],hall:{t:1,cx,cy,flags:[[cx+1,cy-46,'#5fe6f2',6]],doors:[[cx-11,cy+4],[cx+11,cy+4]],plaza:[1.74,1.96],poles:[[cx-24,cy-18],[cx+24,cy-18]],dome:[cx,cy-24]}}));
     SP.towerF=mk1(116,(pb,cx,cy)=>{cpBase(pb,cx,cy,8);
       for(const s of[-1,1])for(let k=0;k<26;k++)pb.put(cx+s*Math.round(6-k*.17),cy-1-k,col('#4a5068',s<0?0:-.2));                      // flared legs
       pb.cyl(cx,cy-4,2.4,64,(dx,b)=>b%10<1?band(dx>.2?-.2:0,b%20<1?PINK:NEON):Math.abs(dx)<.25&&b%10>3?[col('#3a4a6a'),col('#9ff4ff')]:col(CPK,dx<-.3?.12:dx<.3?0:-.26),()=>col('#3a3f56'));
@@ -6551,7 +6552,7 @@ function render(){scrQ.length=0;seasonGrass();
     else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);}
     else if(k===K.WIND){drawSpr(c,SP.wind,sx,sy);blades(c,sx,sy,i);}
     else if(k===K.TOWER){const sp=FL(civSprite(K.TOWER,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
-    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);}fronts(a,sz);}}
+    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);}fronts(a,sz);}}
     if(w.fire[i])flames(c,i,sx,sy);
     const cs=bucket.get(i);if(cs)for(const car of cs)drawCar(c,car);}
   c.globalAlpha=1;castSh=false;capA=0;
@@ -6959,6 +6960,52 @@ function stadiumAnim(c,sp,ax,ay,a){const st=sp.stad;if(!st)return;const t=now/10
   // at night: fireworks (a volley at each goal, and one every few seconds in the modern stadium); the future stadium puts on a drone light show
   if(nightF>.3){if(!fut&&(!S.nfw||t>S.nfw)){S.nfw=t+2.2+Math.random()*2;S.fw.push({t0:t,x:st.cx+(Math.random()-.5)*70,y:st.yc-40-Math.random()*18,h:Math.random()});}
     fwQ.push(()=>{if(fut)droneShow(c,st,OX,OY,t);fwDraw(c,S,OX,OY,t);});}
+  c.globalAlpha=1;}
+// city hall: flags wave on the dome and the two poles, citizens go up and down the grand steps past a guard at each door,
+// and at night uplights wash the dome and columns. On citizens' day (every fifth day, 10 am to 2 pm) a stage goes up in front:
+// the mayor speaks from a lectern under bunting, a crowd gathers and claps, balloons rise; the future hall shows the mayor as a
+// giant hologram instead, with drones trailing ribbons round it.
+const civicOn=()=>!!W.civicForce||(W.era>=4&&!!builtCount(K.HALL)&&(W.vday||0)%5===3&&clockT>=10&&clockT<14);
+let HALLW=null;
+function hallAnim(c,sp,ax,ay,a){const h=sp.hall;if(!h)return;const t=now/1000,OX=ax+sp.ox,OY=ay+sp.oy,fut=h.t===1,day=clockT>=6.5&&clockT<20,nf=nightF*.8;
+  const dot=(x,y,cl,al)=>{c.globalAlpha=al==null?1:al;c.fillStyle=nf>.02?nightCss(cl,nf):cl;c.fillRect(Math.round(OX+x),Math.round(OY+y),1,1);};
+  if(!HALLW)HALLW={cit:[SP.walker('#d9463b','#34405e'),SP.walker('#f2ede0','#3a5a8a'),SP.walker('#5a8a6a','#3a3a42'),SP.walker('#f2c140','#3a3a42'),SP.walker('#8a5ac0','#2a2a30'),SP.walker('#3a6fa0','#e8e4dc')],
+    guard:SP.walker('#2a3a5a','#1e2230'),mayor:SP.walker('#2a2e3a','#2a2e3a')};
+  const wk=(set,x,y,d,mv)=>{const fr=set[d];drawSpr(c,mv&&((t*4+x)|0)%2?fr.alt||fr:fr,Math.round(OX+x),Math.round(OY+y));};
+  // flags: a modern flag ripples (each column bobs a little later than the one before); the future hall flies a flickering hologram
+  for(const[fx,fy,fc,len]of h.flags)for(let j=0;j<len;j++){const wv=Math.round(Math.sin(t*5-j*1.3+fx)*.9*(j/len)+(j/len)*.4);for(let i=0;i<3;i++){const y=fy+i+(j>>1)+wv;
+    if(fut){c.globalAlpha=(.55+.25*Math.sin(t*9+j+i*2))*(i===1?1:.8);c.fillStyle=i===1?'#ffffff':(j+i)%2?'#5fe6f2':'#ff6ad5';c.fillRect(Math.round(OX+fx+j),Math.round(OY+y),1,1);}
+    else dot(fx+j,y,i===1?'#ffffff':fc,1-(j%2)*.0),j%2&&dot(fx+j,y,'#000000',.12);}}
+  c.globalAlpha=1;
+  // night: uplights wash the dome and the colonnade
+  if(nightF>.05){const gt=glowTexOf(fut?'cyan':'warm');c.globalCompositeOperation='lighter';c.globalAlpha=nightF*(fut?.25:.32);
+    c.drawImage(gt,Math.round(OX+h.dome[0]-14),Math.round(OY+h.dome[1]-10),28,30);c.globalAlpha=nightF*.22;for(const[dx2,dy2]of h.doors)c.drawImage(gt,Math.round(OX+dx2-10),Math.round(OY+dy2-16),20,22);
+    c.globalCompositeOperation='source-over';c.globalAlpha=1;}
+  const PZ=(sx2,w)=>[h.cx+sx2*32,h.cy-16+(w-Math.abs(sx2))*16];   // a point on the front plaza
+  // guards at the doors, citizens crossing the plaza to and from the doors by day
+  wk(HALLW.guard,h.doors[0][0]-3,h.doors[0][1]+1,1,false);wk(HALLW.guard,h.doors[1][0]+3,h.doors[1][1]+1,0,false);
+  const civic=civicOn();
+  if(day&&!civic)for(let k=0;k<4;k++){const side=k%2?1:-1,[dx2,dy2]=h.doors[k%2],q=(t/(7+k)+k*.37)%1,f=q<.5?q*2:2-q*2,[x0,y0]=PZ(side*.06,h.plaza[1]-.04),x=x0+(dx2-x0)*f,y=y0+(dy2+1-y0)*f,
+      d=q<.5?(side<0?2:3):(side<0?0:1);if(f>.95)continue;wk(HALLW.cit[(k+((t/(7+k)+k*.37)|0))%6],x,y,d,true);}
+  if(civic){const[w0,w1]=h.plaza,[sx,sy]=PZ(0,w1-.06);
+    if(!fut){for(const[px,py]of h.poles){const n=Math.round(Math.hypot(sx-px,sy-10-py));for(let k=0;k<=n;k++){const f=k/n,x=px+(sx-px)*f,y=py+(sy-10-py)*f+Math.sin(f*Math.PI)*3;dot(x,y,'#3a3f48',.8);if(k%3===0){const cl=['#e04a3a','#f2c140','#3a6fd8','#5aa046'][(k/3)%4|0];dot(x,y+1,cl);dot(x,y+2,cl,.8);}}}   // bunting
+      for(let j2=0;j2<3;j2++)for(let i2=-5+j2*2;i2<=5-j2*2;i2++)dot(sx+i2,sy-2+j2,j2===0?'#c8b090':'#b8302a');   // a low stage at the front of the plaza
+      wk(HALLW.mayor,sx,sy-2,((t*.7)|0)%2,((t*2)|0)%2===0);for(let k=0;k<3;k++){dot(sx-1+k,sy-3,'#7a4a2a');dot(sx-1+k,sy-4,k===1?'#d9a43a':'#8a5a34');}dot(sx,sy-5,'#3a3f48');}   // the mayor behind a lectern with a gold crest
+    else for(let j2=0;j2<2;j2++)for(let i2=-5+j2*2;i2<=5-j2*2;i2++){c.globalAlpha=.9;c.fillStyle=j2===0||Math.abs(i2)>=5-j2*2-.5?'#5fe6f2':'#1e2a40';c.fillRect(Math.round(OX+sx+i2),Math.round(OY+sy-2+j2),1,1);}   // a glowing pad
+    // the crowd on the plaza either side, facing the middle and clapping
+    const spots=[];for(const sg of[-1,1])for(const[s2,w]of[[.22,w1-.04],[.34,w1-.07],[.3,w0+.14]])spots.push([sg*s2,w]);
+    spots.sort((p1,p2)=>(p1[1]-Math.abs(p1[0]))-(p2[1]-Math.abs(p2[0])));
+    spots.forEach(([s2,w],k)=>{const[x,y]=PZ(s2,w),clap=((t*6+k*1.7)|0)%2===0;wk(HALLW.cit[k%6],x,y,s2<0?0:1,clap);if(clap&&k%3===0)dot(x+(s2<0?2:-2),y-10,'#fff2a0',.9);});
+    fwQ.push(()=>civicSky(c,h,OX,OY,t,fut,sx,sy));}}
+// what rises above the hall on citizens' day: balloons; in the future the mayor's hologram and ribbon drones
+function civicSky(c,h,OX,OY,t,fut,sx,sy){const P=(x,y,cl,al)=>{c.globalAlpha=al==null?1:al;c.fillStyle=cl;c.fillRect(Math.round(OX+x),Math.round(OY+y),1,1);};
+  if(fut){const fr=HALLW.mayor[1],S=3,hx=Math.round(OX+sx-fr.w*S/2),hy=Math.round(OY+sy-6-fr.h*S);
+    c.globalAlpha=.4+.12*Math.sin(t*11);c.globalCompositeOperation='lighter';c.drawImage(fr.c,hx,hy,fr.w*S,fr.h*S);c.globalAlpha=.3;c.fillStyle='#5fe6f2';c.fillRect(hx,hy,fr.w*S,fr.h*S);
+    c.globalCompositeOperation='source-over';c.globalAlpha=.3;c.fillStyle='#0e1226';for(let y=1;y<fr.h*S;y+=2)c.fillRect(hx,hy+y,fr.w*S,1);
+    for(let k=0;k<4;k++){const an=t*1.3+k*1.571,cl=['#ff6ad5','#ffd25f','#5fe6f2','#7aff9a'][k],cxx=sx,cyy=sy-26;
+      for(let q=1;q<10;q++){const a2=an-q*.12;P(cxx+Math.cos(a2)*15,cyy+Math.sin(a2)*5+q*.4,cl,.75-q*.07);}const x=cxx+Math.cos(an)*15,y=cyy+Math.sin(an)*5;P(x-1,y,'#c9ced8');P(x,y,'#6a7088');P(x+1,y,'#c9ced8');}}
+  for(let k=0;k<8;k++){const ph=(t*.12+k*.13)%1,x=sx+(hash(k,7,31)-.5)*40+Math.sin(t*1.5+k)*2,y=sy-4-ph*70,cl=['#e04a3a','#f2c140','#3a6fd8','#ff6ad5','#5aa046','#ffffff','#8a5ac0','#ff8a2a'][k],al=ph>.85?(1-ph)/.15:1;
+    P(x,y,cl,al);P(x+1,y,cl,al);P(x,y+1,cl,al);P(x+1,y+1,cl,al);P(x,y-1,cl,al);P(x+1,y+2,'#e8e4dc',al*.6);P(x+1,y+3,'#e8e4dc',al*.5);}
   c.globalAlpha=1;}
 // drone light show over the future stadium: forty drones glide from shape to shape (a ring, a heart, a star, a football) every few seconds
 function droneShow(c,st,OX,OY,t){const n=60,P=5,ph=t/P,k0=Math.floor(ph)%4,k1=(k0+1)%4,f=ph%1,e=f<.7?0:(f-.7)/.3,E=e*e*(3-2*e),CX=st.cx,CY=st.yc-58,R=16,COL=['#5fe6f2','#ff6ad5','#ffd25f','#ffffff'];
