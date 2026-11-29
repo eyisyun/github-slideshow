@@ -6714,11 +6714,13 @@ function craneAnim(c,sp,x0,y0,i,blinkOn){const k=sp.crane,bx=x0+sp.ox+k.x+(k.dir
 // red, green, gold), banded into six steps with a Bayer dither so it stays pixel-art yet soft, a whiter core, and - for lights low
 // on a building such as lamps and lanterns - a pool of light on the ground below. Warm lights breathe a little.
 const GLOW_COL={warm:[255,176,92],white:[214,236,255],cyan:[95,230,242],pink:[255,106,213],red:[255,74,74],green:[122,255,154],gold:[255,226,122]},glowTex={};
-function glowTexOf(k,pool){const key=k+(pool?'p':'');if(glowTex[key])return glowTex[key];const W2=pool?40:48,H2=pool?14:24,cv=document.createElement('canvas');cv.width=W2;cv.height=H2;
+// GLOW_SOFT: a smaller halo that fades smoothly (no dither speckle) and stays faint, so lamps light the scene without hiding it
+let GLOW_SOFT=1;
+function glowTexOf(k,pool){const key=k+(pool?'p':'')+(GLOW_SOFT?'s':'');if(glowTex[key])return glowTex[key];const S=GLOW_SOFT,W2=S?(pool?30:34):(pool?40:48),H2=S?(pool?10:17):(pool?14:24),cv=document.createElement('canvas');cv.width=W2;cv.height=H2;
   const g=cv.getContext('2d'),im=g.createImageData(W2,H2),[r,gg,b]=GLOW_COL[k];
   for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const d=Math.hypot((x+.5-W2/2)/(W2/2),(y+.5-H2/2)/(H2/2));if(d>=1)continue;
-    const lv=Math.pow(1-d,pool?1.4:1.9)*6,lo=Math.floor(lv),q=lo+((lv-lo)*16>BAYER[(x&3)+(y&3)*4]?1:0),a=q/6;if(!q)continue;
-    const wm=pool?0:Math.max(0,(a-.62)/.38)*.65,o=(y*W2+x)*4;im.data[o]=r+(255-r)*wm;im.data[o+1]=gg+(255-gg)*wm;im.data[o+2]=b+(255-b)*wm;im.data[o+3]=Math.round(a*(pool?120:165));}
+    let a;if(S)a=Math.pow(1-d,pool?1.8:2.6);else{const lv=Math.pow(1-d,pool?1.4:1.9)*6,lo=Math.floor(lv),q=lo+((lv-lo)*16>BAYER[(x&3)+(y&3)*4]?1:0);a=q/6;if(!q)continue;}
+    const wm=pool?0:Math.max(0,(a-(S?.7:.62))/(S?.3:.38))*.65,o=(y*W2+x)*4;im.data[o]=r+(255-r)*wm;im.data[o+1]=gg+(255-gg)*wm;im.data[o+2]=b+(255-b)*wm;im.data[o+3]=Math.round(a*(S?(pool?95:150):(pool?120:165)));}
   g.putImageData(im,0,0);return glowTex[key]=cv;}
 function lightKinds(sp){if(sp._lk&&sp._lk.length===sp.lights.length)return sp._lk;let d=null;try{const cv=sp.n||sp.c;d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;}catch(e){}
   const out=sp.lights.map(([lx,ly])=>{if(!d)return'warm';let best=null,bs=-1;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=lx+dx,Y=ly+dy;if(X<0||Y<0||X>=sp.w||Y>=sp.h)continue;
@@ -6738,12 +6740,12 @@ function winLights(sp){if(sp._wl)return sp._wl;let d=null;try{const cv=sp.n;if(c
     else if(b>=r)k='white';return[e[1]/n,e[2]/n,k,Math.min(1,n/8)];});
   return sp._wl=out;}
 function winGlow(c,sp,x,y){const L=winLights(sp);if(!L.length)return;const ga=c.globalAlpha;c.globalCompositeOperation='lighter';
-  for(const[lx,ly,k,str]of L){c.globalAlpha=ga*nightF*(.26+.32*str);c.drawImage(glowTexOf(k),Math.round(x+sp.ox+lx)-12,Math.round(y+sp.oy+ly)-6,24,12);}
+  for(const[lx,ly,k,str]of L){c.globalAlpha=ga*nightF*(GLOW_SOFT?.16+.2*str:.26+.32*str);c.drawImage(glowTexOf(k),Math.round(x+sp.ox+lx)-12,Math.round(y+sp.oy+ly)-6,24,12);}
   c.globalCompositeOperation='source-over';c.globalAlpha=ga;}
 function drawGlows(c,sp,x,y){const ga=c.globalAlpha,ks=lightKinds(sp),base=y+8;c.globalCompositeOperation='lighter';
   sp.lights.forEach(([lx,ly],n)=>{const k=ks[n],X=x+sp.ox+lx,Y=y+sp.oy+ly,fl=k==='warm'?.9+.1*Math.sin(now/170+lx*1.3+ly*.7):1;
-    c.globalAlpha=ga*nightF*.95*fl;c.drawImage(glowTexOf(k),X-24,Y-12);
-    if(base-Y>2&&base-Y<30){c.globalAlpha=ga*nightF*.7*fl*(1-(base-Y)/34);c.drawImage(glowTexOf(k,1),X-20,base-7);}   // the pool of light on the ground
+    const gt=glowTexOf(k),pt=glowTexOf(k,1);c.globalAlpha=ga*nightF*(GLOW_SOFT?.8:.95)*fl;c.drawImage(gt,X-(gt.width>>1),Y-(gt.height>>1));
+    if(base-Y>2&&base-Y<30){c.globalAlpha=ga*nightF*(GLOW_SOFT?.6:.7)*fl*(1-(base-Y)/34);c.drawImage(pt,X-(pt.width>>1),base-(pt.height>>1));}   // the pool of light on the ground
     c.globalAlpha=ga*nightF*.85;c.fillStyle='#fffaf0';c.fillRect(X,Y,1,1);});   // the hot core
   c.globalCompositeOperation='source-over';c.globalAlpha=ga;}
 // life on the grand landmarks, drawn over the sprite in lot coordinates (s up the front-left edge, t up the front-right, z up):
