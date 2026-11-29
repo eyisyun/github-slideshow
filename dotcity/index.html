@@ -1540,19 +1540,20 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     const bush=(pb,x,y,r)=>pb.ell(x,y,r,(dx,dy,X,Y)=>col(dy<-.2&&dx<.2?'#6cb44c':'#3d7f35',hash(X,Y,504)<.15?.12:0));
     SP.park=[];
     // the parks' big trees are drawn as ordinary trees (so they follow the seasons and sway): [u, v, tree sprite] per layout
-    SP.parkTrees=[[[.08,.08,5],[.5,.06,4],[.06,.52,4],[.92,.34,5],[.9,.08,1]],[[.08,.1,0]],[[.1,.12,4],[.08,.62,1]]];
-    // the modern park fills its lot: a round fountain in the middle with a jet and spray, flower beds in the corners, benches facing
-    // the fountain, two lamps and a ring of big trees (drawn live as ordinary trees, see parkTrees[0])
-    { const H=56,pb=new PB(32,H),L=[],A=(u,v)=>at(H,u,v),P=(x,y,c)=>pb.put(x,y,c);
-      const bed=(u,v,cs)=>{const[x,y]=A(u,v);pb.ell(x,y,3.2,(dx,dy,X,Y)=>col(hash(X,Y,7)<.45?cs[(hash(X,Y,9)*cs.length)|0]:'#3d7f35',hash(X,Y,8)<.2?.15:0));for(let k=-3;k<=3;k++)P(x+k,y+2-(Math.abs(k)>2?1:0),col('#b8b0a0'));};
-      bed(.2,.82,['#e04a6a','#f2c140','#ffffff']);bed(.82,.78,['#8a5ac0','#e04a6a','#f6a0c0']);bed(.82,.2,['#f2c140','#ff8a3a','#ffffff']);
-      // fountain: a stone rim round a blue basin, a two-tier bowl and a jet of water with spray falling back
-      {const[x,y]=A(.52,.5);pb.ell(x,y+1,7.5,(dx,dy)=>col('#cfc8b8',dy>.2?-.22:.08));pb.ell(x,y+.5,6.2,(dx,dy,X,Y)=>col('#4aa0d8',((X+Y*2)%5===0?.35:0)+(dy<-.3?.1:0)));
-        for(let b=0;b<4;b++)P(x,y-b,col('#d8d2c4',b===3?.15:0));pb.ell(x,y-4,2.6,(dx)=>col('#cfc8b8',dx>.2?-.2:.08));pb.ell(x,y-4.5,1.8,()=>col('#6ab8e8'));
-        for(let k=0;k<8;k++)P(x,y-5-k,[col('#dff4ff',k>5?.2:0),col('#bfe6ff')]);P(x,y-13,col('#ffffff'));for(const s2 of[-1,1])for(const[dx,dy]of[[1,-13],[2,-12],[3,-10],[3,-8],[4,-6]])P(x+s2*dx,y+dy,[col('#e6f6ff',dy<-11?.2:0),col('#bfe6ff')]);}
-      let[x,y]=A(.3,.34);bench(pb,x,y,1);[x,y]=A(.74,.6);bench(pb,x,y,-1);[x,y]=A(.32,.7);bench(pb,x,y,1);
-      [x,y]=A(.14,.86);lamp(pb,x,y,L);[x,y]=A(.86,.14);lamp(pb,x,y,L);[x,y]=A(.98,.6);bush(pb,x,y,1.8);[x,y]=A(.6,.96);bush(pb,x,y,1.6);
-      SP.park.push(mk(pb,-16,16-H,true,{lights:L})); }
+    SP.parkTrees=[[[.06,.06,5],[.45,.03,4],[.03,.45,1]],[[.08,.1,0]],[[.1,.12,4],[.08,.62,1]]];
+    // the modern park fills its lot: a winding gravel path, a duck pond with reeds and lily pads, a picnic blanket on the lawn,
+    // a clipped hedge, a bench and two lamps under a ring of big trees (drawn live as ordinary trees, see parkTrees[0]). The ducks,
+    // the picnicking family, a stroller on the path and the pigeons are drawn live by parkAnim.
+    { const H=52,pb=new PB(32,H),L=[],A=(u,v)=>at(H,u,v),P=(x,y,c)=>pb.put(x,y,c);
+      for(let t=0;t<=1;t+=.01){const u=t,v=.88+Math.sin(t*6.3)*.04,[x,y]=A(u,v);for(const[dx,dy]of[[0,0],[1,0],[-1,0],[0,1]])P(Math.round(x+dx),Math.round(y+dy),col('#d8c8a0',hash(Math.round(x+dx),Math.round(y+dy),4)<.2?-.1:.04));}   // path
+      {const[x,y]=A(.7,.4);pb.ell(x,y,6.8,(dx,dy,X,Y)=>{const r=dx*dx+dy*dy;return r>.78?col('#8a7a5a',dy>0?-.15:.05):col(r>.55?'#3f8cc0':'#3478b0',((X*3+Y)%7===0?.3:0)+(dy<-.3?.08:0));});
+        for(const[dx,dy]of[[-4,-1],[3,2],[-1,2]]){P(x+dx,y+dy,col('#4f9a3a'));P(x+dx+1,y+dy,col('#6cb44c'));}P(x-4,y-1,col('#f2a0c0'));                         // lily pads, a flower
+        for(const dx of[5,6,7]){for(let k=0;k<4+(dx&1);k++)P(x+dx,y-1-k,col('#4a7a2a',k>2?.15:0));P(x+dx,y-5-(dx&1),col('#7a4a22'));}}                          // reeds with cattails
+      {const[x,y]=A(.36,.5);for(let r=0;r<5;r++)for(let k=-4+r;k<=4-r+((r)>>1);k++){const X=x+k-r+2,Y=y+r-2+Math.round(k/2);P(X,Y,col(((X+Y)>>1)%2?'#e04a3a':'#f6f0e6',(r>3?-.08:0)));}   // checked picnic blanket
+        P(x+2,y-1,col('#a37b4c'));P(x+3,y-1,col('#a37b4c',-.2));P(x+2,y-2,col('#c9a070'));}
+      for(let k=0;k<9;k++){const[x,y]=A(.98,.55+k*.05);pb.box({cx:Math.round(x),cy:Math.round(y),hw:1.2,h:3,L:()=>col('#3d7f35'),R:()=>col('#2f6a2a'),T:(u,w,X,Y)=>col('#4f9a3a',hash(X,Y,5)<.3?.12:0)});}   // clipped hedge
+      let[x,y]=A(.18,.36);bench(pb,x,y,1);[x,y]=A(.1,.9);lamp(pb,x,y,L);[x,y]=A(.86,.1);lamp(pb,x,y,L);[x,y]=A(.42,.96);bush(pb,x,y,1.6);
+      SP.park.push(mk(pb,-16,16-H,true,{lights:L,fx:'park'})); }
     ;yield;
     { const H=44,pb=new PB(32,H),L=[],A=(u,v)=>at(H,u,v),P=(x,y,c)=>pb.put(x,y,c);
       // swings: two A-frames along the u axis, a top bar, two seats on chains
@@ -2901,7 +2902,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     // 하늘정원 (sky garden): a wide island of rock and soil hovering over a glowing landing ring that covers the lot, planted with three
     // trees and flower beds, a stream running across it and spilling off the edge in a thin waterfall, and little lights round the rim
     SP.parkF=[mk1(66,(pb,cx,cy)=>{pb.diamond(cx,cy,14,(u,w,x,y)=>{const e=Math.min(u,w,1-u,1-w);return e<.05?neon(NEON):col('#24324a',(x+y)%4===0?.06:0);});
-        pb.ell(cx,cy+1,10,()=>col('#101a28',0,90));pb.cyl(cx,cy,4,1,()=>neon(NEON),()=>neon(NEON));
+        pb.ell(cx,cy+1,10,()=>col('#101a28',0,90));pb.ell(cx,cy,5,(dx,dy)=>dx*dx+dy*dy>.6?neon(NEON):col('#1c2a3a'));
         const iy=cy-16;for(let b=0;b<9;b++)pb.ell(cx,iy+8-b,Math.max(2,13-b*1.5)*(b<1?.3:1),(dx,dy,x,y)=>col(b>6?'#6a5a4a':'#8a7a6a',(dx>.2?-.25:.05)+(hash(x,y,b)<.15?-.1:0)));
         for(let b=0;b<4;b++)pb.ell(cx,iy+9+b*2,Math.max(1,4-b),(dx)=>col('#5a4a3a',dx>.2?-.25:0));                                                       // the root of rock hanging under it
         pb.ell(cx,iy,13,(dx,dy,x,y)=>col(LEAF,(hash(x,y,3)<.2?.15:0)+(dy<-.4?.08:0)));
@@ -2909,7 +2910,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let k=0;k<12;k++)pb.put(cx+12,iy+2+k,[col('#bfe6ff',k%3?0:.2),col('#9fd4ff')]);                                                            // waterfall off the edge
         for(const[dx,dy,cs]of[[-8,-2,'#e04a6a'],[-5,3,'#f2c140'],[7,-3,'#ff7ae0'],[3,4,'#ffffff']])for(let k=0;k<5;k++)pb.put(cx+dx+((hash(k,dx,1)*4)|0)-2,iy+dy+((hash(k,dy,2)*2)|0),col(cs));
         for(let k=-12;k<=12;k+=4)pb.put(cx+k,iy+Math.round(Math.sqrt(Math.max(0,1-(k/13)**2))*6.5)+1,[col('#9fe8ff'),col('#9fe8ff')]);                          // rim lights
-        treeInto(pb,cx-5,iy-1,0,5,901);treeInto(pb,cx+4,iy-3,0,4,902);treeInto(pb,cx+1,iy+3,0,3,903);}),
+        treeInto(pb,cx-5,iy-1,0,5,901);treeInto(pb,cx+4,iy-3,0,4,902);treeInto(pb,cx+1,iy+3,0,3,903);},()=>({fx:'sky'})),
       mk1(46,(pb,cx,cy)=>{pb.cyl(cx,cy-1,7,2,side('#d6dde3'),(dx,dy)=>dx*dx+dy*dy>.6?col('#f6f9fc'):col(PAL.w2,.2));
         for(let i=0;i<16;i++){pb.put(cx,cy-4-i,[col('#bff6ff',0,200),col('#bff6ff',0,230)]);if(i%4===0){pb.put(cx-1,cy-4-i,neon(NEON));pb.put(cx+1,cy-4-i,neon(NEON));}}
         treeInto(pb,cx-9,cy+1,0,3,903);treeInto(pb,cx+9,cy+2,0,3,904);})];
@@ -6136,7 +6137,7 @@ function render(){scrQ.length=0;seasonGrass();
       if(blinkOn&&!overlay){const top=sp?sy+sp.top-11:sy-4;const ic=!w.powered[i]?(W.era===0?SP.icoFire:W.era<3?SP.icoWater:SP.icoPow):!w.road[i]?SP.icoRoad:null;if(ic)c.drawImage(ic.c,sx-ic.w,top-ic.h,ic.w*2,ic.h*2);}}
     else if(k===K.PARK){const sp=FL(parkSprite(i),i),e=Math.min(5,w.te[i]),pt=e>=3&&e<=4?SP.parkTrees[0]:null,fl=W.flip[anc(i)];
       const tree=(j,back)=>{const[u0,v0,ts]=pt[j],u=fl?v0:u0,v=fl?u0:v0;if((u+v<.9)!==back)return;bendDX=Math.round(Math.sin(now/(stormy?420:1700)+x*.9+y*.45+j*1.7)*(stormy?2.6:.8)+(stormy?.9:0));drawSpr(c,treeLook(ts,x,y,j+7),sx+(u-v)*16,sy+(u+v)*8);bendDX=0;};
-      if(pt)for(let j=0;j<pt.length;j++)tree(j,true);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);if(pt)for(let j=0;j<pt.length;j++)tree(j,false);}
+      if(pt)for(let j=0;j<pt.length;j++)tree(j,true);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);if(sp.fx)parkAnim(c,sp.fx,sx,sy,i,fl);if(pt)for(let j=0;j<pt.length;j++)tree(j,false);}
     else if(k===K.FIREPIT){drawSpr(c,FL(SP.firepit,i),sx,sy);campfire(c,sx,sy);emit(SP.firepit,sx,sy);}
     else if(k===K.WELL){const sp=FL(SP.well,i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
     else if(k===K.DISC){const a=w.anchor[i];if(a>=0&&i===a+N+1){const ax=a%N,ay=a/N|0;drawDisc(c,a,(ax-ay)*16-X0,(ax+ay)*8-Y0);fronts(a,2);}}
@@ -6443,6 +6444,34 @@ function crewAnim(c,w,X0,Y0,f,seed,i){if(clockT<6.5||clockT>=20)return;
     else if(act==='dip'){const q=(now/1800+s2*4)%1;pose=q<.45?'bend':'stand';item='#f6f3ea';}
     else if(act==='carry'){pose='carry';item=['#8a5a34','#9ac8b0','#c4622e'][(pal|0)%3];}
     drawPerson(c,{body,pants,pose,item,seed:((s2*991)|0)+n,hat:act==='potter'||act==='idle'?undefined:undefined},X0+dx*f,Y0+dy,(f<0)!==!!fl);});}
+// live touches on the parks. The modern park: two ducks paddle round the pond leaving ripples, a family sits on the picnic blanket,
+// someone strolls the path and turns back, and pigeons peck by the bench, bobbing their heads and hopping now and then; people only
+// by day. The sky garden: the waterfall pours off the island's edge in bright streaks and breaks into mist above the pad, light runs
+// along the stream, and the rim lights and the landing ring pulse.
+function parkAnim(c,fx,sx,sy,i,fl){const t=now/1000,seed=hash(i%N,i/N|0,61),A=(u,v)=>fl?[sx+(v-u)*16,sy+(u+v)*8]:[sx+(u-v)*16,sy+(u+v)*8],
+    dot=(x,y,cl,a)=>{c.globalAlpha=a==null?1:a;c.fillStyle=nightF>.05?nightCss(cl,nightF*.8):cl;c.fillRect(Math.round(x),Math.round(y),1,1);c.globalAlpha=1;};
+  const day=clockT>=6.5&&clockT<19.5;
+  if(fx==='park'){
+    const[px,py]=A(.7,.4);
+    for(let d=0;d<2;d++){const a=t*.35*(d?-1:1)+d*2.6+seed*6,x=px+Math.cos(a)*3.8,y=py+Math.sin(a)*1.8;   // ducks
+      const fr=Math.sin(a)>0;dot(x-2*(d?-1:1)*0,y+1,'#9fd4ff',.5);dot(x+(fr?2:-2),y+1,'#9fd4ff',.35);
+      dot(x,y,'#f4f1ea');dot(x+1,y,'#f4f1ea');dot(x-1,y,'#e8e4d8');dot(x+(Math.cos(a+1.6)>0?1:-1),y-1,d?'#3f8a4a':'#f4f1ea');dot(x+(Math.cos(a+1.6)>0?2:-2),y-1,'#f2a020');}
+    if(day){const[bx,by]=A(.36,.5);
+      drawPerson(c,{body:'#3a6fa0',pants:'#34405e',pose:((t*.6+seed*4)%1)<.15?'sit2':'sit',seed:(seed*90)|0},bx-3,by,0);
+      drawPerson(c,{body:'#f2c140',pants:'#e86a8a',pose:'kid',seed:((seed*90)|0)+3},bx+3,by+1,1);
+      const q=(t/14+seed)%1,ping=q<.5?q*2:2-q*2,u=.05+ping*.9,v=.88+Math.sin(u*6.3)*.04,[wx,wy]=A(u,v),set=SP.walker&&(SP.parkWalker||(SP.parkWalker=SP.walker('#d9463b','#3a3a42')));   // a stroller
+      if(set){const goingFwd=q<.5,down=goingFwd,right=goingFwd!==!!fl;
+        const d=down?(right?0:1):(right?3:2),f=set[d],step=((t*4)|0)%2;drawSpr(c,step?f.alt||f:f,Math.round(wx),Math.round(wy-1));}}
+    const[gx,gy]=A(.55,.68);for(let k=0;k<3;k++){const ph=(t*1.3+k*.37+seed)%1,hop=((t*.25+k*.3+seed)%1)<.06,x=gx+k*3-(k>>1)*5,y=gy+(k&1)*2-(hop?2:0),peck=ph<.3;   // pigeons
+      dot(x,y,'#8a8e9a');dot(x+1,y,'#9aa0ac');dot(x-1,y,'#6a6e7a');dot(x+(peck?2:1),y-(peck?0:1),'#7a7e8a');if(!peck)dot(x+1,y-1,'#5a8a6a');}
+    return;}
+  if(fx==='sky'){const ix=sx,iy=sy-8;
+    for(let k=0;k<14;k++){const y=iy+2+k,ph=(k-t*14)%4,a=k>10?1-(k-10)/4:1;dot(ix+12,y,(ph+4)%4<1.2?'#ffffff':'#bfe6ff',a);if(k%3===0)dot(ix+13,y,'#9fd4ff',.5*a);}   // waterfall
+    for(let k=0;k<4;k++){const q=(t*1.6+k/4+seed)%1;dot(ix+12+Math.round(Math.sin(k*2.1+t*3)*(1+q*2)),iy+14+q*3,'#e6f6ff',(1-q)*.8);}                                  // mist
+    {const q=(t*.5+seed)%1,k=Math.round(-11+q*22);dot(ix+k,iy+Math.round(Math.sin(k*.5)*1.2)+1,'#ffffff',.9);dot(ix+k-1,iy+Math.round(Math.sin((k-1)*.5)*1.2)+1,'#dff4ff',.6);}   // light running along the stream
+    const pulse=.55+.45*Math.sin(t*2.4+seed*6);for(let k=-12;k<=12;k+=4)dot(ix+k,iy+Math.round(Math.sqrt(Math.max(0,1-(k/13)**2))*6.5)+1,'#c8f6ff',pulse);
+    if(nightF>.3)for(let k=0;k<3;k++){const a=t*.7+k*2.1+seed*5;dot(ix+Math.cos(a)*10,iy-6+Math.sin(a*1.3)*3,'#fff6a0',.5+.5*Math.sin(t*5+k));}                          // fireflies over the trees
+  }}
 // torch flames flicker: a tip that leaps and sways over the static flame, brighter at night, with a rising spark now and then
 function torchFlicker(c,sp,x,y){const ga=c.globalAlpha;for(const[lx,ly]of sp.torches){const X=Math.round(x+sp.ox+lx),Y=Math.round(y+sp.oy+ly),q=now/95+lx*1.7+ly*.9,h=Math.sin(q)+Math.sin(q*2.3+1)*.6;
     if(nightF>.05){c.globalCompositeOperation='lighter';c.globalAlpha=ga*nightF*(.42+.08*h);c.drawImage(glowTexOf('warm'),X-24,Y-10);c.globalCompositeOperation='source-over';c.globalAlpha=ga;}
