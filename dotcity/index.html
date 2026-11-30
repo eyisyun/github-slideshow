@@ -6569,7 +6569,7 @@ function seaFx(c){if(!W.wcv)return;
 // a visitor from the stars (rare, for looking at only): a dark angular scout craft shimmers out of nowhere over the town, hovers,
 // sweeps a red scanning fan back and forth across the houses (marking rooftops as the line passes), then fades into a shimmer and
 // streaks off. An original design: a flat arrowhead hull of overlapping plates, three red sensor eyes, amber vents underneath.
-let scoutEv=null,scoutNext=0,scoutSp=null;
+let scoutEv=null,scoutNext=0,scoutSp=null,scoutRet=null;   // scoutRet: the resident taken last time, waiting to be brought back
 function scoutSprite(){if(scoutSp)return scoutSp;const pb=new PB(64,30),cx=32,cy=14;
   const inPoly=(x,y,pts)=>{let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)ins=!ins;}return ins;};
   // an arrowhead hull pointing at the viewer, wings swept back to hooked tips, a notch at the rear
@@ -6582,27 +6582,64 @@ function scoutSprite(){if(scoutSp)return scoutSp;const pb=new PB(64,30),cx=32,cy
   for(const s of[-1,1]){pb.put(cx+s*4,cy-5,[col('#b05a10'),col('#ffb03a')]);pb.put(cx+s*5,cy-5,[col('#b05a10'),col('#ffd070')]);pb.put(cx+s*27,cy-6,[col('#7a1010'),col('#ff4a4a')]);}   // engine glow, wingtip lights
   for(let k=0;k<4;k++)for(const s of[-1,1])pb.put(cx+s*(9+k*2),cy-1-k,col('#5a606e',.05));                                       // raised armour ridges
   scoutSp=mk(pb,-32,-18,true,{lights:[[cx,cy+6],[cx-4,cy-5],[cx+4,cy-5]]});return scoutSp;}
-function scoutSpawn(force){const bl=[];for(let i=0;i<N*N;i++)if(isBld(i))bl.push(i);if(bl.length<6&&!force)return false;
+function scoutSpawn(force,retOnly){const bl=[];for(let i=0;i<N*N;i++)if(isBld(i))bl.push(i);if(bl.length<6&&!force)return false;
   const[gx,gy]=toGrid(innerWidth/2,innerHeight/2);let cx=0,cy=0,n=0;for(const i of bl){const x=i%N,y=i/N|0;if(Math.abs(x-gx)<10&&Math.abs(y-gy)<10){cx+=x;cy+=y;n++;}}
   if(!n){if(!force)return false;cx=gx;cy=gy;n=1;}cx=cx/n+.5;cy=cy/n+.5;
-  scoutEv={x:cx,y:cy,t0:now,last:now,dur:15000,from:Math.random()<.5?-1:1,ph:Math.random()*6,marks:[]};
+  // it hovers over a street, where a resident can be standing
+  let rb=1e9;for(let dy=-7;dy<=7;dy++)for(let dx=-7;dx<=7;dx++){const x=Math.floor(cx)+dx,y=Math.floor(cy)+dy;if(!inb(x,y)||W.kind[idx(x,y)]!==K.ROAD||W.rail[idx(x,y)])continue;const d=dx*dx+dy*dy;if(d<rb){rb=d;cx=x+.5;cy=y+.5;}}
+  const ret=!!(retOnly&&scoutRet),road=rb<1e9,taker=!ret&&road;
+  if(retOnly&&!ret)return false;
+  scoutEv={x:cx,y:cy,t0:now,last:now,leave:ret?9.5:taker?18:12,from:Math.random()<.5?-1:1,ph:Math.random()*6,marks:[],ret,taker,
+    who:ret?scoutRet.who:{body:(a=>a[(Math.random()*a.length)|0])(W.era<2?['#8a6a44','#a37b4c','#6a5a3a']:W.era<3?['#e8dcc0','#c0392b','#3a6fa0']:['#3a6fa0','#c0392b','#f2c140','#4a8a4a','#e86a8a']),pants:W.era<3?'#4a3a2a':'#34405e',seed:(Math.random()*200)|0}};
+  scoutEv.dur=(scoutEv.leave+3)*1000+(ret?3000:0);
+  if(ret){scoutRet=null;return true;}
   if(!force)toast(L2('정체를 알 수 없는 비행체가 나타나 마을을 훑어보고 있어요…','An unknown craft has appeared and is scanning the town…'),'info');return true;}
+// the beam: after the scan a resident walks out into the street under the craft, a pale light column comes down, and they float
+// up into it waving their arms. Nobody is really lost: the same resident is brought back a minute or so later, lowered on the beam,
+// and stands there dizzy (stars round the head) before wandering off. The population number never changes.
+function scoutBeam(c,e,t,sx,sy,gx,gy){if(!e.taker&&!e.ret)return;
+  const b0=e.ret?2.6:11.0,b1=e.ret?8.4:16.8;const P=e.ret?{s:3.4,e:6.8}:{s:12.2,e:16.0},topY=sy+5,gyF=gy+1;
+  // beam
+  if(t>b0&&t<b1){const on=Math.min(1,(t-b0)/.4,(b1-t)/.4),fl=.85+.15*Math.sin(now/60);c.save();c.globalCompositeOperation='lighter';
+    c.globalAlpha=.2*on*fl;c.fillStyle='#bff8ff';c.beginPath();c.moveTo(sx-4,topY);c.lineTo(sx+4,topY);c.lineTo(gx+12,gyF);c.lineTo(gx-12,gyF);c.closePath();c.fill();
+    c.globalAlpha=.16*on;c.fillStyle='#ffffff';c.beginPath();c.moveTo(sx-2,topY);c.lineTo(sx+2,topY);c.lineTo(gx+5,gyF);c.lineTo(gx-5,gyF);c.closePath();c.fill();
+    for(let k=0;k<4;k++){const q=((now/900)+k/4)%1,y=gyF+(topY-gyF)*q,hw=12+(4-12)*q;c.globalAlpha=.4*on*(1-q);c.strokeStyle='#dffcff';c.beginPath();c.ellipse(Math.round(gx+(sx-gx)*q),Math.round(y),hw,hw*.32,0,0,6.283);c.stroke();}
+    c.globalAlpha=.35*on;c.fillStyle='#bff8ff';c.beginPath();c.ellipse(gx,gyF,13,4.5,0,0,6.283);c.fill();
+    for(let k=0;k<10;k++){const q=(now/1300+hash(k,1,9))%1;c.globalAlpha=.8*on*(1-q);c.fillStyle='#ffffff';c.fillRect(Math.round(gx+(hash(k,2,9)-.5)*18*(1-q*.6)+(sx-gx)*q),Math.round(gyF+(topY-gyF)*q),1,1);}c.restore();}
+  // the resident
+  const w=e.who;let px=gx,py=gyF,pose='stand',fl=0,a=1;
+  if(e.taker){if(t<10.2||t>P.e+.2)return;
+    if(t<11.2){const q=(t-10.2)/1;px=gx-14+14*q;py=gyF-7+7*q;pose=((now/160|0)%2)?'stand':'stand';}   // walks out into the street
+    else if(t<P.s){pose=(t>11.6)?((now/220|0)%2?'up':'stand'):'stand';fl=(now/400|0)%2;}   // looks up, startled
+    else{const q=Math.min(1,(t-P.s)/(P.e-P.s)),ez=q*q*(3-2*q);py=gyF+(topY+8-gyF)*ez;px=gx+(sx-gx)*ez+Math.sin(t*5)*1.5*(1-q);pose=(now/150|0)%2?'up':'up2';fl=(now/300|0)%2;a=q>.85?1-(q-.85)/.15:1;}
+    if(!e.toldUp&&t>P.s){e.toldUp=1;toast(L2('빛기둥이 주민 한 명을 비행체 안으로 끌어올렸어요!','A beam of light pulled a resident up into the craft!'),'info');}
+    if(!e.done&&t>P.e){e.done=1;scoutRet={at:now+60000+Math.random()*40000,who:w};scoutNext=Math.max(scoutNext,scoutRet.at+120000);}}
+  else{if(t<P.s)return;const st=e.leave+5.5;if(t>st)return;
+    if(t<P.e){const q=(t-P.s)/(P.e-P.s),ez=q*q*(3-2*q);py=topY+8+(gyF-topY-8)*ez;px=sx+(gx-sx)*ez;pose=(now/150|0)%2?'up':'up2';fl=(now/300|0)%2;a=q<.12?q/.12:1;}
+    else{const d=t-P.e;fl=(now/700|0)%2;pose='stand';if(d<.25)py=gyF-1;   // a little bump on landing
+      if(t>st-1.4){const q=(t-(st-1.4))/1.4;px=gx+q*12;py=gyF+q*6;a=1-q;pose='stand';fl=0;}   // wanders off
+      else{for(let k=0;k<3;k++){const an=now/260+k*2.09;c.fillStyle=k%2?'#fff0a0':'#ffd23a';c.globalAlpha=a;c.fillRect(Math.round(px+Math.cos(an)*4),Math.round(py-13+Math.sin(an)*1.3),1,1);}}}   // dizzy stars
+    if(!e.toldDown&&t>P.e){e.toldDown=1;toast(L2('끌려갔던 주민이 돌아왔어요. 조금 어리둥절해 보여요.','The missing resident is back, looking a little dazed.'),'info');}}
+  const ga=c.globalAlpha;c.globalAlpha=a;if(e.ret&&t>=P.e||e.taker&&t<P.s){c.globalAlpha=a*.3;c.fillStyle='#000';c.fillRect(Math.round(px)-2,Math.round(py),5,1);c.globalAlpha=a;}
+  drawPerson(c,{...w,pose},px,py,fl);c.globalAlpha=ga;}
 function scoutFx(c){
-  if(!scoutEv&&now>scoutNext&&SPEEDS[speed]&&!document.body.classList.contains('photo')){scoutNext=now+(scoutNext&&scoutSpawn()?240000+Math.random()*180000:(scoutNext?40000:150000+Math.random()*90000));}
+  if(!scoutEv&&scoutRet&&now>scoutRet.at&&SPEEDS[speed]&&!document.body.classList.contains('photo')){if(!scoutSpawn(true,true))scoutRet.at=now+20000;}
+  if(!scoutEv&&!scoutRet&&now>scoutNext&&SPEEDS[speed]&&!document.body.classList.contains('photo')){scoutNext=now+(scoutNext&&scoutSpawn()?240000+Math.random()*180000:(scoutNext?40000:150000+Math.random()*90000));}
   const e=scoutEv;if(!e)return;const t=(now-e.t0)/1000,T2=e.dur/1000,dt=Math.min(.1,(now-e.last)/1000);e.last=now;if(t>T2){scoutEv=null;return;}
   const sp=scoutSprite(),gx=(e.x-e.y)*16-X0,gy=(e.x+e.y)*8+8-Y0,alt=74;
   // flight: drift in, hover with a slow bob, then accelerate away the way it came
-  const inQ=Math.min(1,t/3),outQ=t>12?Math.pow((t-12)/3,2):0,off=(1-ease(inQ))*90*e.from+outQ*-260*e.from,
+  const LV=e.leave,inQ=Math.min(1,t/3),outQ=t>LV?Math.pow((t-LV)/3,2):0,off=(1-ease(inQ))*90*e.from+outQ*-260*e.from,
     sx=Math.round(gx+off),sy=Math.round(gy-alt-Math.sin(t*1.4+e.ph)*2-outQ*30);
   // cloak shimmer: while appearing or vanishing the craft shows only as wavering slices
-  const vis=t<2.2?ease(t/2.2):t>11.4?1-ease((t-11.4)/1.4):1;
+  const vis=t<2.2?ease(t/2.2):t>LV-.6?Math.max(0,1-ease(Math.min(1,(t-LV+.6)/1.4))):1;
+  scoutBeam(c,e,t,sx,sy,gx,gy);
   if(vis<1){for(let y=0;y<sp.h;y+=1){const wob=Math.round(Math.sin(now/45+y*.9)*(1-vis)*5);if(hash(y,(now/70)|0,7)>vis*1.15)continue;
       c.globalAlpha=Math.max(.15,vis);c.drawImage(nightF>.5&&sp.n?sp.n:sp.c,0,y,sp.w,1,sx+sp.ox+wob,sy+sp.oy+y,sp.w,1);}
     c.globalAlpha=(1-vis)*.5;c.strokeStyle='#bfe8ff';c.beginPath();c.ellipse(sx,sy-4,22*(1.1-vis*.3),7,0,0,6.283);c.stroke();c.globalAlpha=1;}
   else drawSpr(c,sp,sx,sy);
   c.globalAlpha=.25;c.fillStyle='#000';c.beginPath();c.ellipse(gx+off*.6,gy+2,16*vis,4*vis,0,0,6.283);c.fill();c.globalAlpha=1;   // its shadow on the town
   // the scan: a red fan from the eyes down to a line on the ground that sweeps across the town and back, twice
-  if(t>3.2&&t<10.6){const q=(t-3.2)/7.4,sw=Math.sin(q*Math.PI*4-Math.PI/2),on=Math.min(1,(t-3.2)/.4,(10.6-t)/.4);
+  if(!e.ret&&t>3.2&&t<10.6){const q=(t-3.2)/7.4,sw=Math.sin(q*Math.PI*4-Math.PI/2),on=Math.min(1,(t-3.2)/.4,(10.6-t)/.4);
     const ux=1,uy=.5,vx=-1,vy=.5,L=44,ax=gx+vx*sw*52,ay=gy+vy*sw*52,p1=[ax-ux*L,ay-uy*L],p2=[ax+ux*L,ay+uy*L],ex=sx,ey=sy-1;
     c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.14*on;c.fillStyle='#ff2a2a';c.beginPath();c.moveTo(ex,ey);c.lineTo(p1[0],p1[1]);c.lineTo(p2[0],p2[1]);c.closePath();c.fill();
     c.globalAlpha=.5*on;c.strokeStyle='#ff4a4a';c.lineWidth=1;c.beginPath();c.moveTo(ex,ey);c.lineTo(p1[0],p1[1]);c.moveTo(ex,ey);c.lineTo(p2[0],p2[1]);c.stroke();
@@ -6978,6 +7015,8 @@ function personSpr(o){const key=JSON.stringify(o);let sp=psCache.get(key);if(sp)
     else{P(2,7,pa);P(3,7,pa);P(4,7,paD);P(2,8,pa);P(4,8,paD);P(2,9,shoe);P(4,9,shoe);}
     const L=()=>P(1+bx,6+dn,skin),Rdown=()=>P(5+bx,6+dn,skin);
     if(pose==='stand'||pose==='bend'){L();Rdown();}
+    if(pose==='up'){P(0,3,skin);P(0,2,skin);P(6,3,skin);P(6,2,skin);}   // arms up, flailing (beamed up)
+    if(pose==='up2'){P(0,4,skin);P(0,3,skin);P(6,2,skin);P(6,1,skin);}
     if(pose==='call'){L();P(6,3,skin);P(6,2,skin);P(6,1,skin);const it=o.item||'#c9d2dc';P(6,0,col(it));P(7,0,col(it));P(6,-1,col(it,.15));P(7,-1,col(it,-.2));}
     if(pose==='point'){L();P(6,4,sh);P(7,4,skin);P(8,4,skin);}
     if(pose==='basket'){P(1,6,skin);P(0,6,col('#a37b4c'));P(-1,6,col('#a37b4c',-.15));P(0,7,col('#8a6238'));P(-1,7,col('#8a6238',-.2));P(0,5,col(o.item||'#c9a070'));Rdown();}
