@@ -92,11 +92,23 @@ const native = `
   // (Apple: at most 3 times a year); the game only asks at happy moments.
   if (P.InAppReview) window.DotReview = { request: function () { return P.InAppReview.requestReview().catch(function () {}); } };
 
-  // In-app purchase (consumable fund packs) through @capgo/native-purchases (StoreKit 2 / Play Billing).
-  // Every transaction id is recorded on the device so a pack is never granted twice.
+  // In-app purchase through @capgo/native-purchases (StoreKit 2 / Play Billing): consumable fund packs, and the
+  // supporter pack (a one-time, non-consumable product). Every pack transaction id is recorded on the device so a pack
+  // is never granted twice; the supporter pack is looked up in the store's purchase history on launch and on restore.
   var NP = P.NativePurchases;
   if (NP) {
-    var IDS = ['dotcity.coins.small', 'dotcity.coins.medium', 'dotcity.coins.large'];
+    var IDS = ['dotcity.coins.small', 'dotcity.coins.medium', 'dotcity.coins.large'], SUP = 'dotcity.supporter';
+    var ios = C.getPlatform() === 'ios';
+    var supPaid = function (t) { return !!t && t.productIdentifier === SUP && (ios || !t.purchaseState || t.purchaseState === '1'); };
+    var supGrant = function (t, bought) { if (!supPaid(t)) return false; try { window.dotGrantSupporter(bought); } catch (e) {} return true; };
+    // look the supporter pack up in the purchase history (iOS: only the signed-in Apple ID's current entitlements)
+    var supCheck = function () {
+      return NP.getPurchases(ios ? { onlyCurrentEntitlements: true } : { productType: 'inapp' }).then(function (r) {
+        var has = (r.purchases || []).some(supPaid);
+        if (has) try { window.dotGrantSupporter(false); } catch (e) {}
+        return has;
+      });
+    };
     var KEY = 'dotcity.iap.done', done = [];
     try { done = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
     var android = C.getPlatform() === 'android';
@@ -112,15 +124,23 @@ const native = `
     };
     window.DotIAP = {
       products: function () {
-        return NP.getProducts({ productIdentifiers: IDS, productType: 'inapp' }).then(function (r) { return r.products || []; });
+        return NP.getProducts({ productIdentifiers: IDS.concat([SUP]), productType: 'inapp' }).then(function (r) { return r.products || []; });
       },
       buy: function (id) {
+        if (id === SUP) return NP.purchaseProduct({ productIdentifier: SUP, productType: 'inapp', quantity: 1, isConsumable: false })
+          .then(function (t) { supGrant(t, true); return t; });
         return NP.purchaseProduct({ productIdentifier: id, productType: 'inapp', quantity: 1, isConsumable: true })
           .then(function (t) { grant(t); return t; });
+      },
+      // the "restore purchases" button (Apple requires one for non-consumables)
+      restore: function () {
+        return NP.restorePurchases().catch(function () {}).then(supCheck);
       }
     };
     // Purchases finished outside the buy() call: Ask to Buy approvals, interrupted payments, app killed mid-purchase.
-    try { NP.addListener('transactionUpdated', function (t) { grant(t); }); } catch (e) {}
+    try { NP.addListener('transactionUpdated', function (t) { if (!supGrant(t, true)) grant(t); }); } catch (e) {}
+    // a supporter who reinstalled or moved to a new phone gets the perks back without tapping anything
+    setTimeout(function () { supCheck().catch(function () {}); }, 2500);
     if (android) {
       NP.getPurchases({ productType: 'inapp' }).then(function (r) {
         (r.purchases || []).forEach(function (t) {

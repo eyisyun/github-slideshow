@@ -224,6 +224,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .pack.fl{grid-template-columns:44px 1fr auto}.pack.fl canvas{justify-self:center}.pack.fl .star{color:var(--gold);font-weight:400}
 .pack.ad{box-shadow:inset 0 -3px 0 rgba(0,0,0,.4),inset 0 0 0 2px var(--good)}
 .pack.ad .pr{background:var(--good);color:#0d2410}
+.pack.ad.sup{box-shadow:inset 0 -3px 0 rgba(0,0,0,.4),inset 0 0 0 2px var(--gold)}.pack.ad.sup .pr{background:var(--gold);color:#1a1404}.pack .ico.crown{font-size:20px;line-height:1}
+.sup{display:block;margin:0 0 12px;padding:14px 14px 12px;background:linear-gradient(160deg,#3a2c0c,#1c1606 60%);box-shadow:inset 0 0 0 2px var(--gold),0 0 0 2px #1a1404,0 0 18px rgba(255,210,95,.25);color:var(--ink);text-align:left;position:relative}
+.sup.on{padding:10px 14px}.sup .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.sup.on .hd{margin:0}.sup .hd canvas{image-rendering:pixelated}
+.sup h4{margin:0;font-size:21px;font-family:inherit;font-weight:400;color:var(--gold)}.sup .sub{font-size:12px;color:var(--ink-dim)}
+.sup ul{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px;font-size:14px}.sup li{display:flex;gap:8px;align-items:flex-start}.sup li b{color:var(--gold);font-weight:400}
+.sup .ic{width:18px;height:18px;flex:none;display:grid;place-items:center;font-size:13px;background:#2a2008;box-shadow:0 0 0 1px var(--gold-dk)}
+.sup .buy{display:flex;justify-content:space-between;align-items:center;gap:8px}.sup .buy span{font-size:12px;color:var(--ink-dim)}
+.sup .buy button{background:var(--gold);color:#1a1404;border:0;padding:9px 16px;font:inherit;font-size:16px;min-width:88px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);cursor:pointer}.sup .buy button[disabled]{opacity:.6;cursor:default}
+.sup .badge{position:absolute;right:10px;top:-9px;background:#e04a3a;color:#fff;font-size:11px;padding:2px 7px}
+.linkbtn{display:block;margin:4px auto 0;background:none;border:0;color:var(--ink-dim);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
+.it.suplock{opacity:.8}
 .pack .ico.tv{width:24px;height:18px;background:linear-gradient(#5fd068,#3fae52);box-shadow:0 0 0 2px #0d2410;clip-path:none;position:relative}
 .pack .ico.tv::after{content:'';position:absolute;left:9px;top:4px;border-left:8px solid #0d2410;border-top:5px solid transparent;border-bottom:5px solid transparent}
 .msub{margin:6px 0 0;font-size:15px;color:var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -413,7 +424,7 @@ body.photo>*:not(#view):not(#vig):not(#photobar):not(#shotView){display:none!imp
     <h3 class="msub">시대 골라 시작 <small>그 시대 마을이 지어진 채로 시작해요</small></h3>
     <div class="eras" id="mEras"><button class="btn" data-era="0" data-warn="한 번 더">석기</button><button class="btn" data-era="1" data-warn="한 번 더">청동기</button><button class="btn" data-era="2" data-warn="한 번 더">왕조</button><button class="btn" data-era="3" data-warn="한 번 더">근대</button><button class="btn" data-era="4" data-warn="한 번 더">현대</button><button class="btn" data-era="5" data-warn="한 번 더">미래</button><button class="btn devonly" data-test="police" data-warn="한 번 더">🚓 경찰 출동 테스트</button><button class="btn devonly" data-test="med" data-warn="한 번 더">🚑 구급차 출동 테스트</button><button class="btn devonly" data-test="fire" data-warn="한 번 더">🔥 화재 출동 테스트</button></div>
     <h3 class="msub devonly">재미 요소 미리보기 <small>테스트 페이지에만 보여요</small></h3>
-    <div class="eras devonly" id="mFun"><button class="btn" id="freeBtn">자유 건설: 끔</button><button class="btn" data-fun="hunt">사냥 테스트</button><button class="btn" data-fun="ox">소달구지·논 테스트</button><button class="btn" data-fun="yeok">역참 테스트</button><button class="btn" data-fun="jang">장날 테스트</button><button class="btn" data-fun="lmk">랜드마크 테스트</button><button class="btn" data-fun="discb">발견 시설 테스트</button><button class="btn" data-fun="b3">청동기 3단계 테스트</button><button class="btn" data-fun="dol">고인돌 행렬 테스트</button><button class="btn" data-fun="jc">제천 축제 테스트</button><button class="btn" data-fun="d3">왕조 공방 3단계 테스트</button><button class="btn" data-fun="dano">단오 축제 테스트</button><button class="btn" data-fun="naru">나루·돛단배 테스트</button><button class="btn" data-fun="bpark">큰 공원 테스트</button><button class="btn" data-fun="xmas">크리스마스 켜기/끄기</button></div>
+    <div class="eras devonly" id="mFun"><button class="btn" id="freeBtn">자유 건설: 끔</button><button class="btn" data-fun="hunt">사냥 테스트</button><button class="btn" data-fun="ox">소달구지·논 테스트</button><button class="btn" data-fun="yeok">역참 테스트</button><button class="btn" data-fun="jang">장날 테스트</button><button class="btn" data-fun="lmk">랜드마크 테스트</button><button class="btn" data-fun="discb">발견 시설 테스트</button><button class="btn" data-fun="b3">청동기 3단계 테스트</button><button class="btn" data-fun="dol">고인돌 행렬 테스트</button><button class="btn" data-fun="jc">제천 축제 테스트</button><button class="btn" data-fun="d3">왕조 공방 3단계 테스트</button><button class="btn" data-fun="dano">단오 축제 테스트</button><button class="btn" data-fun="naru">나루·돛단배 테스트</button><button class="btn" data-fun="bpark">큰 공원 테스트</button><button class="btn" data-fun="sup">서포터 켜기/끄기</button><button class="btn" data-fun="xmas">크리스마스 켜기/끄기</button></div>
     <h3 class="msub devonly">축제·재난 미리보기 <small>바로 열어 볼 수 있어요 · 보상 없음</small></h3>
     <div class="eras devonly" id="mFest"><button class="btn" data-fest="lantern">연등회</button><button class="btn" data-fest="expo">풍선 축제</button><button class="btn" data-fest="firework">불꽃 축제</button><button class="btn" data-fest="kite">설날 연날리기</button><button class="btn" data-fest="xmas">크리스마스</button><button class="btn" data-dis="quake">지진</button><button class="btn" data-dis="typhoon">태풍</button></div>
     <h3 class="msub">언어 · Language</h3>
@@ -3548,6 +3559,28 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     const bloom=(pb,x,y,r,h,c,s,c2)=>{for(let b=0;b<=h;b++){const rr=r*Math.sqrt(Math.max(.05,1-(b/(h+.6))**2));pb.ell(x,y-b,rr,(dx,dy,xx,yy)=>col('#3f8a3e',(b/h-.55)*.35+(dx>.45?-.15:dx<-.4?.06:0)+(hash(xx,yy,b+s)<.15?-.08:0)));}
       const n=Math.round(r*r*3+4);for(let k=0;k<n;k++){const a=hash(k,s,1)*6.28,q=Math.sqrt(hash(k,s,2))*.95,fx=Math.round(x+Math.cos(a)*q*r),fy=Math.round(y+Math.sin(a)*q*r*.5-h*Math.sqrt(1-q*q)-.5);
         const cc=c2&&hash(k,s,5)<.35?c2:c;pb.put(fx,fy,col(cc,hash(k,s,3)<.3?.22:Math.cos(a)>.5?-.15:0));}};
+    // supporter decorations. 28 황금 기념탑: a gold obelisk on a two-tier stone plinth with a glowing star on top, a plaque and flowers.
+    // 29 서포터 열기구: a wooden landing deck; the striped balloon with its basket and tether ropes is a sprite of its own
+    // (SP.balloonTop) drawn bobbing gently above the deck, its burner glowing at night.
+    SP.deco[28]=mk1(58,(pb,cx,cy)=>{const G='#e8b830',GD='#b8861a',ST='#d8d2c4';
+      pb.box({cx,cy,hw:12,h:2,L:()=>col(ST,-.08),R:()=>col(ST,-.3),T:(u,v,x,y)=>col(ST,.06+(hash(x,y,3)<.15?-.06:0))});
+      pb.box({cx,cy:cy-2,hw:7,h:3,L:(a,b2)=>col(ST,b2>2?.05:-.05),R:()=>col(ST,-.28),T:()=>col(ST,.1)});
+      for(let z=0;z<26;z++){const w=Math.max(1,3.6-z*.1);for(let i=-Math.ceil(w);i<=w;i++)pb.put(cx+i,cy-5-z,col(i<0?G:GD,(i<0?.08:-.05)+(i===-Math.ceil(w)?.18:0)+(z%7===0?-.12:0)));}
+      const sy=cy-34;for(const[dx,dy]of[[0,-3],[0,-2],[-1,-1],[0,-1],[1,-1],[-3,0],[-2,0],[-1,0],[0,0],[1,0],[2,0],[3,0],[-2,1],[-1,1],[0,1],[1,1],[2,1],[-1,2],[0,2],[1,2],[-2,3],[2,3]])pb.put(cx+dx,sy+dy,[col('#ffe680'),col('#fff2a0')]);
+      pb.put(cx,sy,[col('#ffffff'),col('#ffffff')]);
+      for(let i=-2;i<=2;i++)pb.put(cx+i-4,cy-2+((i+2)>>1),col('#3a2a10'));for(let i=-1;i<=1;i++)pb.put(cx+i-4,cy-3+((i+3)>>1),col(G,.2));
+      for(const[x,y,c2]of[[cx-10,cy+1,'#e04a6a'],[cx+10,cy+1,'#f2c140'],[cx,cy+6,'#ffffff']]){pb.put(x,y,col('#3d7f35'));pb.put(x,y-1,col(c2));pb.put(x+1,y-1,col(c2,-.1));}},
+      (cx,cy)=>({lights:[[cx,cy-34]]}));
+    SP.balloonTop=mk1(64,(pb,cx,cy)=>{for(const s2 of[-1,1])for(let k=0;k<18;k++)pb.put(cx+s2*Math.round(7-k*.18),cy-1-k,col('#c8b890',-.1));
+      const bx=cx,by=cy-21;pb.box({cx:bx,cy:by,hw:3,h:4,L:(a,b2)=>col('#a8703f',(b2|0)%2?-.1:.04),R:()=>col('#7a4a2a'),T:()=>col('#5a3a22')});
+      for(const dx of[-3,3])for(let k=0;k<5;k++)pb.put(bx+dx,by-5-k,col('#5a4a3a'));
+      const top=by-36,STR=['#e04a3a','#f6f0e0','#f2c140','#e04a3a','#f6f0e0','#f2c140'];
+      for(let y=0;y<26;y++){const t=y/26,r=t<.62?Math.sqrt(1-((t-.42)/.42)**2)*11:11*(1-(t-.62)/.38)*.92+1.5,rr=Math.max(1.5,t<.08?Math.sqrt(t/.08)*6:r);
+        for(let x=-Math.ceil(rr);x<=rr;x++){const u=x/rr,band=Math.max(0,Math.min(5,Math.floor((u*.5+.5)*6))),sh=u<-.5?.12:u<.2?0:u<.6?-.14:-.28;pb.put(bx+x,top+y,col(STR[band],sh+(y<4?.06:0)));}}
+      for(let x=-3;x<=3;x++)pb.put(bx+x,top+26,col('#7a4a2a'));pb.put(bx,top+27,[col('#ffb040'),col('#ffd080')]);for(let x=-4;x<=4;x++)pb.put(bx+x,top+12,col('#d9a43a'));},
+      (cx,cy)=>({lights:[[cx,cy-21-36+27]]}));
+    SP.deco[29]=mk1(24,(pb,cx,cy)=>{pb.box({cx,cy,hw:8,h:1,L:()=>col('#8a6a44'),R:()=>col('#6a4a2c'),T:(u,v,x,y)=>col('#a8865a',((x+y)%3?0:-.08))});
+      for(const[x,y]of[[cx-8,cy-1],[cx+8,cy-1]]){pb.put(x,y,col('#5a3a22'));pb.put(x,y-1,col('#5a3a22'));}},(cx,cy)=>({balloon:1}));
     // 고인돌 (a village dolmen left by the procession): two standing stones under a broad capstone, a ring of small stones
     SP.deco[27]=mk1(40,(pb,cx,cy)=>{for(let k=0;k<12;k++){const a=k/12*6.28,x=Math.round(cx+Math.cos(a)*11),y=Math.round(cy+1+Math.sin(a)*5.5);pb.put(x,y,col('#a9a49a',Math.sin(a)>0?-.15:.1));}
       pb.box({cx:cx-5,cy:cy+1,hw:2.6,h:6,L:rough(STONE,0),R:rough(STONE,-.25),T:rough(STONE,.1)});pb.box({cx:cx+5,cy:cy+1,hw:2.6,h:6,L:rough(STONE,0),R:rough(STONE,-.25),T:rough(STONE,.1)});
@@ -4269,15 +4302,17 @@ let wbAdBusy=false;
 function wbAd(){if(!W.wb||wbAdBusy||!wbAdsLeft()||wbLeft()<=0)return;const ads=window.DotAds;
   const done=()=>{wbAdBusy=false;if(!W.wb)return;const cut=wbCut();W.wb.ads=(W.wb.ads|0)+1;W.wb.start-=cut;save();sfx('win');
     toast(`공사가 ${fmtDur(cut)} 앞당겨졌어요! 남은 시간 ${fmtDur(wbLeft())}`,'good');checkWonder();updateHud(true);if(goalsOpen)renderGoals();};
+  if(supporter){done();return;}
   if(!ads){if(!DEV)return;toast('(테스트 페이지: 광고 없이 바로 앞당겨요)','info');done();return;}
   wbAdBusy=true;const was=speed;setSpeed(0);
   ads.show().then(ok=>{setSpeed(was);if(ok)done();else{wbAdBusy=false;toast('광고를 끝까지 보면 공사를 앞당길 수 있어요.','info');}})
     .catch(()=>{wbAdBusy=false;setSpeed(was);toast('지금은 광고가 없어요. 잠시 뒤 다시 해 주세요.','warn');});}
-const wbAdBtn=()=>W.wb&&wbAdsLeft()&&(window.DotAds||DEV)?`<button class="btn primary" id="wbAdBtn">📺 광고 보고 ${fmtDur(wbCut())} 앞당기기 <small>${wbAdsLeft()}번 남음</small></button>`:'';
+const wbAdBtn=()=>W.wb&&wbAdsLeft()&&(window.DotAds||DEV||supporter)?`<button class="btn primary" id="wbAdBtn">${supporter?L2(`👑 바로 ${fmtDur(wbCut())} 앞당기기`,`👑 Speed up ${fmtDur(wbCut())} now`):`📺 광고 보고 ${fmtDur(wbCut())} 앞당기기`} <small>${wbAdsLeft()}번 남음</small></button>`:'';
 function checkWonder(){if(W.wb&&wbLeft()<=0){advanceEra();return true;}return false;}
-function catchUp(since){if(!since)return;const days=Math.min(720,Math.floor((Date.now()-since)/60000));if(days<3)return;
+function catchUp(since){if(!since)return;const days=Math.min(720,Math.floor((Date.now()-since)/60000*(supporter?2:1)));if(days<3)return;   // supporters grow twice as fast while away
   const p0=W.st.pop,f0=W.funds,e0=W.era,m0=W.cm;for(let d=0;d<days;d++)simDay(true);recompute();
-  const dm=W.cm-m0;toast(`자리를 비운 사이 ${dm>0?dm+'개월':days+'일'}이 흘렀어요 · 인구 ${W.st.pop-p0>=0?'+':''}${fmt(W.st.pop-p0)} · 자금 ${W.funds-f0>=0?'+':'-'}${money(Math.abs(W.funds-f0))}`,'good');
+  const dm=W.cm-m0;if(supporter)toast(L2('👑 서포터 혜택으로 도시가 두 배로 자랐어요!','👑 Supporter perk: your city grew twice as fast while you were away!'),'good');
+  toast(`자리를 비운 사이 ${dm>0?dm+'개월':days+'일'}이 흘렀어요 · 인구 ${W.st.pop-p0>=0?'+':''}${fmt(W.st.pop-p0)} · 자금 ${W.funds-f0>=0?'+':'-'}${money(Math.abs(W.funds-f0))}`,'good');
   save();updateHud(true);}
 
 /* ---------------- camera / canvas ---------------- */
@@ -4477,6 +4512,7 @@ let xmasTest=false;
 const xmasOn=()=>xmasTest||new Date().getMonth()===11;
 for(const[L,n,c,extra]of[[25,'크리스마스트리',3000,{prem:1,lv:[7,.16]}],[26,'눈사람',120,{lv:[3,.05]}]])DECO[L]={n,c,xmas:1,...extra};
 DECO[27]={n:'고인돌',c:0,era:1,hide:1,lv:[6,.12]};   // left by the dolmen procession, never built from the menu
+DECO[28]={n:'황금 기념탑',c:300,sup:1,lv:[6,.14]};DECO[29]={n:'서포터 열기구',c:300,sup:1,lv:[6,.14]};   // supporter pack only
 // a string of lights along each roof, twinkling; at night each bulb glows
 function xmasLights(c,lh){if(!xmasOn()||(W.ev&&W.ev.fest&&!W.ev.fest.done&&W.ev.fest.k==='xmas'))return;const nt=nightF,cols=['#ff4a4a','#5fe06a','#ffd84a','#5fa8ff','#ffffff'],ph=(now/500|0)%7;
   for(let n=0;n<visN;n+=3){const i=visBuf[n];if(!isBld(i)||visBuf[n+2]<-40||visBuf[n+2]>lh+40||hash(i%N,i/N|0,61)>.75)continue;const x=i%N,y=i/N|0,x0=(x-y)*16-X0,y0=(x+y)*8-Y0+objTop(i)+3;
@@ -4523,7 +4559,7 @@ function festGround(x,y){const inG=(g,a0,a1,b0,b1)=>{if(!g||!g.ok)return false;c
 function validAt(t,x,y){if(!inb(x,y))return false;const i=idx(x,y),k=W.kind[i],ter=W.terrain[i];
   festWhy=false;if(t.id!=='bulldoze'){const sz=t.size||1;for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++)if(festGround(x+dx,y+dy)){festWhy=true;return false;}}
   switch(t.id){
-    case'deco':{const it=curItem(t);return k===0&&ter!==1&&!it.hide&&(freeBuild||(it.era||0)<=W.era&&(!it.xmas||xmasOn()));}
+    case'deco':{const it=curItem(t);if(it.sup&&!supporter&&!freeBuild)return false;return k===0&&ter!==1&&!it.hide&&(freeBuild||(it.era||0)<=W.era&&(!it.xmas||xmasOn()));}
     case'disc':{const it=curItem(t);if(!(freeBuild||discHas(it.k)))return false;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){if(!inb(x+dx,y+dy))return false;const j=idx(x+dx,y+dy);if(W.kind[j]||W.terrain[j]===1)return false;}return true;}
     case'land':{const s=subSel.land;if(k!==0)return false;return s===0?ter!==1:s===1?ter===1:s===2?ter===0:s===3?ter===2:ter!==1&&W.trees[i]<5;}
     case'rail':{railWhy='';if(!toolOn(t))return false;if(W.rail[i])return true;if(ter===1){if(k||railBridgeBad(x,y)){railWhy='water';return false;}return true;}
@@ -6546,7 +6582,7 @@ function render(){scrQ.length=0;seasonGrass();
     else if(k===K.FIREPIT){drawSpr(c,FL(SP.firepit,i),sx,sy);campfire(c,sx,sy);emit(SP.firepit,sx,sy);}
     else if(k===K.WELL){const sp=FL(SP.well,i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
     else if(k===K.DISC){const a=w.anchor[i];if(a>=0&&i===a+N+1){const ax=a%N,ay=a/N|0;drawDisc(c,a,(ax-ay)*16-X0,(ax+ay)*8-Y0);fronts(a,2);}}
-    else if(k===K.DECO){const sp=decoSprite(i),oy=sp.gp?8:0;drawSpr(c,sp,sx,sy+oy);extras(c,sp,sx,sy+oy,blinkOn);emit(sp,sx,sy+oy);if(sp.fount)fountAnim(c,sp,sx,sy+oy,i);if(sp.xm)xmasAnim(c,sp,sx,sy+oy);}
+    else if(k===K.DECO){const sp=decoSprite(i),oy=sp.gp?8:0;drawSpr(c,sp,sx,sy+oy);extras(c,sp,sx,sy+oy,blinkOn);if(sp.balloon&&SP.balloonTop){const bo=Math.round(1+Math.sin(now/1100+i*.7)*1.2);drawSpr(c,SP.balloonTop,sx,sy+oy-bo);extras(c,SP.balloonTop,sx,sy+oy-bo,blinkOn);}emit(sp,sx,sy+oy);if(sp.fount)fountAnim(c,sp,sx,sy+oy,i);if(sp.xm)xmasAnim(c,sp,sx,sy+oy);}
     else if((k===K.DEPOT||k===K.PORT)&&w.anchor[i]<0){const e=Math.min(5,w.te[i]),sp=FL(k===K.DEPOT?SP.depot[Math.max(3,e)]:SP.port[e],i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
     else if((k===K.POLICE||k===K.FIRE||k===K.HOSP)&&w.anchor[i]>=0){const a=w.anchor[i];if(i===a+N+1){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,Math.max(3,w.te[a])),a);drawSpr(c,sp,asx,asy);extras(c,sp,asx,asy,blinkOn);sirenBlink(c,sp,k,asx,asy);fronts(a,2);}}
     else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);}
@@ -7324,7 +7360,8 @@ function renderSub(){const t=T(tool),bar=$('#subbar');if(!t||!t.items){bar.hidde
   order.forEach(n=>{const it=ITEMS[t.items][n];if(!it)return;if(t.items==='deco'&&(it.hide||(!freeBuild&&((it.era||0)>W.era||(it.xmas&&!xmasOn())))))return;/* discovery buildings live only in the discovery menu, even in free build */if(!freeBuild&&t.items==='disc'&&it.e>W.era)return;const lock=!freeBuild&&t.items==='disc'&&!discHas(it.k);const b=document.createElement('button');b.className='it'+(lock?' lock':'');b.setAttribute('aria-pressed',String(subSel[t.items]===n));
     let ic;if(t.items==='deco')ic=spriteIcon(decoView(n,n===subSel.deco?decoRot:0),30);else if(t.items==='disc')ic=spriteIcon(SP.deco[it.L],30);else if(t.items==='theme')ic=spriteIcon(SP.theme[n].icon,34);else if(t.items==='land')ic=spriteIcon([SP.water[0][0],SP.grass[0],SP.sand[0],SP.grass[2],SP.tree[0]][n],n===4?30:26);
     b.append(ic);if(lock){b.insertAdjacentHTML('beforeend',`<span>???</span><small>인구 ${fmt(it.p)}명</small>`);b.addEventListener('click',()=>{toast(`인구가 ${fmt(it.p)}명이 되면 새 기술을 발견해요.`,'info');sfx('click');});bar.append(b);return;}
-    b.insertAdjacentHTML('beforeend',`<span>${it.n}</span>${it.c?`<small>${money(Math.max(1,Math.round(it.c*PRICE[W.era])))}</small>`:''}${it.prem?'<span class="star">★</span>':''}${it.xmas?'<small>🎄 12월 한정</small>':''}${t.items==='theme'&&themeBuilt(n)?'<small>✓ 지음</small>':''}`);
+    if(it.sup&&!supporter&&!freeBuild){b.classList.add('suplock');b.insertAdjacentHTML('beforeend',`<span>${it.n}</span><small>👑 ${L2('서포터 전용','Supporters')}</small>`);b.addEventListener('click',()=>{sfx('click');toast(L2('서포터 팩 전용 소품이에요. 상점에서 서포터 팩을 만나 보세요.','A Supporter Pack decoration. Take a look in the shop.'),'info');openShop();});bar.append(b);return;}
+    b.insertAdjacentHTML('beforeend',`<span>${it.n}</span>${it.c?`<small>${money(Math.max(1,Math.round(it.c*PRICE[W.era])))}</small>`:''}${it.sup?'<small>👑</small>':''}${it.prem?'<span class="star">★</span>':''}${it.xmas?'<small>🎄 12월 한정</small>':''}${t.items==='theme'&&themeBuilt(n)?'<small>✓ 지음</small>':''}`);
     b.addEventListener('click',()=>{subSel[t.items]=n;sfx('click');renderSub();showTarget();});bar.append(b);});}
 function setTool(id){if(moving&&id!=='inspect')moveEnd();tool=id;if(id==='disc'){const b=document.querySelector('#tools .tb[data-id="disc"]');if(b)b.classList.remove('new');}clearTarget();setTimeout(renderSub);if(id!=='inspect')goalsOpen=false;document.querySelectorAll('#tools .tb').forEach(b=>{if(TOOLS.some(t=>t.id===b.dataset.id))b.setAttribute('aria-pressed',b.dataset.id===id);});
   view.classList.toggle('pan',id==='inspect');if(id!=='inspect'){selected=null;$('#info').hidden=true;}}
@@ -7506,6 +7543,7 @@ window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(!W)return;if(document.hidden)save();else catchUp(W.savedAt);});
 
 document.querySelectorAll('#mFun [data-fun]').forEach(b=>b.addEventListener('click',()=>{closeMenu();if(!speed)setSpeed(1);const f=funState(),a=b.dataset.fun;
+  if(a==='sup'){if(supporter){supporter=false;try{localStorage.removeItem('dotcity.sup');}catch(e){}toast('(테스트) 서포터 꺼짐','info');renderSub();}else dotGrantSupporter(true);return;}
   if(a==='disc'){const d=discNext();if(d){f.disc[d.k]=1;discShow(d);}else toast('이 시대의 발견을 모두 마쳤어요.','info');}
   else if(a==='quest'){if(!f.q)qMake();qDone();}
   else if(a==='rare'){const bl=[];for(let i=0;i<N*N;i++)if(isBld(i)&&!f.rare[i])bl.push(i);if(bl.length){const i=bl[(Math.random()*bl.length)|0];makeRare(i);const x=i%N,y=i/N|0;cam.x=(x-y)*16;cam.y=(x+y)*8;}}
@@ -7554,6 +7592,20 @@ function starterEra(e){const w=W;starter();w.era=e;w.eraStart=0;w.cmEra=0;
   else{let ok=true;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){const i=idx(23+O64+dx,31+O64+dy);if(w.terrain[i]===1||w.kind[i]===K.ROAD)ok=false;}if(ok){for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]])clearTile(23+O64+dx,31+O64+dy);placeRaw(K.COAL,23+O64,31+O64);}}
   recompute();for(let d=0;d<30*4;d++)simDay(true);
   w.month=0;w.day=0;w.cm=0;w.cmEra=0;w.ct=0;w.funds=[300,3000,8000,20000,40000,80000][e];w.lastNet=0;w.adv={};w.wb=null;const p=w.st.pop;w.ms=MS.filter(m=>p>=m[0]).length;}
+/* ---------------- supporter pack: a one-time purchase (non-consumable) ----------------
+   Perks: the daily ad rewards (and the wonder speed-ups) without watching ads, twice the growth while the game is closed,
+   two supporter-only decorations (and any added later), and one large fund pack on purchase. The flag lives on the device and
+   is restored from the store on launch or with the restore button. */
+const SUP_ID='dotcity.supporter';
+let supporter=false;try{supporter=localStorage.getItem('dotcity.sup')==='1';}catch(e){}
+function dotGrantSupporter(bought){const was=supporter;supporter=true;try{localStorage.setItem('dotcity.sup','1');}catch(e){}
+  if(bought&&was){renderShop();return;}   // the same purchase reported twice (buy() and the transaction listener)
+  if(bought){let first=true;try{first=localStorage.getItem('dotcity.supb')!=='1';localStorage.setItem('dotcity.supb','1');}catch(e){}
+    if(first&&W){const a=packAmount(PACKS[2]);W.funds+=a;save();updateHud(true);}
+    toast(L2('👑 서포터가 되어 주셔서 고마워요! 광고 없이 바로 받기, 쉬는 동안 2배 성장, 전용 소품이 열렸어요.','👑 Thank you for supporting Dot City! Instant rewards, double growth while away and supporter decorations are unlocked.'),'good');sfx('win');}
+  else if(!was)toast(L2('👑 서포터 팩을 복원했어요.','👑 Supporter Pack restored.'),'good');
+  renderShop();if(typeof renderSub==='function')renderSub();}
+window.dotGrantSupporter=dotGrantSupporter;
 /* ---------------- fund packs (in-app purchase; the native app provides window.DotIAP) ---------------- */
 const PACKS=[{id:'dotcity.coins.small',mul:1},{id:'dotcity.coins.medium',mul:3},{id:'dotcity.coins.large',mul:8}];
 const PACK_BASE=[200,1600,5000,15000,30000,60000]; // per era: the small pack is several minutes of income (modern: 30,000 ≈ 6 min)
@@ -7569,18 +7621,32 @@ const today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-
 function adsLeft(){try{const o=JSON.parse(localStorage.getItem('dotcity.ads')||'{}');return o.d===today()?Math.max(0,AD_DAILY-(o.n|0)):AD_DAILY;}catch(e){return AD_DAILY;}}
 function useAd(){try{const o=JSON.parse(localStorage.getItem('dotcity.ads')||'{}');const n=o.d===today()?(o.n|0)+1:1;localStorage.setItem('dotcity.ads',JSON.stringify({d:today(),n}));}catch(e){}}
 let adBusy=false;
-function watchAd(){const ads=window.DotAds;if(!ads||adBusy||!adsLeft())return;adBusy=true;renderShop();const was=speed;setSpeed(0);
+function watchAd(){if(supporter){if(!adsLeft())return;useAd();const a=adAmount();W.funds+=a;save();updateHud(true);toast(L2(`👑 서포터 보상 게임머니 +${money(a)}!`,`👑 Supporter reward +${money(a)}!`),'good');sfx('win');renderShop();return;}
+  const ads=window.DotAds;if(!ads||adBusy||!adsLeft())return;adBusy=true;renderShop();const was=speed;setSpeed(0);
   ads.show().then(ok=>{adBusy=false;setSpeed(was);if(ok){useAd();const a=adAmount();W.funds+=a;save();updateHud(true);toast(`광고 보상 게임머니 +${money(a)}!`,'good');sfx('win');}else toast('광고를 끝까지 보면 받을 수 있어요.','info');renderShop();})
     .catch(()=>{adBusy=false;setSpeed(was);renderShop();const why=ads.test&&ads.lastError&&ads.lastError();toast('지금은 광고가 없어요. 잠시 뒤 다시 해 주세요.'+(why?` (${why})`:''),'warn');});}
 function renderShop(){if($('#shop').hidden)return;const iap=window.DotIAP;
   $('#shopNote').textContent=iap||window.DotAds?'지금 시대 돈으로 바로 들어와요. 시대가 올라가면 받는 양도 커져요.'+(window.DotAds&&window.DotAds.test?' [테스트 빌드: 테스트 광고]':''):'광고 충전과 결제는 휴대폰 앱(App Store)에서만 할 수 있어요. 지금은 웹으로 열려 있어요.';
   const ads=window.DotAds,left=adsLeft();
-  $('#shopList').innerHTML=`<button class="btn pack ad" id="adBtn" ${!ads||adBusy||!left?'disabled':''}><span class="ico tv"></span><span class="nm">게임머니 +${money(adAmount())}<small>광고 보고 받기 · 오늘 ${left}/${AD_DAILY}번 남음</small></span><span class="pr">${adBusy?'광고 중…':left?'무료':'내일 다시'}</span></button>`+PACKS.map(p=>`<button class="btn pack" data-id="${p.id}" ${!iap||shopBusy?'disabled':''}><span class="ico coin"></span><span class="nm">게임머니 +${money(packAmount(p))}<small>${p===PACKS[0]?'기본':packBonus(p)||'&nbsp;'}</small></span><span class="pr">${shopBusy===p.id?'결제 중…':shopPrices[p.id]||'—'}</span></button>`).join('');
-  $('#shopList').querySelectorAll('.pack[data-id]').forEach(b=>b.onclick=()=>buyPack(b.dataset.id));$('#adBtn').onclick=watchAd;}
+  $('#shopList').innerHTML=supCard()+(supporter?`<button class="btn pack ad sup" id="adBtn" ${!left?'disabled':''}><span class="ico crown">👑</span><span class="nm">게임머니 +${money(adAmount())}<small>${L2(`서포터 바로 받기 · 오늘 ${left}/${AD_DAILY}번 남음`,`Supporter reward · ${left}/${AD_DAILY} left today`)}</small></span><span class="pr">${left?L2('받기','Claim'):L2('내일 다시','Tomorrow')}</span></button>`:`<button class="btn pack ad" id="adBtn" ${!ads||adBusy||!left?'disabled':''}><span class="ico tv"></span><span class="nm">게임머니 +${money(adAmount())}<small>광고 보고 받기 · 오늘 ${left}/${AD_DAILY}번 남음</small></span><span class="pr">${adBusy?'광고 중…':left?'무료':'내일 다시'}</span></button>`)+PACKS.map(p=>`<button class="btn pack" data-id="${p.id}" ${!iap||shopBusy?'disabled':''}><span class="ico coin"></span><span class="nm">게임머니 +${money(packAmount(p))}<small>${p===PACKS[0]?'기본':packBonus(p)||'&nbsp;'}</small></span><span class="pr">${shopBusy===p.id?'결제 중…':shopPrices[p.id]||'—'}</span></button>`).join('');
+  if(iap&&iap.restore)$('#shopList').insertAdjacentHTML('beforeend',`<button class="linkbtn" id="supRestore">${L2('구매 복원','Restore purchases')}</button>`);
+  $('#shopList').querySelectorAll('.pack[data-id]').forEach(b=>b.onclick=()=>buyPack(b.dataset.id));$('#adBtn').onclick=watchAd;
+  const sb=$('#supBuy');if(sb)sb.onclick=()=>buyPack(SUP_ID);const rb=$('#supRestore');if(rb)rb.onclick=restoreBuys;drawSupIcon();}
+function supCard(){const iap=window.DotIAP,pr=shopPrices[SUP_ID];
+  if(supporter)return`<div class="sup on"><div class="hd"><canvas class="supIco" width="40" height="40"></canvas><div><h4>👑 ${L2('서포터','Supporter')}</h4><div class="sub">${L2('응원해 주셔서 고마워요! 혜택이 모두 켜져 있어요.','Thank you! All perks are on.')}</div></div></div></div>`;
+  return`<div class="sup"><span class="badge">${L2('한 번만 결제','One-time')}</span><div class="hd"><canvas class="supIco" width="40" height="40"></canvas><div><h4>${L2('서포터 팩','Supporter Pack')}</h4><div class="sub">${L2('도트시티를 응원해 주세요','Support Dot City')}</div></div></div>
+   <ul><li><span class="ic">▶</span><span><b>${L2('광고 없이 바로 받기','Rewards without ads')}</b><br><small class="sub">${L2('광고 보상과 공사 앞당기기를 버튼 하나로 바로 받아요','Daily rewards and wonder speed-ups at a tap')}</small></span></li>
+   <li><span class="ic">☾</span><span><b>${L2('쉬는 동안 2배로 성장','Double growth while away')}</b><br><small class="sub">${L2('게임을 꺼 둔 동안 도시가 두 배 빨리 자라요','Your city grows twice as fast while the game is closed')}</small></span></li>
+   <li><span class="ic">★</span><span><b>${L2('서포터 전용 소품','Supporter decorations')}</b><br><small class="sub">${L2('황금 기념탑 · 서포터 열기구','Golden Monument · Supporter Balloon')}</small></span></li>
+   <li><span class="ic">✦</span><span><b>${L2('게임머니 대 묶음 1개','One large fund pack')}</b><br><small class="sub">${L2('바로 지급','Right away')}</small></span></li></ul>
+   <div class="buy"><span>${L2('앞으로 나올 서포터 소품도<br>추가 결제 없이 받아요','Future supporter decorations<br>are included')}</span><button id="supBuy" ${!iap||shopBusy?'disabled':''}>${shopBusy===SUP_ID?'…':pr||(iap?'…':L2('앱에서','In the app'))}</button></div></div>`;}
+function drawSupIcon(){document.querySelectorAll('#shopList .supIco').forEach(cv=>{const m=SP.deco&&SP.deco[28];if(!m)return;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,40,40);const sc=Math.min(40/m.w,40/m.h)*1.4;g.drawImage(m.c,20-m.w*sc/2,44-m.h*sc,m.w*sc,m.h*sc);});}
+function restoreBuys(){const iap=window.DotIAP;if(!iap||!iap.restore)return;sfx('click');toast(L2('구매 내역을 확인하는 중…','Checking your purchases…'),'info');
+  iap.restore().then(has=>{if(!has)toast(L2('복원할 서포터 팩이 없어요.','No Supporter Pack to restore.'),'info');}).catch(()=>toast(L2('지금은 복원할 수 없어요. 잠시 뒤 다시 해 주세요.','Could not restore right now. Please try again later.'),'warn'));}
 function openShop(){$('#shop').hidden=false;renderShop();const iap=window.DotIAP;
   if(iap)iap.products().then(list=>{for(const pr of list||[]){const id=pr.identifier||pr.productIdentifier;shopPrices[id]=pr.priceString;shopPriceNum[id]=+pr.price||0;}renderShop();}).catch(()=>{});}
 function closeShop(){$('#shop').hidden=true;}
-function buyPack(id){const iap=window.DotIAP;if(!iap||shopBusy)return;shopBusy=id;renderShop();
+function buyPack(id){const iap=window.DotIAP;if(!iap||shopBusy||(id===SUP_ID&&supporter))return;shopBusy=id;renderShop();
   iap.buy(id).then(()=>{shopBusy=false;renderShop();}).catch(e=>{shopBusy=false;renderShop();const m=String(e&&(e.message||e.code)||'');if(!/cancel/i.test(m))toast('결제를 마치지 못했어요. 잠시 뒤 다시 해 주세요.','warn');});}
 // test only (the app build strips these buttons): a town of that era with an airport, a plane already on approach
 function airTest(e){newGame('era'+e);closeEra();if(typeof closeMenu==='function')closeMenu();let best=null;
