@@ -6624,7 +6624,7 @@ function scoutBeam(c,e,t,sx,sy,gx,gy){if(!e.taker&&!e.ret)return;
   drawPerson(c,{...w,pose},px,py,fl);c.globalAlpha=ga;}
 function scoutFx(c){
   if(!scoutEv&&scoutRet&&now>scoutRet.at&&SPEEDS[speed]&&!document.body.classList.contains('photo')){if(!scoutSpawn(true,true))scoutRet.at=now+20000;}
-  if(!scoutEv&&!scoutRet&&now>scoutNext&&SPEEDS[speed]&&!document.body.classList.contains('photo')){scoutNext=now+(scoutNext&&scoutSpawn()?240000+Math.random()*180000:(scoutNext?40000:150000+Math.random()*90000));}
+  if(!scoutEv&&!scoutRet&&now>scoutNext&&SPEEDS[speed]&&!document.body.classList.contains('photo')){scoutNext=now+(scoutNext&&scoutSpawn()?540000+Math.random()*120000:(scoutNext?40000:480000+Math.random()*240000));   // about every 10 minutes}
   const e=scoutEv;if(!e)return;const t=(now-e.t0)/1000,T2=e.dur/1000,dt=Math.min(.1,(now-e.last)/1000);e.last=now;if(t>T2){scoutEv=null;return;}
   const sp=scoutSprite(),gx=(e.x-e.y)*16-X0,gy=(e.x+e.y)*8+8-Y0,alt=74;
   // flight: drift in, hover with a slow bob, then accelerate away the way it came
@@ -7770,7 +7770,7 @@ document.querySelectorAll('#mFun [data-fun]').forEach(b=>b.addEventListener('cli
   else if(a==='discb')discTest();
   else if(a==='naru')naruTest();
   else if(a==='bpark')bparkTest();
-  else if(a==='scout'){scoutEv=null;scoutSpawn(true);scoutNext=now+240000;}
+  else if(a==='scout'){scoutEv=null;scoutSpawn(true);scoutNext=now+600000;}
   else if(a==='whale'||a==='squid'||a==='shadow'){seaEv=null;const g=toGrid(innerWidth/2,innerHeight/2);if(!seaSpawn(a,g))toast('화면 가까이에 깊은 바다가 없어요. 바다 쪽으로 옮겨 보세요.','info');else{const e=seaEv;cam.x=(e.x-e.y)*16;cam.y=(e.x+e.y)*8;seaNext=now+60000;}}
   else{f.vis=null;visitSpawn();const v=f.vis;if(v){const x=v.i%N,y=v.i/N|0;cam.x=(x-y)*16;cam.y=(x+y)*8;}}}));
 $('#mvOk').addEventListener('click',()=>{if(moving&&moving.dest)moveDo();});$('#mvX').addEventListener('click',()=>{sfx('click');moveEnd();});
