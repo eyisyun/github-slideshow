@@ -6624,7 +6624,7 @@ function scoutBeam(c,e,t,sx,sy,gx,gy){if(!e.taker&&!e.ret)return;
   drawPerson(c,{...w,pose},px,py,fl);c.globalAlpha=ga;}
 function scoutFx(c){
   if(!scoutEv&&scoutRet&&now>scoutRet.at&&SPEEDS[speed]&&!document.body.classList.contains('photo')){if(!scoutSpawn(true,true))scoutRet.at=now+20000;}
-  if(!scoutEv&&!scoutRet&&now>scoutNext&&SPEEDS[speed]&&!document.body.classList.contains('photo')){scoutNext=now+(scoutNext&&scoutSpawn()?540000+Math.random()*120000:(scoutNext?40000:480000+Math.random()*240000));   // about every 10 minutes}
+  if(!scoutEv&&!scoutRet&&now>scoutNext&&SPEEDS[speed]&&!document.body.classList.contains('photo')){scoutNext=now+(scoutNext&&scoutSpawn()?540000+Math.random()*120000:(scoutNext?40000:480000+Math.random()*240000));/* about every 10 minutes */}
   const e=scoutEv;if(!e)return;const t=(now-e.t0)/1000,T2=e.dur/1000,dt=Math.min(.1,(now-e.last)/1000);e.last=now;if(t>T2){scoutEv=null;return;}
   const sp=scoutSprite(),gx=(e.x-e.y)*16-X0,gy=(e.x+e.y)*8+8-Y0,alt=74;
   // flight: drift in, hover with a slow bob, then accelerate away the way it came
