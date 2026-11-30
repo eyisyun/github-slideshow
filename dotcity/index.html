@@ -4607,7 +4607,7 @@ function xmGeo(sp){let g=XM_GEO.get(sp);if(g!==undefined)return g;g=null;
 const XM_PAL=[['#d83a2a','#e8c860','#d83a2a','#f0f0e8'],['#d8402a','#e8b040','#c83a6a','#f0e0a0'],['#e8402e','#f0c040','#e8402e','#f0c040'],
   ['#ff4a4a','#5fe06a','#ffd84a','#5fa8ff','#ff9a3a'],['#fff2c8','#ffd870','#fff2c8','#ff6a5a','#fff2c8','#7ad8ff'],['#ff4a6a','#ffffff','#4aff9a','#ffffff','#ffd84a','#ffffff']];
 let xmT=-1,xmOK=false;
-function xmasDeco(c,sp,X,Y,i){if(xmT!==now){xmT=now;xmOK=xmasOn()&&!(W.ev&&W.ev.fest&&!W.ev.fest.done&&W.ev.fest.k==='xmas');}
+function xmasDeco(c,sp,X,Y,i){if(xmT!==now){xmT=now;xmOK=xmasOn()||!!(W.ev&&W.ev.fest&&!W.ev.fest.done&&W.ev.fest.k==='xmas');}
   if(!xmOK||!sp||hash(i%N,i/N|0,61)>.86)return;const g=xmGeo(sp);if(!g)return;
   const e=Math.min(5,W.te[i]),nt=nightF,pal=XM_PAL[e],ox=X+sp.ox,oy=Y+sp.oy,P=g.pts,mode=(hash(i,3,62)*4)|0,t=now/1000,ga=c.globalAlpha;
   const px=(x,y,col,a)=>{c.globalAlpha=ga*a;c.fillStyle=col;c.fillRect(Math.round(ox+x),Math.round(oy+y),1,1);};
@@ -4871,9 +4871,8 @@ function festFx(c,lw,lh){const f=W.ev&&W.ev.fest;if(!f||f.done){if(festFxs.lengt
       const sx=ax-X0,sy=ay-Y0,n2=Math.max(Math.abs(bx-sx),Math.abs(by-sy));c.fillStyle=nightCss('#f4f1ea',nt*.5,.45);for(let s=0;s<n2;s+=2){const u=s/n2;c.fillRect(Math.round(sx+(bx-sx)*u+Math.sin(u*Math.PI)*4),Math.round(sy+(by-sy)*u+Math.sin(u*Math.PI)*6),1,1);}
       for(let r=-5;r<=5;r++){const w2=Math.round((5-Math.abs(r))*.8);for(let s=-w2;s<=w2;s++){c.fillStyle=nightCss(s===0||r===0?'#5a3a22':(s<0)!==(r<0)?q.c[0]:q.c[1],nt*.6);c.fillRect(bx+s,by+r,1,1);}}
       for(let t=1;t<12;t++){const tx=bx+Math.round(Math.sin(now/220+t*.7+q.p)*2*t/11);c.fillStyle=nightCss('#f4f1ea',nt*.6,.8);c.fillRect(tx,by+5+t,1,1);if(t%3===0){c.fillStyle=nightCss(q.c[t%2],nt*.6);c.fillRect(tx-1,by+5+t,3,1);}}}}
-  if(k==='xmas'){const cols=['#ff4a4a','#5fe06a','#ffd84a','#5fa8ff','#ffffff'];for(const i of vis){if(!isBld(i))continue;const[ax,ay]=top(i),x0=ax-X0,y0=ay-Y0+3;
-      for(let s=-3;s<=3;s++){const on=hash(i,s,(now/450|0)%7)<.7,colr=cols[(i+s+9)%5];if(!on)continue;const x=x0+s*3,y=y0+Math.abs(s)*1.5|0;c.globalAlpha=1;c.fillStyle=colr;c.fillRect(x,y,1,1);glow(x,y,colr,1);}
-      if(i%7===0){c.fillStyle='#ffe27a';c.fillRect(x0,y0-4,1,3);c.fillRect(x0-1,y0-3,3,1);glow(x0,y0-3,'#ffe27a',2);}}c.globalAlpha=1;}}
+  // the Christmas festival lights every house with the outline strings (xmasDeco), drawn with the buildings
+  }
 // postcard: the current view framed as an airmail card with the town's name, era, date and population
 async function makePostcard(){const Wd=1080,Hd=1350,cv=document.createElement('canvas');cv.width=Wd;cv.height=Hd;const g=cv.getContext('2d');
   try{await Promise.all([document.fonts.load('80px "Do Hyeon"'),document.fonts.load('30px "Silkscreen"')]);}catch(e){}
@@ -6597,7 +6596,7 @@ function scoutSpawn(force,retOnly){const bl=[];for(let i=0;i<N*N;i++)if(isBld(i)
 // the beam: after the scan a resident walks out into the street under the craft, a pale light column comes down, and they float
 // up into it waving their arms. Nobody is really lost: the same resident is brought back a minute or so later, lowered on the beam,
 // and stands there dizzy (stars round the head) before wandering off. The population number never changes.
-function scoutBeam(c,e,t,sx,sy,gx,gy){if(!e.taker&&!e.ret)return;
+function scoutBeam(c,e,t,sx,sy,gx,gy){e.gp=null;if(!e.taker&&!e.ret)return;
   const b0=e.ret?2.6:11.0,b1=e.ret?8.4:16.8;const P=e.ret?{s:3.4,e:6.8}:{s:12.2,e:16.0},topY=sy+5,gyF=gy+1;
   // beam
   if(t>b0&&t<b1){const on=Math.min(1,(t-b0)/.4,(b1-t)/.4),fl=.85+.15*Math.sin(now/60);c.save();c.globalCompositeOperation='lighter';
@@ -6607,7 +6606,7 @@ function scoutBeam(c,e,t,sx,sy,gx,gy){if(!e.taker&&!e.ret)return;
     c.globalAlpha=.35*on;c.fillStyle='#bff8ff';c.beginPath();c.ellipse(gx,gyF,13,4.5,0,0,6.283);c.fill();
     for(let k=0;k<10;k++){const q=(now/1300+hash(k,1,9))%1;c.globalAlpha=.8*on*(1-q);c.fillStyle='#ffffff';c.fillRect(Math.round(gx+(hash(k,2,9)-.5)*18*(1-q*.6)+(sx-gx)*q),Math.round(gyF+(topY-gyF)*q),1,1);}c.restore();}
   // the resident
-  const w=e.who;let px=gx,py=gyF,pose='stand',fl=0,a=1;
+  const w=e.who;let px=gx,py=gyF,pose='stand',fl=0,a=1,stars=0;
   if(e.taker){if(t<10.2||t>P.e+.2)return;
     if(t<11.2){const q=(t-10.2)/1;px=gx-14+14*q;py=gyF-7+7*q;pose=((now/160|0)%2)?'stand':'stand';}   // walks out into the street
     else if(t<P.s){pose=(t>11.6)?((now/220|0)%2?'up':'stand'):'stand';fl=(now/400|0)%2;}   // looks up, startled
@@ -6618,10 +6617,16 @@ function scoutBeam(c,e,t,sx,sy,gx,gy){if(!e.taker&&!e.ret)return;
     if(t<P.e){const q=(t-P.s)/(P.e-P.s),ez=q*q*(3-2*q);py=topY+8+(gyF-topY-8)*ez;px=sx+(gx-sx)*ez;pose=(now/150|0)%2?'up':'up2';fl=(now/300|0)%2;a=q<.12?q/.12:1;}
     else{const d=t-P.e;fl=(now/700|0)%2;pose='stand';if(d<.25)py=gyF-1;   // a little bump on landing
       if(t>st-1.4){const q=(t-(st-1.4))/1.4;px=gx+q*12;py=gyF+q*6;a=1-q;pose='stand';fl=0;}   // wanders off
-      else{for(let k=0;k<3;k++){const an=now/260+k*2.09;c.fillStyle=k%2?'#fff0a0':'#ffd23a';c.globalAlpha=a;c.fillRect(Math.round(px+Math.cos(an)*4),Math.round(py-13+Math.sin(an)*1.3),1,1);}}}   // dizzy stars
+      else stars=1;}   // dizzy stars (drawn with the resident)
     if(!e.toldDown&&t>P.e){e.toldDown=1;toast(L2('끌려갔던 주민이 돌아왔어요. 조금 어리둥절해 보여요.','The missing resident is back, looking a little dazed.'),'info');}}
-  const ga=c.globalAlpha;c.globalAlpha=a;if(e.ret&&t>=P.e||e.taker&&t<P.s){c.globalAlpha=a*.3;c.fillStyle='#000';c.fillRect(Math.round(px)-2,Math.round(py),5,1);c.globalAlpha=a;}
-  drawPerson(c,{...w,pose},px,py,fl);c.globalAlpha=ga;}
+  const g={fx:e.x,fy:e.y,wx:px+X0,wy:py+Y0,pose,fl,a,w,stars,sh:e.ret&&t>=P.e||e.taker&&t<P.s};
+  if(g.sh){e.gp=g;return;}   // standing in the street: drawn with the town next frame, so houses in front hide them
+  scoutGround(c,g);}
+function scoutGround(c,g){const px=g.wx-X0,py=g.wy-Y0,ga=c.globalAlpha;c.globalAlpha=g.a;
+  if(g.sh){c.globalAlpha=g.a*.3;c.fillStyle='#000';c.fillRect(Math.round(px)-2,Math.round(py),5,1);c.globalAlpha=g.a;}
+  drawPerson(c,{...g.w,pose:g.pose},px,py,g.fl);
+  if(g.stars)for(let k=0;k<3;k++){const an=now/260+k*2.09;c.fillStyle=k%2?'#fff0a0':'#ffd23a';c.fillRect(Math.round(px+Math.cos(an)*4),Math.round(py-13+Math.sin(an)*1.3),1,1);}
+  c.globalAlpha=ga;}
 function scoutFx(c){
   if(!scoutEv&&scoutRet&&now>scoutRet.at&&SPEEDS[speed]&&!document.body.classList.contains('photo')){if(!scoutSpawn(true,true))scoutRet.at=now+20000;}
   if(!scoutEv&&!scoutRet&&now>scoutNext&&SPEEDS[speed]&&!document.body.classList.contains('photo')){scoutNext=now+(scoutNext&&scoutSpawn()?540000+Math.random()*120000:(scoutNext?40000:480000+Math.random()*240000));/* about every 10 minutes */}
@@ -6699,7 +6704,7 @@ function render(){scrQ.length=0;seasonGrass();
   // objects, back to front
   const tbk=new Map();for(const tr of trains)for(const tc of trainCars(tr)){const k=idx(Math.floor(tc.gx),Math.floor(tc.gy));let a=tbk.get(k);if(!a)tbk.set(k,a=[]);a.push(tc);}
   const bbk=new Map();for(const b of boats){if(b.fx==null)continue;const k=idx(Math.floor(b.fx),Math.floor(b.fy));let a=bbk.get(k);if(!a)bbk.set(k,a=[]);a.push(b);}
-  const fbk=new Map();for(const o of fauna)put2(fbk,o);for(const o of hunters)if(o.st!=='home')put2(fbk,o);for(const o of oxCarts)if(o.fx!=null)put2(fbk,o);for(const o of couriers)if(o.fx!=null&&!o.rest)put2(fbk,o);if(jang&&!jangNight()){for(const o of jang.stalls)put2(fbk,o);for(const o of jang.people)put2(fbk,o);}for(const o of farmers)put2(fbk,o);if(naru.length)for(const o of naruObjs())put2(fbk,o);if(jc&&jc.ok)put2(fbk,jc.proxy);if(dn&&dn.ok)put2(fbk,dn.proxy);
+  const fbk=new Map();for(const o of fauna)put2(fbk,o);for(const o of hunters)if(o.st!=='home')put2(fbk,o);for(const o of oxCarts)if(o.fx!=null)put2(fbk,o);for(const o of couriers)if(o.fx!=null&&!o.rest)put2(fbk,o);if(jang&&!jangNight()){for(const o of jang.stalls)put2(fbk,o);for(const o of jang.people)put2(fbk,o);}for(const o of farmers)put2(fbk,o);if(naru.length)for(const o of naruObjs())put2(fbk,o);if(jc&&jc.ok)put2(fbk,jc.proxy);if(dn&&dn.ok)put2(fbk,dn.proxy);if(dolEv)for(const m of dolItems(dolEv))put2(fbk,m);if(scoutEv&&scoutEv.gp){const g=scoutEv.gp;put2(fbk,{k:'dolm',fx:g.fx,fy:g.fy,draw:c=>scoutGround(c,g)});}
   const bucket=new Map();for(const car of cars){const gx=car.x+.5+DIRS[car.d][0]*car.t,gy=car.y+.5+DIRS[car.d][1]*car.t;const k=idx(Math.floor(gx),Math.floor(gy));let a=bucket.get(k);if(!a)bucket.set(k,a=[]);a.push(car);}
   const oa=overlay?.28:1;c.globalAlpha=oa;{const t=Math.max(0,Math.min(1,((W.snow||0)-.25)/.5));capA=overlay?0:t*t*(3-2*t)*(1-nightF*.45);}const blinkOn=(now/520|0)%2===0;castSh=!overlay;shA=.28*(1-nightF)*(1-.4*duskF);sunB=sunOf(clockT);
   if(castSh&&shA>.01&&shRec.length){const key=shHash+'|'+X0+'|'+Y0+'|'+lw+'|'+lh+'|'+sunB;
@@ -6767,7 +6772,7 @@ function render(){scrQ.length=0;seasonGrass();
     c.fillStyle='#1a1404';c.fillRect(bx-3,by-9,7,11);
     if(o.type==='med'){c.fillStyle=on?'#ffffff':'#ffd8d8';c.fillRect(bx-2,by-8,5,9);c.fillStyle='#e0302a';c.fillRect(bx,by-7,1,7);c.fillRect(bx-2,by-4,5,1);}
     else{c.fillStyle=on?'#ff3a3a':'#3a7dff';c.fillRect(bx-2,by-8,5,9);c.fillStyle='#ffffff';c.fillRect(bx,by-7,1,4);c.fillRect(bx,by-2,1,1);}}
-  if(dolEv){for(const m of dolItems(dolEv).sort((p,q)=>(p.fx+p.fy)-(q.fx+q.fy)))m.draw(c);}   // the procession is drawn over the town so houses never hide it
+  if(dolEv){for(const m of dolItems(dolEv))if(m.fx>N)m.draw(c);}   // the procession itself is drawn with the town (houses in front hide it); only its call-out goes on top
   funFx(c);drawHuntTop(c);scoutFx(c);festFx(c,lw,lh);drawPlanes(c);sky(c,lw,lh);weatherFx(c,lw,lh);
   // the picked tile's edge and pin go on top of trees and buildings
   if(target){const[x,y]=target.g,ok=validAt(tl,x,y)&&costAt(tl,x,y)<=W.funds,sz=tl.size||1;
