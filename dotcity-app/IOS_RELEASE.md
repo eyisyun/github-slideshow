@@ -89,7 +89,7 @@ iOS를 먼저 출시하고 안드로이드는 나중에 합니다. 안드로이�
 
 | 참조 이름 | 상품 ID | 가격 | 표시 이름 (한국어) | 설명 |
 |---|---|---|---|---|
-| 서포터 팩 | `dotcity.supporter` | ₩5,500 (추천) | 서포터 팩 | 광고 없이 바로 받기, 쉬는 동안 2배 성장, 서포터 전용 소품, 게임머니 8배 1회 |
+| 서포터 팩 | `dotcity.supporter` | ₩5,500 | 서포터 팩 | 광고 없이 바로 받기, 쉬는 동안 2배 성장, 서포터 전용 소품, 게임머니 8배 1회 |
 
 - 영어 표시 이름: `Supporter Pack`
 - 영어 설명: `Rewards without ads, double growth while away, supporter decorations and one large fund pack.`
