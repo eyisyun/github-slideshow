@@ -3447,8 +3447,8 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(const[dx,dy]of[[-11,0],[11,0],[0,-5],[0,6]]){P(x+dx,y+dy,col('#3a2a1a'));P(x+dx,y+dy-1,col('#7a7a80'));}}
       SP.supB.push(mk(pb,-32,32-H,true,{lights:L,supfx:1,deck:A(.55,.55)}));
       // the big balloon (anchored at the same spot so it lines up with the deck)
-      {const HB=120,b=new PB(64,HB),B=A2(HB),[dx0,dy0]=B(.55,.55),bx=dx0,basketY=dy0-13,top=basketY-50,P2=(x,y,c)=>b.put(x,y,c);
-        for(const[px,py]of[[-11,0],[11,0]]){const ex=px<0?-4:3,n=Math.hypot(px-ex,basketY-dy0);for(let k=0;k<=n;k+=.5){const f=k/n;P2(Math.round(dx0+px+(ex-px)*f),Math.round(dy0+py-1+(basketY+1-dy0-py+1)*f),col('#c8b890',-.1));}}   // tether ropes down to the pegs
+      for(const ropes of[1,0]){const HB=120,b=new PB(64,HB),B=A2(HB),[dx0,dy0]=B(.55,.55),bx=dx0,basketY=dy0-13,top=basketY-50,P2=(x,y,c)=>b.put(x,y,c);
+        if(ropes)for(const[px,py]of[[-11,0],[11,0]]){const ex=px<0?-4:3,n=Math.hypot(px-ex,basketY-dy0);for(let k=0;k<=n;k+=.5){const f=k/n;P2(Math.round(dx0+px+(ex-px)*f),Math.round(dy0+py-1+(basketY+1-dy0-py+1)*f),col('#c8b890',-.1));}}   // tether ropes down to the pegs
         ibox(b,bx-5,basketY,7,5,6,(s2,z)=>z>=5?col('#7a4a2a'):col('#a8703f',((z+((s2*8)|0))%2?-.1:.05)),(s2,z)=>z>=5?col('#5a3a22'):col('#7a4a2a',(z%2?-.1:0)),col('#3a2a1a'));
         for(const sx of[-5,4])for(let k=0;k<2;k++){P2(bx+sx,basketY-1-k*2,col('#c9b38a'));}   // sandbags
         for(const sx of[-4,4])for(let k=0;k<9;k++)P2(bx+sx,basketY-6-k,col('#5a4a3a'));for(let x=-3;x<=3;x++)P2(bx+x,basketY-15,col('#6a6a70'));   // burner frame
@@ -3460,7 +3460,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let x=-17;x<=17;x++){const u=x/17;if(Math.abs(u)>.98)continue;const yy=top+20+Math.round(u*u*1.2);P2(bx+x,yy,col('#6a3aa8',u<0?.08:-.1));P2(bx+x,yy+1,col('#6a3aa8',u<0?0:-.18));P2(bx+x,yy-1,col('#d9a43a',.1));P2(bx+x,yy+2,col('#d9a43a',-.05));}   // a purple crown band
         for(const[dx,dy]of[[-3,0],[-2,0],[-1,0],[0,0],[1,0],[2,0],[3,0],[-3,-1],[0,-1],[3,-1],[-3,-2],[0,-2],[3,-2]])P2(bx-2+dx,top+21+dy,col('#ffe27a'));      // the crown emblem
         for(let x=-4;x<=4;x++)P2(bx+x,top+40,col('#7a4a2a'));
-        SP.supBal.push(mk(b,-32,32-HB,true,{lights:[[bx,basketY-14]],flame:[bx,basketY-16]}));}
+        const sp2=mk(b,-32,32-HB,true,{lights:[[bx,basketY-14]],flame:[bx,basketY-16],env:[bx-18,top,37,41],foot:[dx0,dy0]});if(ropes)SP.supBal.push(sp2);else SP.supBalFly=sp2;}
       // a small blue balloon tethered at the back
       {const HB=110,b=new PB(64,HB),B=A2(HB),[ax,ay]=B(.9,.12),bx=ax,basketY=ay-16,top=basketY-24,P2=(x,y,c)=>b.put(x,y,c);
         for(let k=0;k<16;k++)P2(ax,ay-k,col('#c8b890',-.12));P2(ax,ay,col('#3a2a1a'));
@@ -7121,17 +7121,55 @@ function civicSky(c,h,OX,OY,t,fut,sx,sy){const P=(x,y,cl,al)=>{c.globalAlpha=al=
   for(let k=0;k<8;k++){const ph=(t*.12+k*.13)%1,x=sx+(hash(k,7,31)-.5)*40+Math.sin(t*1.5+k)*2,y=sy-4-ph*70,cl=['#e04a3a','#f2c140','#3a6fd8','#ff6ad5','#5aa046','#ffffff','#8a5ac0','#ff8a2a'][k],al=ph>.85?(1-ph)/.15:1;
     P(x,y,cl,al);P(x+1,y,cl,al);P(x,y+1,cl,al);P(x+1,y+1,cl,al);P(x,y-1,cl,al);P(x+1,y+2,'#e8e4dc',al*.6);P(x+1,y+3,'#e8e4dc',al*.5);}
   c.globalAlpha=1;}
-// supporter decorations: the two balloons bob over the launch deck and the big one fires its burner now and then (a flame
-// and a glow); the monument's star twinkles with four sparkles turning round it
-function supAnim(c,sp,ax,ay,a){const t=now/1000,ph=hash(a%N,a/N|0,41)*6;
-  if(sp.supfx===1){const[bs,bb]=SP.supBal,o1=Math.round(1.2+Math.sin(t*.9+ph)*1.5),o2=Math.round(1+Math.sin(t*1.3+ph+2)*1.2);
-    drawSpr(c,bb,ax,ay-o2);drawSpr(c,bs,ax,ay-o1);extras(c,bs,ax,ay-o1,true);
-    const fire=((t+ph)%5)<1.2;if(fire&&bs.flame){const[fx,fy]=bs.flame,X=ax+bs.ox+fx,Y=ay-o1+bs.oy+fy,fl=(t*14|0)%2;
-      c.fillStyle='#ffd25f';c.fillRect(X,Y-1-fl,1,2+fl);c.fillStyle='#ff8a2a';c.fillRect(X-1,Y,1,1);c.fillRect(X+1,Y,1,1);c.fillStyle='#ffffff';c.fillRect(X,Y,1,1);
-      const gt=glowTexOf('warm');c.globalCompositeOperation='lighter';c.globalAlpha=.55;c.drawImage(gt,X-12,Y-14,24,18);c.globalCompositeOperation='source-over';c.globalAlpha=1;}}
-  else if(sp.star){const[sx,sy]=sp.star,X=ax+sp.ox+sx,Y=ay+sp.oy+sy;c.globalCompositeOperation='lighter';
+// supporter decorations.
+// Balloon field: a two-minute cycle. Passengers walk from the booth to the deck and climb in, the big balloon lifts off, drifts
+// in a wide loop over the city with its shadow sliding over the roofs (smaller the higher it is), comes back down and lands;
+// people queue at the booth and the small blue balloon bobs at its mooring. The burner fires now and then (more in the air), and
+// at night every burn lights the whole envelope from inside (balloon glow).
+// Monument plaza: visitors stroll round the pedestal, one stops to take photos (a flash), pigeons peck and now and then take
+// off; gold dust drifts up round the obelisk and the star twinkles; at night two searchlights sweep the sky in a slow X.
+let SUPW=null;
+function supWalkers(){return SUPW||(SUPW=[SP.walker('#d9463b','#34405e'),SP.walker('#f2ede0','#3a5a8a'),SP.walker('#5a8a6a','#3a3a42'),SP.walker('#f2c140','#3a3a42'),SP.walker('#8a5ac0','#2a2a30'),SP.walker('#3a6fa0','#e8e4dc')]);}
+function supAnim(c,sp,ax,ay,a){const t=now/1000,ph=hash(a%N,a/N|0,41)*6,LT=(u,v)=>[ax+(u-v)*32,ay+(u+v)*16],day=clockT>=6.5&&clockT<20,WK=supWalkers(),
+    walk=(set,x,y,dx,dy,mv)=>{const d=dy>=0?(dx>=0?0:1):(dx>=0?3:2),fr=set[d];drawSpr(c,mv&&((t*4+x)|0)%2?fr.alt||fr:fr,Math.round(x),Math.round(y));},
+    px=(x,y,cl,al)=>{c.globalAlpha=al==null?1:al;c.fillStyle=nightF>.05?nightCss(cl,nightF*.7):cl;c.fillRect(Math.round(x),Math.round(y),1,1);c.globalAlpha=1;};
+  if(sp.supfx===1){const[bs,bb]=SP.supBal,fly=SP.supBalFly,T=120,q=((t+ph*20+(window.supShift||0))%T+T)%T,o2=Math.round(1+Math.sin(t*1.3+ph+2)*1.2);
+    drawSpr(c,bb,ax,ay-o2);
+    // people: a short queue at the booth by day; two passengers walk to the deck before take-off and two walk back after landing
+    if(day){for(let k=0;k<3;k++){const[x,y]=LT(.28+k*.07,.9-k*.02);walk(WK[k],x,y,-1,-.5,((t*1.5+k)|0)%4===0);}
+      const board=q<8?q/8:-1,leave=q>=80&&q<88?(q-80)/8:-1;
+      if(board>=0)for(let k=0;k<2;k++){const f=Math.min(1,board*1.15-k*.15);if(f<0||f>=.98)continue;const[x0,y0]=LT(.2,.84),[x1,y1]=LT(.55-k*.05,.62);walk(WK[4+k],x0+(x1-x0)*f,y0+(y1-y0)*f,x1-x0,y1-y0,true);}
+      if(leave>=0)for(let k=0;k<2;k++){const f=Math.min(1,leave*1.15-k*.15);if(f<=0||f>=1)continue;const[x1,y1]=LT(.2,.84),[x0,y0]=LT(.55-k*.05,.62);walk(WK[4+k],x0+(x1-x0)*f,y0+(y1-y0)*f,x1-x0,y1-y0,true);}}
+    // where the big balloon is: on the deck, rising, cruising round the city, coming down
+    let alt=0,ox=0,oy=0,away=false;
+    if(q>=8&&q<80){away=true;const up=Math.min(1,(q-8)/6),down=q>74?(80-q)/6:1,cruise=q>=14&&q<74?(q-14)/60:q<14?0:1,an=cruise*Math.PI*2;
+      alt=56*Math.min(up,down)+Math.sin(t*.8)*3;ox=Math.sin(an)*120;oy=(1-Math.cos(an))*-28;}
+    const bob=Math.round(1.2+Math.sin(t*.9+ph)*1.5),burnEvery=away?2.6:5,fire=((t+ph)%burnEvery)<(away?1:1.2);
+    const drawBig=()=>{const s2=away?fly:bs,X=ax+Math.round(ox),Y=ay+Math.round(oy-alt)-bob;
+      if(away){const[fx,fy]=fly.foot,sx=X+fly.ox+fx,sy=ay+Math.round(oy)+fly.oy+fy,w=Math.max(4,14-alt*.1);c.globalAlpha=.22*(1-nightF*.6);c.fillStyle='#10142a';c.beginPath();c.ellipse(sx,sy,w,w*.45,0,0,6.283);c.fill();c.globalAlpha=1;}
+      drawSpr(c,s2,X,Y);extras(c,s2,X,Y,true);
+      if(fire&&s2.flame){const[fx,fy]=s2.flame,FX=X+s2.ox+fx,FY=Y+s2.oy+fy,fl=(t*14|0)%2;c.fillStyle='#ffd25f';c.fillRect(FX,FY-1-fl,1,2+fl);c.fillStyle='#ff8a2a';c.fillRect(FX-1,FY,1,1);c.fillRect(FX+1,FY,1,1);c.fillStyle='#ffffff';c.fillRect(FX,FY,1,1);
+        const gt=glowTexOf('warm');c.globalCompositeOperation='lighter';c.globalAlpha=.55;c.drawImage(gt,FX-12,FY-14,24,18);
+        if(nightF>.1&&s2.env){const[ex,ey,ew,eh]=s2.env;c.globalAlpha=.85*nightF;c.drawImage(s2.c,ex,ey,ew,eh,X+s2.ox+ex,Y+s2.oy+ey,ew,eh);c.globalAlpha=.5*nightF;c.drawImage(gt,X+s2.ox+ex-8,Y+s2.oy+ey,ew+16,eh+6);}   // balloon glow
+        c.globalCompositeOperation='source-over';c.globalAlpha=1;}};
+    if(away)fwQ.push(drawBig);else drawBig();}
+  else if(sp.star){const[sx,sy]=sp.star,X=ax+sp.ox+sx,Y=ay+sp.oy+sy;
+    // visitors strolling round the pedestal, a photographer with a flash, pigeons
+    if(day){for(let k=0;k<3;k++){const an=t*.12+k*2.1+ph,u=.5+Math.cos(an)*.4,v=.5+Math.sin(an)*.4;if(u+v<1.12)continue;const[x,y]=LT(u,v);walk(WK[k],x,y,-Math.sin(an)-Math.cos(an),(Math.cos(an)-Math.sin(an))*.5,true);}
+      const[pxx,pyy]=LT(.82,.8);walk(WK[3],pxx,pyy,-1,-.5,false);if(((t+ph)%3.2)<.12){const gt=glowTexOf('white');c.globalCompositeOperation='lighter';c.globalAlpha=.9;c.drawImage(gt,pxx-8,pyy-14,16,8);c.globalCompositeOperation='source-over';c.globalAlpha=1;px(pxx-1,pyy-7,'#ffffff');}
+      for(let k=0;k<4;k++){const cyc=(t*.07+k*.31+ph)%1,flying=cyc>.86,[gx,gy]=LT(.66+k*.05,.9-k*.04),hop=flying?(cyc-.86)*260:((t*3+k)|0)%5===0?1:0,dx=flying?(cyc-.86)*120:0;
+        px(gx+dx,gy-hop,'#8a8f9a');px(gx+dx+1,gy-hop,'#6a707c');px(gx+dx+1,gy-hop-1,'#4a5a6a');if(flying&&((t*10)|0)%2)px(gx+dx-1,gy-hop-1,'#b8bcc4');}}
+    // gold dust rising round the obelisk, sparkles turning round the star
+    c.globalCompositeOperation='lighter';
+    for(let k=0;k<10;k++){const f=((t*.25+k*.1+ph)%1),x=X+Math.sin(k*2.3+t*.6)*(4+k%3*2),y=Y+44-f*44;c.globalAlpha=(1-f)*(.35+nightF*.5);c.fillStyle='#ffe27a';c.fillRect(Math.round(x),Math.round(y),1,1);}
     for(let k=0;k<4;k++){const an=t*1.4+k*1.571+ph,r=9+Math.sin(t*3+k)*1.5,al=.5+.5*Math.sin(t*5+k*2);c.globalAlpha=al;c.fillStyle='#fff2a0';const x=Math.round(X+Math.cos(an)*r),y=Math.round(Y+Math.sin(an)*r*.7);c.fillRect(x,y,1,1);if(al>.8){c.fillRect(x-1,y,1,1);c.fillRect(x+1,y,1,1);c.fillRect(x,y-1,1,1);c.fillRect(x,y+1,1,1);}}
-    c.globalCompositeOperation='source-over';c.globalAlpha=1;}}
+    c.globalCompositeOperation='source-over';c.globalAlpha=1;
+    // night: two searchlights sweep the sky from the pedestal in a slow X
+    if(nightF>.15){const bx=X,by=Y+56;fwQ.push(()=>{c.globalCompositeOperation='lighter';
+      for(const s2 of[-1,1]){const an=-Math.PI/2+s2*(.35+.3*Math.sin(t*.35+ph+s2)),len=260,w=.07,x1=bx+Math.cos(an-w)*len,y1=by+Math.sin(an-w)*len,x2=bx+Math.cos(an+w)*len,y2=by+Math.sin(an+w)*len,
+        g=c.createLinearGradient(bx,by,bx+Math.cos(an)*len,by+Math.sin(an)*len);g.addColorStop(0,`rgba(255,236,170,${.28*nightF})`);g.addColorStop(1,'rgba(255,236,170,0)');
+        c.fillStyle=g;c.beginPath();c.moveTo(bx+s2*3,by);c.lineTo(x1,y1);c.lineTo(x2,y2);c.closePath();c.fill();}
+      c.globalCompositeOperation='source-over';c.globalAlpha=1;});}}}
 // drone light show over the future stadium: forty drones glide from shape to shape (a ring, a heart, a star, a football) every few seconds
 function droneShow(c,st,OX,OY,t){const n=60,P=5,ph=t/P,k0=Math.floor(ph)%4,k1=(k0+1)%4,f=ph%1,e=f<.7?0:(f-.7)/.3,E=e*e*(3-2*e),CX=st.cx,CY=st.yc-58,R=16,COL=['#5fe6f2','#ff6ad5','#ffd25f','#ffffff'];
   const shape=(k,i)=>{const s=i/n,a=s*6.283;if(k===0)return[Math.cos(a)*R,Math.sin(a)*R*.9];
