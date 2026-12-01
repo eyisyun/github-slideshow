@@ -93,7 +93,7 @@ cd android
 결과 파일: `android/app/build/outputs/bundle/release/app-release.aab`
 (Android Studio에서 하려면 `npm run android` → **Build → Generate Signed App Bundle or APK → Android App Bundle → release**)
 
-☐ 버전: `android/app/build.gradle`의 `versionCode`(매 업로드마다 +1)와 `versionName`. 지금 `versionCode 14`, `versionName "1.1.2"`.
+☐ 버전: `android/app/build.gradle`의 `versionCode`(매 업로드마다 +1)와 `versionName`. 지금 `versionCode 15`, `versionName "1.1.3"`.
 
 ## 4. 내 폰에서 먼저 실행
 
@@ -142,7 +142,7 @@ cd android
 
 조직 계정이라 **비공개 테스트(12명·14일)는 필요 없습니다.** 내부 테스트에서 확인이 끝나면 10단계로 바로 갑니다.
 
-## 7. 인앱 상품 3개 (첫 .aab 업로드 뒤에 메뉴가 열림)
+## 7. 인앱 상품 (게임머니 3개 + 서포터 팩, 첫 .aab 업로드 뒤에 메뉴가 열림)
 
 **수익 창출 → 제품 → 인앱 상품 → 상품 만들기**. 상품 ID는 iOS와 글자 하나까지 같아야 합니다.
 
@@ -155,6 +155,17 @@ cd android
 - 가격은 **대한민국 가격을 직접 입력** → 다른 나라는 "환율 기준 자동"으로 둡니다.
 - 각 상품 저장 후 **활성화**.
 - 결제 대금을 받으려면 **설정 → 결제 프로필**(사업자 정보, 사업자 계좌, 세금 정보)이 있어야 합니다(0-1의 6번).
+
+### 7-1. 서포터 팩 (한 번만 사는 상품)
+
+같은 **인앱 상품** 화면에서 하나 더 만듭니다. 구글은 소모품과 비소모품을 상품에서 나누지 않고, 앱 코드가 정합니다. 코드에서 이미 비소모품으로 처리하고 있습니다.
+
+| 상품 ID | 이름 | 설명 | 가격 |
+|---|---|---|---|
+| `dotcity.supporter` | 서포터 팩 | 광고 없이 바로 받기, 쉬는 동안 2배 성장, 서포터 전용 소품, 게임머니 8배 1회 | ₩5,500 |
+
+- 저장 후 **활성화**합니다.
+- 다시 설치하거나 휴대폰을 바꿔도 같은 구글 계정이면 게임을 켤 때 자동으로 복원됩니다.
 
 ## 8. 스토어 등록정보 (그대로 붙여 넣기)
 
