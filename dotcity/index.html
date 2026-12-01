@@ -5061,7 +5061,7 @@ async function makePostcard(){const Wd=1080,Hd=1350,cv=document.createElement('c
 
 /* ---------------- audio ---------------- */
 let AC=null;
-function sfx(type){if(muted||!SND.sfx)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+function sfx(type){if(muted||!SND.sfx)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')audioWake(true);
   const t0=AC.currentTime,tone=(f,d,st,typ='square',vol=.045)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=typ;o.frequency.setValueAtTime(f,t0+st);g.gain.setValueAtTime(vol,t0+st);g.gain.exponentialRampToValueAtTime(.0001,t0+st+d);o.connect(g).connect(AC.destination);o.start(t0+st);o.stop(t0+st+d+.02);};
   if(type==='place'){tone(660,.06,0);tone(990,.08,.05);}
   else if(type==='err')tone(150,.14,0,'square',.05);
@@ -5148,8 +5148,18 @@ function scheduleMusic(until){const e8=60/LJ.bpm/2*(1+.08*nightF),night=nightF>.
     for(const[b0,m,len]of LJ_MEL[form])if(Math.round(b0*2)===e){const d=len*bt;if(!pass)vibes(t,m,d,.085);else{rhodes(t,m,d,.05);if(!night)vibes(t,m+12,d,.02);}}
     mStep++;mNext+=e8;}}
 setInterval(musicTick,120);
-['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>{try{const a=audioCtx();if(a.state==='suspended'&&!document.hidden)a.resume();}catch(e){}},{passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!AC)return;try{document.hidden?AC.suspend():AC.resume();}catch(e){}});
+// Coming back to the app: the phone can leave the audio context 'interrupted' (iOS) or dead after another app used the speaker,
+// not just 'suspended'. So any state but 'running' is woken up; if it will not run again, the context is thrown away and a fresh
+// one is made on the next touch (music, rain and the reverb are rebuilt on it by musicTick).
+function audioReset(){try{if(AC&&AC.state!=='closed')AC.close();}catch(e){}AC=null;mBus=mLP=mRev=mNoise=null;wxSrc=wxG=wxF=null;mNext=0;}
+function audioWake(gesture){try{if(document.hidden)return;if(!AC){if(gesture)audioCtx();return;}if(AC.state==='running')return;
+  const a=AC,check=()=>{if(AC!==a||a.state==='running')return;if(gesture){audioReset();try{audioCtx().resume();}catch(e){}}else audioStale=true;};
+  if(audioStale&&gesture){audioStale=false;audioReset();audioCtx().resume();return;}
+  const p=a.resume();if(p&&p.then)p.then(()=>setTimeout(check,300),check);else setTimeout(check,300);}catch(e){}}
+let audioStale=false;window.dotAudioWake=()=>audioWake(false);
+['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>audioWake(true),{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!AC)return;try{if(document.hidden)AC.suspend();else audioWake(false);}catch(e){}});
+window.addEventListener('pageshow',()=>audioWake(false));
 let disArm=false,disArmT=0;
 function paintSndMenu(){$('#mMusic').innerHTML=`배경 음악 <small>${SND.music?'켜짐':'꺼짐'}</small>`;$('#mSfx').innerHTML=`효과음 <small>${SND.sfx?'켜짐':'꺼짐'}</small>`;
   $('#mMusic').classList.toggle('primary',SND.music);$('#mSfx').classList.toggle('primary',SND.sfx);const won=(W.ev&&W.ev.won)||0;disArm=false;$('#mDis').classList.remove('danger');$('#mDis').innerHTML=`지진·태풍 <small>${disOn()?'켜짐':'꺼짐'}${won?` · 극복 ${won}회`:''}</small>`;$('#mDis').classList.toggle('primary',disOn());$('#mVol').value=Math.round(SND.vol*100);}

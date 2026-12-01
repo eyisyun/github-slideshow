@@ -84,7 +84,8 @@ const native = `
       persist(); if (App.minimizeApp) App.minimizeApp();
     });
     App.addListener('pause', persist);
-    App.addListener('appStateChange', function (s) { if (!s.isActive) persist(); });
+    App.addListener('appStateChange', function (s) { if (!s.isActive) persist(); else if (window.dotAudioWake) window.dotAudioWake(); });
+    App.addListener('resume', function () { if (window.dotAudioWake) window.dotAudioWake(); });   // sound back after leaving the app
   }
   window.addEventListener('pagehide', persist);
 
