@@ -497,8 +497,8 @@ if(LANG==='en'){document.documentElement.lang='en';
    ================================================================ */
 const N=96, SLAB=12;   // map size; saves from the old 64x64 map are moved into the middle on load (see deserialize)
 const O64=(N-64)>>1;   // offset of the old 64x64 layout (starter towns, migrated saves) inside the bigger map
-const K={NONE:0,ROAD:1,RES:2,COM:3,IND:4,PARK:5,POLICE:6,WIND:7,COAL:8,FIRE:9,SCHOOL:10,HALL:11,STADIUM:12,TOWER:13,FIREPIT:14,WELL:15,DOLMEN:16,MOUND:17,PALACE:18,STATION:19,ELEV:20,HOSP:21,PORT:22,RAIL:23,DEPOT:24,DECO:25,AIRPORT:26,THEME:27,AD:28,YEOK:29,CHIEF:30,JEONG:31,DISC:32,BPARK:33,SUP:34};
-const SIZE={[K.COAL]:2,[K.SCHOOL]:2,[K.HALL]:2,[K.STADIUM]:3,[K.DOLMEN]:2,[K.MOUND]:2,[K.PALACE]:2,[K.STATION]:2,[K.ELEV]:2,[K.AIRPORT]:5,[K.THEME]:3,[K.AD]:2,[K.DEPOT]:2,[K.PORT]:2,[K.YEOK]:2,[K.CHIEF]:3,[K.JEONG]:3,[K.DISC]:2,[K.BPARK]:2,[K.SUP]:2,[K.POLICE]:2,[K.FIRE]:2,[K.HOSP]:2};const sizeOf=k=>SIZE[k]||1;
+const K={NONE:0,ROAD:1,RES:2,COM:3,IND:4,PARK:5,POLICE:6,WIND:7,COAL:8,FIRE:9,SCHOOL:10,HALL:11,STADIUM:12,TOWER:13,FIREPIT:14,WELL:15,DOLMEN:16,MOUND:17,PALACE:18,STATION:19,ELEV:20,HOSP:21,PORT:22,RAIL:23,DEPOT:24,DECO:25,AIRPORT:26,THEME:27,AD:28,YEOK:29,CHIEF:30,JEONG:31,DISC:32,BPARK:33,SUP:34,BDECO:35};
+const SIZE={[K.COAL]:2,[K.SCHOOL]:2,[K.HALL]:2,[K.STADIUM]:3,[K.DOLMEN]:2,[K.MOUND]:2,[K.PALACE]:2,[K.STATION]:2,[K.ELEV]:2,[K.AIRPORT]:5,[K.THEME]:3,[K.AD]:2,[K.DEPOT]:2,[K.PORT]:2,[K.YEOK]:2,[K.CHIEF]:3,[K.JEONG]:3,[K.DISC]:2,[K.BPARK]:2,[K.SUP]:2,[K.BDECO]:2,[K.POLICE]:2,[K.FIRE]:2,[K.HOSP]:2};const sizeOf=k=>SIZE[k]||1;
 const rootOf=i=>W.anchor[i]>=0?W.anchor[i]:i,isRoot=i=>W.anchor[i]===i||W.anchor[i]<0;
 function footOf(i){const a=rootOf(i),s=W.anchor[i]>=0?sizeOf(W.kind[i]):1,ax=a%N,ay=a/N|0,out=[];for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++)out.push([ax+dx,ay+dy]);return out;}
 function aroundOf(i){const f=footOf(i),inF=new Set(f.map(([x,y])=>x+','+y)),out=[];for(const[x,y]of f)for(const[dx,dy]of[[1,0],[0,1],[-1,0],[0,-1]]){const k=(x+dx)+','+(y+dy);if(!inF.has(k)){inF.add(k);out.push([x+dx,y+dy]);}}return out;}
@@ -3429,6 +3429,63 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         P(x,y,edge?[col(GD,-.05),col('#ffd040')]:[col(x<cx?'#fff0a0':x===cx?'#ffe27a':'#f2c140',(y<sy?.08:0)),col('#fff6c0')]);}
       P(cx,sy,[col('#ffffff'),col('#ffffff')]);L.push([cx,sy]);
       SP.supB.push(mk(pb,-32,32-H,true,{lights:L,supfx:0,star:[cx,sy]}));}
+     // ---- 2x2 clock tower (꾸미기 ★ 시계탑): a paved square with lawns, lamps and benches; a rusticated base with an arched door,
+     // a tall sandstone shaft with pilasters and lancet windows, a clock stage with a big round face on each side (the hands are drawn
+     // live from the game clock, see clockAnim), an open belfry with a gold bell, corner pinnacles and a slate spire with a gold finial
+     SP.bigD={};
+     {const H=150,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),ST='#e2d6bc',SS='#b8a888',SA='#d8b878',GD='#d8a838',GL='#ffe08a',SL='#3e5e78';
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v),d=Math.hypot(u-.5,v-.5);
+        if(e<.025)return col('#a8a090',hash(x,y,2)<.2?-.06:.04);                                                                  // kerb
+        if((u<.24&&v>.62)||(v<.24&&u>.62))return col('#5aa046',(Math.floor((u-v)*14)%2?.05:-.03)+(hash(x,y,9)<.06?.1:0));         // lawns in the side corners
+        if(d>.36&&d<.39)return col('#9a8e78');                                                                                   // a ring of darker setts
+        const cb=(Math.floor(u*22)+Math.floor(v*22))%2;return col(d<.36?'#d8d0c0':'#c8bfae',(cb?-.04:.03)+(hash(x,y,4)<.08?-.05:0));});   // cobbles
+      for(const[u,v,cs]of[[.12,.8,['#e04a6a','#f2c140','#ffffff']],[.8,.12,['#f2c140','#8a5ac0','#ffffff']]]){const[x,y]=A(u,v);
+        pb.ell(x,y,5,(dx,dy,X,Y)=>dx*dx+dy*dy>.7?col('#2f6a2a',dy>0?-.12:.08):hash(X,Y,3)<.55?col(cs[(hash(X,Y,4)*3)|0],hash(X,Y,5)<.3?.2:0):col('#3d7f35'));}
+      for(const[u,v,d]of[[.34,.86,1],[.86,.34,-1]]){const[x,y]=A(u,v);dkEll(pb,x+2*d,y+1,3,-.25);for(let k=0;k<5;k++){P(x+k*d,y-Math.round(k/2),col('#a8703f',.1));P(x+k*d,y-1-Math.round(k/2),col('#8a5a34'));P(x+k*d,y-2-Math.round(k/2),col('#7a4a2a'));}P(x,y+1,col('#2a2a30'));P(x+4*d,y-1,col('#2a2a30'));}
+      for(const[u,v]of[[.1,.48],[.48,.1],[.93,.62],[.62,.93]]){const[x,y]=A(u,v);dkEll(pb,x,y+1,2,-.2);for(let k=0;k<13;k++)P(x,y-k,col('#2a2e36',k>11?.15:k<2?-.1:0));
+        P(x-1,y-13,[col('#f2e6c0'),col('#fff2b0')]);P(x,y-13,[col('#fff6d0'),col('#ffffc0')]);P(x+1,y-13,[col('#e8dab0'),col('#fff2b0')]);P(x,y-14,col('#2a2e36'));L.push([x,y-13]);}
+      const cx=32;let cy=H-16;ao(pb,cx-14,cy,14,14,1);
+      const course=(b,step)=>((b|0)%step===step-1);
+      // plinth steps
+      pb.box({cx,cy,hw:14.5,h:2,L:()=>col(SS,-.02),R:()=>col(SS,-.3),T:(u,v)=>col(ST,Math.min(u,v,1-u,1-v)<.05?.06:-.02)});
+      pb.box({cx,cy:cy-2,hw:13,h:2,L:()=>col(SS,.04),R:()=>col(SS,-.26),T:()=>col(ST,-.02)});cy-=4;
+      // base storey: rusticated stone, an arched door on the left face, a round window on the right
+      const door=(a,b)=>{const m=6.5,w=2.6;if(Math.abs(a-m)>w)return 0;if(b<6)return 1;const r=Math.hypot(a-m,(b-6)*1.1);return r<w?1:0;};
+      pb.box({cx,cy,hw:11.5,h:12,L:(a,b)=>{const dd=door(a,b),rim=!dd&&door(a-.6,b)||!dd&&door(a+.6,b)||!dd&&door(a,b-.9);
+          if(dd)return b<.8?col('#4a3a2a'):Math.abs(a-6.5)<.4?col('#3a2416'):col('#6a4428',(a<6.5?.06:-.08)+((b|0)%2?-.04:0));   // double wooden door
+          if(rim)return col(SA,.12);return col(ST,(course(b,3)?-.14:0)+((((a+((b/3|0)%2)*2)|0)%4===0)?-.08:0)+(b>11?.08:0));},
+        R:(a,b)=>{const r=Math.hypot(a-5.75,(b-7)*1.2);if(r<2.2)return[col('#2e3440'),col('#ffd27a')];if(r<2.9)return col(SA,-.05);return col(ST,-.24+(course(b,3)?-.12:0)+((((a+((b/3|0)%2)*2)|0)%4===0)?-.06:0));},T:()=>col(ST)});
+      cy-=12;pb.box({cx,cy,hw:12.5,h:2,L:(a,b)=>col(SA,b>=1?.1:-.04),R:(a,b)=>col(SA,b>=1?-.14:-.3),T:()=>col(SA,.12)});cy-=2;
+      // the shaft: pilasters at the corners and the middle, two tiers of lancet windows, string courses
+      const lancet=(a,b,m,b0)=>{const w=1.1;if(Math.abs(a-m)>w)return false;if(b<b0||b>b0+6)return false;if(b>b0+5)return Math.abs(a-m)<.5;return true;};
+      pb.box({cx,cy,hw:10,h:36,L:(a,b)=>{if(a<1.1||a>8.9)return col(ST,.08+(course(b,4)?-.1:0));if(course(b,12))return col(SA,.06);
+          for(const b0 of[5,18,29])for(const m of[3.4,6.6])if(lancet(a,b,m,b0))return b0===29?[col('#2e3440'),col('#ffd27a')]:[col('#2a303c'),hash(m*10|0,b0,3)<.6?col('#ffd27a'):col('#3a3020')];
+          return col('#cdbb98',(course(b,3)?-.1:0)+(((a*2+(b/3|0))|0)%5===0?-.05:0));},
+        R:(a,b)=>{if(a<1.1||a>8.9)return col(ST,-.2+(course(b,4)?-.08:0));if(course(b,12))return col(SA,-.2);
+          for(const b0 of[5,18,29])for(const m of[3.4,6.6])if(lancet(a,b,m,b0))return b0===5?[col('#232832'),col('#ffcf7a')]:[col('#232832'),hash(m*10|0,b0,4)<.5?col('#ffcf7a'):col('#2a2418')];
+          return col('#cdbb98',-.26+(course(b,3)?-.08:0));},T:()=>col(ST)});
+      cy-=36;pb.box({cx,cy,hw:11.5,h:2,L:(a,b)=>col(SA,b>=1?.12:0),R:(a,b)=>col(SA,b>=1?-.12:-.28),T:()=>col(SA,.14)});cy-=2;
+      // clock stage with a big face on each side
+      const hwC=11,hC=17,fb=8.5,fr=5.3;const faces=[];
+      const faceCol=(u,v,lit)=>{const r=Math.hypot(u,v);if(r>fr)return null;if(r>fr-1.1)return col(GD,(v>0?.14:-.08)+(lit?0:-.1));if(r>fr-1.6)return col('#7a5a1a');
+        const ang=Math.atan2(u,v),tick=Math.abs(((ang/(Math.PI/6))%1+1)%1-.5)>.42;if(r>fr-2.6&&tick)return col('#2a2228');return[col('#f6f0dc',lit?0:-.12),col('#fff0c0')];};
+      pb.box({cx,cy,hw:hwC,h:hC,L:(a,b)=>{const c2=faceCol(a-hwC/2,b-fb,1);if(c2)return c2;return col(ST,.04+((a<1||a>hwC-1)?.06:0)+(b>hC-1.2?.08:0));},
+        R:(a,b)=>{const c2=faceCol(a-hwC/2,b-fb,0);if(c2)return c2;return col(ST,-.22+((a<1||a>hwC-1)?.05:0));},T:()=>col(ST)});
+      {const lf=[cx-hwC+hwC/2,cy+hwC/4-fb],rf=[cx+hwC/2,cy+hwC/4-fb];faces.push([lf[0],lf[1],1],[rf[0],rf[1],0]);L.push([Math.round(lf[0]),Math.round(lf[1])],[Math.round(rf[0]),Math.round(rf[1])]);}
+      cy-=hC;pb.box({cx,cy,hw:12,h:2,L:(a,b)=>col(SA,b>=1?.12:0),R:(a,b)=>col(SA,b>=1?-.12:-.28),T:()=>col(SA,.14)});cy-=2;
+      // open belfry: arches on each face, a gold bell hanging in the middle
+      const arch=(a,hw2)=>{const m=hw2/2;return Math.abs(a-m)<2.6;},bh=11;
+      pb.box({cx,cy,hw:9,h:bh,L:(a,b)=>{if(arch(a,9)&&b>1&&(b<8||Math.hypot(a-4.5,(b-8)*1.2)<2.6)){const bell=Math.abs(a-4.5)<1.6&&b>3&&b<7.5;return bell?col(b>6.5?GL:GD,(a<4.5?.1:-.1)):col('#1e2026');}return col(ST,.04+(b>bh-1?.08:0));},
+        R:(a,b)=>{if(arch(a,9)&&b>1&&(b<8||Math.hypot(a-4.5,(b-8)*1.2)<2.6))return col('#16181e');return col(ST,-.24);},T:()=>col(ST)});
+      const bellAt=[cx-9+4.5,cy+9/4-6];
+      cy-=bh;pb.box({cx,cy,hw:10,h:1.5,L:()=>col(SA,.1),R:()=>col(SA,-.2),T:()=>col(SA,.14)});cy-=1.5;
+      // corner pinnacles
+      for(const[dx,dy]of[[-9,0],[9,0],[0,4.5]]){const x=Math.round(cx+dx),y=Math.round(cy+dy);for(let k=0;k<6;k++)P(x,y-k,col(k<4?ST:SA,k<4?(dx>0?-.2:.02):.1));P(x,y-6,col(GL));}
+      // slate spire with lead ridges and little dormers, gold finial and orb
+      pb.roof(cx,cy,9.5,30,SL);
+      for(const[x,y]of[[cx-4,cy-8],[cx+4,cy-8]]){P(x,y,col(SA,.1));P(x,y-1,col(SA,.1));P(x+(x<cx?1:-1),y-1,[col('#2a303c'),col('#ffd27a')]);}
+      const top=Math.round(cy-30);for(let k=1;k<=7;k++)P(cx,top-k,col(GD,k%2?.1:-.08));P(cx-1,top-3,col(GD));P(cx+1,top-3,col(GD,-.15));P(cx,top-8,col(GL,.2));P(cx-1,top-5,col(GL));P(cx+1,top-5,col(GD));
+      const sp=mk(pb,-32,32-H,true,{lights:L});sp.clk={faces,bell:bellAt,fr};SP.bigD[10]=sp;}
      // a balloon envelope: rows of whole pixels mirrored about the centre (so both sides step the same), a round crown that
      // tapers smoothly to the throat, gores that widen toward the middle but never shrink to slivers at the rim, light from the
      // upper left, a soft highlight, thin seams and a dark outline all the way round. Returns each row's half width.
@@ -4203,6 +4260,7 @@ function recompute(){const w=W,S=w.st,NN=N*N;
       case K.PARK:parks++;stamp(tmpC,cx,cy,5,.16);break;
       case K.BPARK:if(w.anchor[i]===i){parks+=3;stamp(tmpC,x+1,y+1,9,.3);}break;
       case K.SUP:if(w.anchor[i]===i)stamp(tmpC,x+1,y+1,8,.26);break;
+      case K.BDECO:if(w.anchor[i]===i)stamp(tmpC,x+1,y+1,8,.24);break;
       case K.POLICE:if(w.anchor[i]<0||w.anchor[i]===i){const c2=w.anchor[i]===i?.5:0;police++;stamp(tmpB,cx+c2,cy+c2,12,1.3);}break;
       case K.WIND:wind++;break;
       case K.COAL:if(w.anchor[i]===i){coal++;if(w.te[i]>=5)fusion++;else stamp(w.pol,x+1,y+1,10,1.0);}break;
@@ -4359,6 +4417,11 @@ function growMap(w,o,n0){const off=(N-n0)>>1,re=i=>((i/n0|0)+off)*N+i%n0+off;
 }
 // stations and harbours saved as 1x1 grow into 2x2 when the three tiles they need are empty land (otherwise they stay small)
 function growDocks(w){const free=(x,y)=>inb(x,y)&&!w.kind[idx(x,y)]&&w.terrain[idx(x,y)]!==1;
+  // clock towers placed as 1x1 decorations become the 2x2 tower where the ground beside them is free
+  for(let i=0;i<N*N;i++){if(w.kind[i]!==K.DECO||w.level[i]!==10)continue;const x=i%N,y=i/N|0;
+    for(const[ax,ay]of[[x,y],[x-1,y],[x,y-1],[x-1,y-1]]){const cells=[[ax,ay],[ax+1,ay],[ax,ay+1],[ax+1,ay+1]];if(!cells.every(([cx2,cy2])=>(cx2===x&&cy2===y)||free(cx2,cy2)))continue;
+      const a=idx(ax,ay),te=w.te[i],lab=w.labels[i];for(const[cx2,cy2]of cells){const j=idx(cx2,cy2);w.kind[j]=K.BDECO;w.anchor[j]=a;w.trees[j]=0;w.level[j]=0;w.te[j]=te;w.flip[j]=0;}
+      w.level[a]=10;if(lab!=null&&i!==a){delete w.labels[i];w.labels[a]=lab;}break;}}
   for(let i=0;i<N*N;i++){const k=w.kind[i];if((k!==K.DEPOT&&k!==K.PORT&&k!==K.FIRE&&!((k===K.POLICE||k===K.HOSP)&&w.era>=3))||w.anchor[i]>=0)continue;const x=i%N,y=i/N|0;
     for(const[ax,ay]of[[x,y],[x-1,y],[x,y-1],[x-1,y-1]]){const cells=[[ax,ay],[ax+1,ay],[ax,ay+1],[ax+1,ay+1]];if(!cells.every(([cx2,cy2])=>(cx2===x&&cy2===y)||free(cx2,cy2)))continue;
       const a=idx(ax,ay),te=w.te[i],fl=w.flip[i],lab=w.labels[i],fs=w.fsel&&w.fsel[i];
@@ -4457,7 +4520,7 @@ const tn=t=>t.names?t.names[W.era]:t.name;
 const PRICE=[.6,.8,1,1.2,1.4,1.7];
 // item tools (꾸미기 / 땅 바꾸기 / 칠하기) price by the picked item; special buildings (★) cost more in the eras where they are special
 const DECO=[{n:'꽃밭',c:15},{n:'울타리',c:8},{n:'돌탑',c:25},{n:'장독대',c:40},{n:'벤치',c:30},{n:'솟대',c:30},{n:'가로등',c:50,era:3},
-  {n:'벚꽃나무',c:800,prem:1},{n:'분수',c:2500,prem:1},{n:'동상',c:4000,prem:1},{n:'시계탑',c:6000,prem:1,era:3},
+  {n:'벚꽃나무',c:800,prem:1},{n:'분수',c:2500,prem:1},{n:'동상',c:4000,prem:1},{n:'시계탑',c:6000,prem:1,era:3,big:1},
   {n:'정자',c:250,lv:[5,.1]},{n:'놀이터',c:350,era:3,lv:[5,.12]}];
 const LAND=[{n:'물 파기',c:50},{n:'땅 메우기',c:80},{n:'모래',c:10},{n:'풀밭',c:10},{n:'나무 심기',c:15}];
 // the fleet a station / passenger terminal can run (bought once with game money, then picked per station); ★ ones add a small bonus around it
@@ -4645,6 +4708,8 @@ function xmasHello(){const f=funState(),y=new Date().getFullYear();if(!xmasOn()|
     '🎄 The Christmas event has begun! All December it snows often and every house is lit up. Limited decorations are in Decorate.'),'good');sfx('win');save();}
 const themeBuilt=n=>{for(let i=0;i<N*N;i++)if(W.kind[i]===K.THEME&&W.anchor[i]===i&&W.level[i]===n)return true;return false;};
 const curItem=t=>t.items?ITEMS[t.items][subSel[t.items]]:null;
+// the decorate tool covers 2x2 when the picked piece is a big one (the clock tower)
+{const dt=TOOLS.find(t=>t.id==='deco');if(dt)Object.defineProperty(dt,'size',{get(){const it=ITEMS.deco&&ITEMS.deco[subSel.deco];return it&&it.big?2:1;},configurable:true});}
 // test page only: build anything in the current age for free, with no population, discovery, goal or one-per-country limits
 let freeBuild=false;
 const premNow=t=>!!(t.prem&&t.prem[W.era])||!!(t.items&&curItem(t).prem);
@@ -4678,7 +4743,9 @@ function festGround(x,y){const inG=(g,a0,a1,b0,b1)=>{if(!g||!g.ok)return false;c
 function validAt(t,x,y){if(!inb(x,y))return false;const i=idx(x,y),k=W.kind[i],ter=W.terrain[i];
   festWhy=false;if(t.id!=='bulldoze'){const sz=t.size||1;for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++)if(festGround(x+dx,y+dy)){festWhy=true;return false;}}
   switch(t.id){
-    case'deco':{const it=curItem(t);if(it.sup&&!supporter&&!freeBuild)return false;return k===0&&ter!==1&&!it.hide&&(freeBuild||(it.era||0)<=W.era&&(!it.xmas||xmasOn()));}
+    case'deco':{const it=curItem(t);if(it.sup&&!supporter&&!freeBuild)return false;if(it.hide||!(freeBuild||(it.era||0)<=W.era&&(!it.xmas||xmasOn())))return false;
+      if(it.big){for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){if(!inb(x+dx,y+dy))return false;const j=idx(x+dx,y+dy);if(W.kind[j]!==0||W.terrain[j]===1)return false;}return true;}   // big pieces take 2x2
+      return k===0&&ter!==1;}
     case'disc':{const it=curItem(t);if(!(freeBuild||discHas(it.k)))return false;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){if(!inb(x+dx,y+dy))return false;const j=idx(x+dx,y+dy);if(W.kind[j]||W.terrain[j]===1)return false;}return true;}
     case'land':{const s=subSel.land;if(k!==0)return false;return s===0?ter!==1:s===1?ter===1:s===2?ter===0:s===3?ter===2:ter!==1&&W.trees[i]<5;}
     case'rail':{railWhy='';if(!toolOn(t))return false;if(W.rail[i])return true;if(ter===1){if(k||railBridgeBad(x,y)){railWhy='water';return false;}return true;}
@@ -4697,7 +4764,7 @@ function validAt(t,x,y){if(!inb(x,y))return false;const i=idx(x,y),k=W.kind[i],t
 function builtCount(k){return W.st.cnt[k]||0;}
 function whyNot(t){if(festWhy)return L2('축제가 열리고 있는 마당이라 지을 수 없어요. 축제가 끝나면 지을 수 있어요.','A festival is being held on this ground. You can build here once it is over.');if(!freeBuild&&t.popReq&&W.st.pop<t.popReq)return`${tn(t)}은(는) 인구 ${fmt(t.popReq)}명부터 지을 수 있어요 (지금 ${fmt(W.st.pop)}명).`;if(t.id==='theme')return themeBuilt(subSel.theme)?`${tr(curItem(t).n)}은(는) 이미 지었어요. 나라마다 하나씩 지을 수 있어요.`:'3×3 빈 땅이 필요해요(물 위는 안 돼요).';if(t.items&&(target||hover)&&inb(...(target?target.g:hover))){const[x,y]=target?target.g:hover,i=idx(x,y),it=curItem(t);
     if(t.id==='disc')return!discHas(it.k)?`${it.n}은(는) 인구 ${fmt(it.p)}명이 되면 '${it.d}'을(를) 발견해서 지을 수 있어요.`:'물이 아닌 2×2 빈 땅이 필요해요.';
-    if(t.id==='deco')return(it.era||0)>W.era?`${it.n}은(는) 근대부터 놓을 수 있어요.`:W.terrain[i]===1?'물 위에는 소품을 놓을 수 없어요.':'빈 땅에만 놓을 수 있어요.';
+    if(t.id==='deco')return(it.era||0)>W.era?`${it.n}은(는) 근대부터 놓을 수 있어요.`:it.big?'물이 아닌 2×2 빈 땅이 필요해요.':(it.era||0)>W.era?`${it.n}은(는) 근대부터 놓을 수 있어요.`:W.terrain[i]===1?'물 위에는 소품을 놓을 수 없어요.':'빈 땅에만 놓을 수 있어요.';
     if(t.id==='land')return W.kind[i]?'빈 땅에서만 바꿀 수 있어요. 건물이나 길은 먼저 철거하세요.':['이미 물이에요.','물이 아니에요.','풀밭에서만 모래로 바꿀 수 있어요.','모래에서만 풀밭으로 바꿀 수 있어요.','물에는 나무를 심을 수 없어요(나무는 한 칸에 5그루까지).'][subSel.land];}if((t.id==='rail'||t.kind===K.DEPOT)&&railWhy)return{water:'철교는 물가나 놓인 철교에 이어서, 곧게만 놓을 수 있어요. 물 위에서는 철길을 꺾거나 갈라지게 할 수 없어요.',pave:'철길을 나란히 붙여 깔 수는 없어요.',cross:'건널목은 곧게 뻗은 보통 도로를 똑바로 가로질러야 만들 수 있어요(대로·교차로·굽은 길은 안 돼요).',busy:'건물이 있는 곳에는 철길을 깔 수 없어요.',depot:'역은 철길 바로 옆에 지어야 해요.',yeok:'역참은 길 바로 옆에 지어야 해요.'}[railWhy];if(t.kind===K.PORT&&portDry)return`${tn(t)} 같은 배터는 물가에만 지을 수 있어요. 물과 맞닿은 땅을 골라 주세요.`;if(t.id==='road'&&mixBlocked)return'도로는 대로에 이어 붙일 수 없어요. 도로는 도로끼리, 대로는 대로끼리만 이어져요.';
   if(t.id==='avenue'&&mixBlocked)return'대로는 도로에 이어 붙일 수 없어요. 대로는 대로끼리, 도로는 도로끼리만 이어져요.';
   if((t.id==='road'||t.id==='avenue')&&roadBlocked)return'길을 나란히 붙여 깔 수는 없어요. 넓은 길이 필요하면 대로(U)를 따로 깔아 주세요.';
@@ -4726,6 +4793,7 @@ function applyTool(t,tiles){const{c,n}=planCost(t,tiles);if(!n){const why=whyNot
     if(t.id==='bulldoze'){clearTile(x,y);if(puffs++<24)dust(x,y,'#9a8a74');}
     else if(t.id==='road'){if(W.kind[idx(x,y)]!==K.ROAD)placeRaw(K.ROAD,x,y);}
     else if(t.id==='disc'){placeRaw(K.DISC,x,y);W.level[idx(x,y)]=curItem(t).L;W.vari[idx(x,y)]=(Math.random()*256)|0;if(puffs++<12){dust(x,y,'#d8cfc0');dust(x+1,y+1,'#d8cfc0');}}
+    else if(t.id==='deco'&&DECO[subSel.deco]&&DECO[subSel.deco].big){placeRaw(K.BDECO,x,y);W.level[idx(x,y)]=subSel.deco;if(puffs++<12){dust(x+.5,y+.5,'#d8cfc0');dust(x+1.5,y+1.5,'#d8cfc0');}}
     else if(t.id==='deco'){placeRaw(K.DECO,x,y);W.level[idx(x,y)]=subSel.deco;W.vari[idx(x,y)]=DECO_ROT[subSel.deco]?decoRot%DECO_ROT[subSel.deco]:0;if(puffs++<12)dust(x,y,'#d8cfc0');}
     else if(t.id==='land'){const i=idx(x,y),s=subSel.land;if(s===0){W.terrain[i]=1;W.trees[i]=0;}else if(s===1)W.terrain[i]=0;else if(s===2)W.terrain[i]=2;else if(s===3)W.terrain[i]=0;else W.trees[i]=Math.min(5,W.trees[i]+2);
       derive(W);if(puffs++<12)dust(x,y,s===0?'#4a8ccb':'#9a8a74');}
@@ -6751,12 +6819,12 @@ function render(){scrQ.length=0;seasonGrass();
     else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);}
     else if(k===K.WIND){drawSpr(c,SP.wind,sx,sy);blades(c,sx,sy,i);}
     else if(k===K.TOWER){const sp=FL(civSprite(K.TOWER,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
-    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);}fronts(a,sz);}}
+    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO)clockAnim(c,asx,asy,a);if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);}fronts(a,sz);}}
     if(w.fire[i])flames(c,i,sx,sy);
     const cs=bucket.get(i);if(cs)for(const car of cs)drawCar(c,car);}
   c.globalAlpha=1;castSh=false;capA=0;
   for(const f of fwQ)f();fwQ.length=0;c.globalAlpha=1;c.globalCompositeOperation='source-over';
-  if(ghost&&tl.id==='deco'){const[x,y]=ghost,L=subSel.deco,sp=decoView(L,decoRot);
+  if(ghost&&tl.id==='deco'){const[x,y]=ghost,L=subSel.deco,sp=DECO[L]&&DECO[L].big?null:decoView(L,decoRot);if(DECO[L]&&DECO[L].big&&SP.bigD[L]){c.globalAlpha=.75;drawSpr(c,SP.bigD[L],(x-y)*16-X0,(x+y)*8-Y0);c.globalAlpha=1;}
     if(sp){c.globalAlpha=.75;drawSpr(c,sp,(x-y)*16-X0,(x+y)*8-Y0+(sp.gp?8:0));c.globalAlpha=1;}ghost=null;}
   if(moving){const g=moving.dest||hover;if(g&&moveOk(g[0],g[1])){const sp=moveSprite(moving.a);if(sp){c.globalAlpha=.7;drawSpr(c,sp,(g[0]-g[1])*16-X0,(g[0]+g[1])*8-Y0);c.globalAlpha=1;}}}
   if(ghost){const[x,y]=ghost,s0=tl.kind&&tl.kind>=K.POLICE?civSprite(tl.kind,W.era):null,sp=s0&&buildFlip&&canTurn(tl)?flipped(s0):s0;
@@ -6804,7 +6872,7 @@ function decoSprite(i){const L=W.level[i];if(L!==1)return decoView(L,W.vari[i]);
 // one-tile police and fire stations kept from older saves where there was no room to grow
 const smallStation=(k,e)=>k===K.POLICE?(e<=2?SP.police2:e>=5?SP.policeF:SP.police):k===K.FIRE?(e>=5?SP.fireF:SP.fire):k===K.HOSP?SP.hosp[Math.min(5,e)]:civSprite(k,e);
 function sirenBlink(c,sp,k,sx,sy){if(!sp.siren)return;const[px,py]=sp.siren,ph=(now/180|0)%2;c.fillStyle=ph?'#ff4040':k===K.FIRE?'#ffb040':'#4a7dff';c.fillRect(sx+sp.ox+px+(ph?0:2),sy+sp.oy+py,1,1);}
-function civSprite(k,e,lv){e=Math.min(5,e);if(k===K.SUP)return SP.supB[lv??subSel.sup]||SP.supB[0];if(e>=5){if(k===K.HALL&&SP.hallF)return SP.hallF;if(k===K.TOWER&&SP.towerF)return SP.towerF;if(k===K.STADIUM&&SP.stadiumF)return SP.stadiumF;}if(k===K.AD)return SP.adtw[e>=5?1:0];if(k===K.BPARK)return SP.bigPark[Math.max(0,Math.min(2,e-3))];if(k===K.THEME)return SP.theme[lv??subSel.theme]||SP.theme[0];if(k===K.HOSP)return e>=3?SP.hospB[e-3]:SP.hosp[e];if(k===K.PORT)return SP.port2[e];if(k===K.AIRPORT)return SP.airport[e>=5?1:0];if(k===K.DEPOT)return SP.depot2[Math.max(3,e)];if(k===K.YEOK)return SP.yeok[0];if(k===K.ELEV)return SP.elev;if(k===K.COAL&&e>=5)return SP.fusion;
+function civSprite(k,e,lv){e=Math.min(5,e);if(k===K.SUP)return SP.supB[lv??subSel.sup]||SP.supB[0];if(k===K.BDECO)return SP.bigD[lv]||SP.bigD[10];if(e>=5){if(k===K.HALL&&SP.hallF)return SP.hallF;if(k===K.TOWER&&SP.towerF)return SP.towerF;if(k===K.STADIUM&&SP.stadiumF)return SP.stadiumF;}if(k===K.AD)return SP.adtw[e>=5?1:0];if(k===K.BPARK)return SP.bigPark[Math.max(0,Math.min(2,e-3))];if(k===K.THEME)return SP.theme[lv??subSel.theme]||SP.theme[0];if(k===K.HOSP)return e>=3?SP.hospB[e-3]:SP.hosp[e];if(k===K.PORT)return SP.port2[e];if(k===K.AIRPORT)return SP.airport[e>=5?1:0];if(k===K.DEPOT)return SP.depot2[Math.max(3,e)];if(k===K.YEOK)return SP.yeok[0];if(k===K.ELEV)return SP.elev;if(k===K.COAL&&e>=5)return SP.fusion;
   if(k===K.POLICE)return e<=2?SP.police2:SP.policeB[e>=5?1:0];if(k===K.SCHOOL)return e<=2?SP.seodang:e>=5?SP.schoolF:SP.school;if(k===K.FIRE)return SP.fireB[e>=5?1:0];
   if(k===K.FIREPIT)return SP.firepit;if(k===K.WELL)return SP.well;if(k===K.CHIEF)return SP.chief;if(k===K.JEONG)return SP.jeong;if(k===K.DOLMEN)return SP.dolmen;if(k===K.MOUND)return SP.mound;if(k===K.PALACE)return SP.palace;if(k===K.STATION)return SP.station;
   return SPK[k]?SPK[k]():null;}
@@ -7232,6 +7300,19 @@ function civicSky(c,h,OX,OY,t,fut,sx,sy){const P=(x,y,cl,al)=>{c.globalAlpha=al=
 // off; gold dust drifts up round the obelisk and the star twinkles; at night two searchlights sweep the sky in a slow X.
 let SUPW=null;
 function supWalkers(){return SUPW||(SUPW=[SP.walker('#d9463b','#34405e'),SP.walker('#f2ede0','#3a5a8a'),SP.walker('#5a8a6a','#3a3a42'),SP.walker('#f2c140','#3a3a42'),SP.walker('#8a5ac0','#2a2a30'),SP.walker('#3a6fa0','#e8e4dc')]);}
+// the clock tower keeps the town's time: hour and minute hands on both faces follow the game clock, and on each full hour
+// the bell swings and rings (soft rings spread from the belfry). Flipped towers mirror the faces.
+function clockAnim(c,ax,ay,a){const L=W.level[a],base=SP.bigD[L]||SP.bigD[10],m=base&&base.clk;if(!m)return;const fl=W.flip[a],ox=ax+base.ox,oy=ay+base.oy,t=(W.tod%24+24)%24,nt=nightF;
+  const hA=(t%12)/12*Math.PI*2,mA=(t%1)*Math.PI*2;
+  for(const[fx,fy,isL0]of m.faces){const isL=fl?!isL0:isL0,cx=fl?base.w-fx:fx,FX=ox+cx,FY=oy+fy,sl=isL?.5:-.5;
+    const hand=(ang,len,colr)=>{for(let r=0;r<=len;r+=.5){const u=Math.sin(ang)*r,v=Math.cos(ang)*r;c.fillStyle=colr;c.fillRect(Math.round(FX+u-.5),Math.round(FY+u*sl-v-.5),1,1);}};
+    c.globalAlpha=1;hand(hA,m.fr*.5,'#1e1a20');hand(mA,m.fr*.8,'#2a2228');c.fillStyle='#d8a838';c.fillRect(Math.round(FX-.5),Math.round(FY-.5),1,1);
+    if(nt>.15)softGlow(c,FX,FY,m.fr+3,'#fff0c0',.16*nt);}
+  // bell on the hour (first ~0.06 game hours after it)
+  const since=t%1;if(since<.06&&base.clk.bell){const[bx,by]=base.clk.bell,X=ox+(fl?base.w-bx:bx),Y=oy+by,q=since/.06,sw=Math.round(Math.sin(now/120)*1);
+    c.fillStyle='#ffe08a';c.fillRect(Math.round(X)+sw-1,Math.round(Y)+2,3,1);
+    c.save();c.globalAlpha=.5*(1-q);c.strokeStyle='#fff6d8';c.lineWidth=1;for(let k=0;k<2;k++){const r=4+((now/500+k*.5)%1)*14;c.beginPath();c.ellipse(Math.round(X)+.5,Math.round(Y)+.5,r,r*.55,0,Math.PI*1.05,Math.PI*1.95);c.stroke();}c.restore();}
+  c.globalAlpha=1;}
 function supAnim(c,sp,ax,ay,a){const t=now/1000,ph=hash(a%N,a/N|0,41)*6,LT=(u,v)=>[ax+(u-v)*32,ay+(u+v)*16],day=clockT>=6.5&&clockT<20,WK=supWalkers(),
     walk=(set,x,y,dx,dy,mv)=>{const d=dy>=0?(dx>=0?0:1):(dx>=0?3:2),fr=set[d];drawSpr(c,mv&&((t*4+x)|0)%2?fr.alt||fr:fr,Math.round(x),Math.round(y));},
     px=(x,y,cl,al)=>{c.globalAlpha=al==null?1:al;c.fillStyle=nightF>.05?nightCss(cl,nightF*.7):cl;c.fillRect(Math.round(x),Math.round(y),1,1);c.globalAlpha=1;};
@@ -7638,6 +7719,7 @@ function renderInfo(){const[x,y]=selected,i=idx(x,y),w=W,k=w.kind[i],L=w.level[i
     extra=k===K.RES?`주민 ${POP[L]}명`:`일자리 ${k===K.COM?JC[L]:JI[L]}개`;need=nextNeed(k,i);}
   else title={[K.ROAD]:w.rail[i]?'건널목':L?(w.terrain[i]===1?'대교':'대로'):w.terrain[i]===1?['통나무 다리','널다리','돌다리','철교','다리','스카이 브리지'][Math.min(5,w.te[i])]:T('road').names[Math.min(5,w.te[i])],[K.PARK]:T('park').names[Math.min(5,w.te[i])],[K.POLICE]:T('police').names[Math.max(2,Math.min(5,w.te[i]))],[K.FIREPIT]:'모닥불',[K.WELL]:'우물',[K.DOLMEN]:'고인돌',[K.MOUND]:'고분',[K.PALACE]:'궁궐 정문',[K.STATION]:'대합실 역사',[K.ELEV]:'우주 엘리베이터',[K.AIRPORT]:T('airport').names[Math.max(4,Math.min(5,w.te[w.anchor[i]>=0?w.anchor[i]:i]))],[K.RAIL]:w.terrain[i]===1?['철교','고가 철교','자기부상 궤도교'][Math.max(3,Math.min(5,w.te[i]))-3]:T('rail').names[Math.max(3,Math.min(5,w.te[i]))],[K.YEOK]:'역참',[K.DEPOT]:T('depot').names[Math.max(3,Math.min(5,w.te[i]))],[K.PORT]:T('port').names[Math.min(5,w.te[i])],[K.HOSP]:T('hosp').names[Math.min(5,w.te[i])],[K.WIND]:'풍력 발전기',[K.COAL]:w.te[w.anchor[i]]>=5?'핵융합 발전소':w.te[w.anchor[i]]<4?'증기 발전소':'화력 발전소',[K.FIRE]:'소방서',[K.SCHOOL]:w.te[w.anchor[i]]<3?'서당':'학교',[K.HALL]:'시청',[K.STADIUM]:'경기장',[K.TOWER]:'전파탑',[K.AD]:T('adtw').names[Math.max(4,Math.min(5,w.te[w.anchor[i]>=0?w.anchor[i]:i]))],[K.SUP]:L2('👑 ','👑 ')+(LANG==='en'?SUPI[w.level[w.anchor[i]>=0?w.anchor[i]:i]]?.en:SUPI[w.level[w.anchor[i]>=0?w.anchor[i]:i]]?.n),[K.BPARK]:T('bpark').names[Math.max(3,Math.min(5,w.te[w.anchor[i]>=0?w.anchor[i]:i]))],[K.THEME]:(THEMES[w.level[w.anchor[i]>=0?w.anchor[i]:i]]||THEMES[0]).n,[K.CHIEF]:'족장의 목책 마을',[K.JEONG]:'궁궐 정전'}[k]||(w.terrain[i]===1?'물':w.terrain[i]===2?'모래사장':w.trees[i]?'숲':'빈 땅');
   if(k===K.DISC){const it=DECO[w.level[anc(i)]]||DECO[0];title=it.n;extra=`발견 시설 · ${it.dm?DM_TXT[it.dm]+' 상승':'주변 땅값 크게 상승'}`;}
+  if(k===K.BDECO){const it=DECO[w.level[anc(i)]]||DECO[10];title=it.n;extra=L2('★ 2×2 소품 · 주변 땅값 크게 상승 · 시계가 마을 시간을 가리켜요','★ 2×2 piece · raises land value a lot · its clock shows the town time');}
   if(k===K.DECO){const it=DECO[L]||DECO[0];title=it.n;extra=it.disc?`발견 시설 · ${it.dm?DM_TXT[it.dm]+' 상승':'주변 땅값 크게 상승'}`:it.xmas?'🎄 크리스마스 한정 소품'+(it.prem?' · 주변 땅값 크게 상승':''):it.prem?'★ 특별 소품 · 주변 땅값 크게 상승':'꾸미기 소품';}
   {const rr=W.fun&&W.fun.rare&&W.fun.rare[i];if(rr&&k>=K.RES&&k<=K.IND&&L){sub=title+(sub?' · '+sub:'');title='★ '+RARE[rr.e][rr.z];extra=`희귀 건물 · 주변 땅값 상승 · 도감 ${bookN()}/${BOOK_ALL}`;}}
   {const an=w.anchor[i]>=0?w.anchor[i]:i;if(w.labels[an]){sub=title+(sub?' · '+sub:'');title=w.labels[an];}}
