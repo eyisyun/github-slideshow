@@ -3517,16 +3517,18 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       const sp=mk(pb,-32,32-H,true,{lights:L,lawn:1});sp.bd={k:'fount',c:[cx,cy],tops:[[cx,cy-21,1],[cx,cy-18.5,4.2],[cx,cy-12.5,8.4]],r1:19.5};SP.bigD[8]=sp;}
      // statue: a bronze figure raising a torch on a tall granite pedestal, on steps in a paved square with hedges, lamps and benches
      {const H=118,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),GR='#a8a39a',BR='#7a6038',HI='#c9a66a',MID='#9a7a4a',PAT='#5f8a78';
-      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.09)return lawnC(u,v,x,y);
-        if(e<.11)return col('#9a8e78');return col(((Math.floor(u*16)+Math.floor(v*16))%2)?'#d4ccbc':'#c6bdac',hash(x,y,4)<.08?-.05:0);});
-      for(let k=0;k<=40;k++){for(const[u,v]of[[k/40,.035],[.035,k/40]]){if(u>.95||v>.95)continue;const[x,y]=A(u,v);for(let h=0;h<4;h++)P(x,y-h,col('#2f7a32',(h===3?.15:0)+(hash(x,h,7)<.25?.08:0)));}}
-      for(const[u,v]of[[.14,.86],[.86,.14]]){const[x,y]=A(u,v);bedP(pb,x,y,6,['#e04a3a','#f2c140','#ffffff']);}
-      for(const[u,v]of[[.2,.6],[.6,.2],[.9,.68],[.68,.9]]){const[x,y]=A(u,v);lampP(pb,x,y,L,14);}
-      {const[x,y]=A(.38,.9);benchP(pb,x,y,1);}{const[x,y]=A(.9,.38);benchP(pb,x-4,y+2,-1);}
-      const[cx,cy0]=A(.5,.5);let cy=cy0;ao(pb,cx-17,cy,17,17,1);
-      pb.box({cx,cy,hw:17,h:2,L:()=>col(GR,-.02),R:()=>col(GR,-.3),T:(u,v)=>col('#bdb6a6',Math.min(u,v,1-u,1-v)<.05?.06:0)});cy-=2;
-      pb.box({cx,cy,hw:14,h:2,L:()=>col(GR,.03),R:()=>col(GR,-.27),T:()=>col('#c4bdae')});cy-=2;
-      pb.box({cx,cy,hw:11,h:2,L:()=>col(GR,.06),R:()=>col(GR,-.24),T:()=>col('#c9c3b5')});cy-=2;
+      // a paved square with a stone kerb; the lawn round it is the map's own grass
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.07)return lawnC(u,v,x,y);
+        if(e<.085)return col('#a89c86',hash(x,y,2)<.2?-.06:.04);const d=Math.hypot(u-.5,v-.5);
+        if(Math.abs(d-.3)<.012)return col('#9a8e78');return col(((Math.floor(u*16)+Math.floor(v*16))%2)?'#d4ccbc':'#c6bdac',(hash(x,y,4)<.08?-.05:0)+(d<.3?.03:0));});
+      // clipped box hedges along the two back edges, flower beds in the side corners
+      for(let k=2;k<=36;k++){for(const[u,v]of[[k/40,.04],[.04,k/40]]){const[x,y]=A(u,v);for(let h=0;h<5;h++)for(const dx of[0,1])P(x+dx,y-h,col('#2f7a32',(h===4?.18:h===0?-.15:0)+(dx?-.08:0)+(hash(x+dx,h,7)<.2?.07:0)));}}
+      for(const[u,v]of[[.12,.88],[.88,.12]]){const[x,y]=A(u,v);bedP(pb,x,y,6,['#e04a3a','#f2c140','#ffffff']);}
+      for(const[u,v]of[[.22,.5],[.5,.22]]){const[x,y]=A(u,v);lampP(pb,x,y,L,14);}   // the two lamps behind the steps
+      const[cx,cy0]=A(.5,.5);let cy=cy0;ao(pb,cx-14,cy,14,14,1);
+      pb.box({cx,cy,hw:14,h:2,L:()=>col(GR,-.02),R:()=>col(GR,-.3),T:(u,v)=>col('#bdb6a6',Math.min(u,v,1-u,1-v)<.05?.06:0)});cy-=2;
+      pb.box({cx,cy,hw:11.5,h:2,L:()=>col(GR,.03),R:()=>col(GR,-.27),T:()=>col('#c4bdae')});cy-=2;
+      pb.box({cx,cy,hw:9.5,h:2,L:()=>col(GR,.06),R:()=>col(GR,-.24),T:()=>col('#c9c3b5')});cy-=2;
       pb.box({cx,cy,hw:8,h:20,L:(a,b)=>{if(a>2&&a<6&&b>6&&b<12){const edge=a<2.6||a>5.4||b<6.6||b>11.4;return edge?col('#c9a050',.1):((b*2|0)%2&&(a*2|0)%3)?col('#d9b060',.15):col('#5a4a32');}
           return col(GR,.04+((b|0)===19?.12:(b|0)===1?-.06:0)+(((b|0)%5===0)?-.04:0));},R:(a,b)=>col(GR,-.26+((b|0)===19?.08:0)+(Math.abs(a-4)<1.6&&b>8&&b<13?-.08:0)),T:()=>col(GR,.16)});
       cy-=20;pb.box({cx,cy,hw:9.5,h:2,L:(a,b)=>col(GR,b>=1?.16:.04),R:(a,b)=>col(GR,b>=1?-.12:-.24),T:()=>col(GR,.22)});cy-=2;
@@ -3535,11 +3537,13 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       for(let r=0;r<W2.length;r++){const w=W2[r];for(let dx=-Math.ceil(w);dx<=Math.ceil(w);dx++){if(Math.abs(dx)>w+.2)continue;const t=dx/Math.max(1,w);
           P(cx+dx,y0-r,col(t<-.55?HI:t<-.05?MID:t<.55?'#7a6038':'#5f4a2a',(r<13&&((dx+r*2)%4===0)?-.1:0)+(r===13?-.18:0)+(r<2?-.06:0)));}}
       for(let r=21;r<24;r++)for(let dx=-1;dx<=1;dx++)P(cx+dx,y0-r,col(dx<0?HI:dx>0?BR:MID));   // neck
-      pb.ell(cx,y0-25.5,2.6,(dx,dy)=>col(dx<-.3?'#c9a66a':dx<.3?MID:BR,dy<-.4?-.15:0));for(let dx=-2;dx<=2;dx++)P(cx+dx,y0-28,col('#5a4630',dx>0?-.1:0));P(cx-1,y0-29,col('#5a4630'));P(cx+1,y0-29,col('#4a3a24'));
+      pb.ell(cx,y0-25.5,2.6,(dx,dy)=>col(dx<-.3?'#c9a66a':dx<.3?MID:BR,dy<-.4?-.15:0));for(let dx=-2;dx<=2;dx++)P(cx+dx,y0-28,col('#5a4630',dx>0?-.1:0));for(let dx=-1;dx<=1;dx++)P(cx+dx,y0-29,col('#4a3a24',dx<0?.08:0));P(cx+2,y0-27,col('#4a3a24'));   // short rounded hair
       for(let k=0;k<10;k++){const x=cx+4+(k>5?1:0)+(k>8?1:0);P(x,y0-17-k,col(BR,.1));P(x+1,y0-17-k,col('#4a3a24'));}   // raised arm
       const tx=cx+6,ty=y0-30;for(let k=0;k<12;k++){const an=k/12*Math.PI*2;P(Math.round(tx+Math.cos(an)*2.4),Math.round(ty+Math.sin(an)*2.4),col(k%2?'#6a8a3a':'#8aa84a',Math.sin(an)<0?.1:-.1));}   // laurel wreath
       for(let k=0;k<4;k++){P(cx-5,y0-14-k,col(HI,-.05));}for(let j=0;j<6;j++)P(cx-6,y0-10-j,col('#e8dcc0',j===0||j===5?-.15:0));P(cx-7,y0-10,col('#c9b890'));P(cx-7,y0-15,col('#c9b890'));   // scroll
       for(const[dx,dy]of[[-2,-3],[2,-7],[-3,-9],[1,-14],[0,-20],[3,-2]])P(cx+dx,y0+dy,col(PAT,.1));
+      for(const[u,v]of[[.2,.8],[.8,.2]]){const[x,y]=A(u,v);lampP(pb,x,y,L,14);}   // two at the side corners (not in front of the statue), and benches facing it
+      {const[x,y]=A(.3,.84);benchP(pb,x,y,1);}{const[x,y]=A(.84,.3);benchP(pb,x-4,y+2,-1);}
       const sp=mk(pb,-32,32-H,true,{lights:L,lawn:1});sp.bd={k:'statue',torch:[tx,ty],base:[cx,cy0-6],ped:[cx,y0-1]};SP.bigD[9]=sp;}
      // pavilion (정자): a wooden pavilion with red pillars and an upturned tiled roof on a stone base, a lotus pond with stepping
      // stones, a pine and garden rocks
@@ -3549,8 +3553,10 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         return lawnC(u,v,x,y);});
       for(let k=0;k<5;k++){const[x,y]=A(.55+k*.08,.95-k*.02);pb.ell(x,y,2,(dx,dy)=>col('#c8c0b0',dy<0?.06:-.12));}   // stepping stones
       for(const[u,v,s]of[[.76,.56,1],[.86,.66,0],[.8,.72,1],[.9,.58,0]]){const[x,y]=A(u,v);for(let i=-1;i<=1;i++)P(x+i,y,col('#3f8a3e',i?0:.1));if(s){P(x,y-1,col('#ff9ac0'));P(x,y-2,col('#ffd0e0'));}}   // lotus
-      {const[x,y]=A(.12,.88);dkEll(pb,x+2,y+2,7,-.25);for(let k=0;k<12;k++)P(x+(k>8?1:0),y-k,col('#5a3a22',k%3?0:-.1));
-        for(const[dx,dy,r]of[[-4,-12,5],[3,-14,5],[0,-18,4.5],[-2,-22,3.5],[4,-9,4]])pb.ell(x+dx,y+dy,r,(ex,ey,X,Y)=>col('#2f6a3a',(ey<-.2?.12:ey>.4?-.15:0)+(hash(X,Y,6)<.15?.08:0)));}   // pine
+      {const[x,y]=A(.17,.8);dkEll(pb,x+2,y+1,6,-.28);for(let k=0;k<5;k++){P(x,y-k,col('#5a3a22',k%2?0:-.1));P(x+1,y-k,col('#4a2e18'));}
+        for(const[r,yb,h]of[[8,-3,7],[6.6,-8,6],[5.2,-12,5],[3.8,-16,4],[2.4,-19,3]])for(let k=0;k<=h;k++){const w=r*k/h+.4,yy=y+yb-h+k;
+          for(let i=-Math.ceil(w);i<=Math.ceil(w);i++){if(Math.abs(i)>w)continue;const t=i/Math.max(1,w);P(x+i,yy,col(t<-.4?'#3f8a4a':t<.3?'#2f6a3a':'#22503a',(k===h?-.14:0)+(k===0?.08:0)+(hash(x+i,yy,6)<.12?.07:0)));}}
+        P(x,y-23,col('#3f8a4a',.1));}   // pine
       for(const[u,v,r]of[[.9,.88,3],[.94,.8,2],[.6,.94,2.5]]){const[x,y]=A(u,v);pb.ell(x,y-1,r,(dx,dy)=>col('#9a9488',dy<-.2?.14:dx>.3?-.2:0));}
       const[cx,cy0]=A(.4,.4);let cy=cy0;ao(pb,cx-15,cy,15,15,1);
       pb.box({cx,cy,hw:15,h:3,L:(a,b)=>col(STN,(((a|0)+(b|0)*2)%5===0)?-.08:0),R:()=>col(STN,-.28),T:()=>col('#c9b48a')});cy-=3;
