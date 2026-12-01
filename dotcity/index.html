@@ -641,7 +641,13 @@ function polish(pb){const W2=pb.w,H2=pb.h,src=pb.d.slice(),srcN=pb.n.slice(),A=i
     if(nb<0)continue;const o=src[nb],on=srcN[nb];
     const dk=c=>pack((c&255)*.32+8,(c>>>8&255)*.3+8,(c>>>16&255)*.34+14,y>0&&A(i-W2)?235:150);   // under-side outline is solid, top-side softer
     pb.d[i]=dk(o);pb.n[i]=dk(on);}}
-function mk(pb,ox,oy,night=true,meta){if(night&&POLISH&&!(meta&&meta.raw))polish(pb);const s={c:toCanvas(pb.w,pb.h,pb.d),ox,oy,w:pb.w,h:pb.h};if(night)s.n=toCanvas(pb.w,pb.h,pb.n);
+// LAWN: the plain lawn colours drawn on 2x2 lots. With meta.lawn they are cut out after the outline pass (so no outline runs
+// round the paving), and the map's own grass tile under the lot shows through, with its season colour and snow.
+let LAWN=null;const lawnSet=()=>LAWN||(LAWN=new Set([.05,-.03,.06].flatMap(a=>[0,.1].map(b=>col('#5aa046',a+b)))));
+function mk(pb,ox,oy,night=true,meta){let cut=null,empty=null;if(meta&&meta.lawn){const S=lawnSet();cut=new Set();empty=new Uint8Array(pb.d.length);for(let i=0;i<pb.d.length;i++){if(S.has(pb.d[i]))cut.add(i);if(!(pb.d[i]>>>24))empty[i]=1;}}
+  if(night&&POLISH&&!(meta&&meta.raw))polish(pb);
+  if(cut){const W2=pb.w;for(const i of cut){pb.d[i]=0;pb.n[i]=0;}   // and the outline the polish pass drew just outside the lawn
+    for(let i=0;i<pb.d.length;i++)if(empty[i]&&pb.d[i]>>>24){const x=i%W2;let lawnNb=false,other=false;for(const j of[x>0?i-1:-1,x<W2-1?i+1:-1,i-W2,i+W2]){if(j<0||j>=pb.d.length)continue;if(cut.has(j))lawnNb=true;else if(!empty[j])other=true;}if(lawnNb&&!other){pb.d[i]=0;pb.n[i]=0;}}}const s={c:toCanvas(pb.w,pb.h,pb.d),ox,oy,w:pb.w,h:pb.h};if(night)s.n=toCanvas(pb.w,pb.h,pb.n);
   let top=pb.h;for(let y=0;y<pb.h&&top===pb.h;y++)for(let x=0;x<pb.w;x++)if(pb.d[y*pb.w+x]>>>24){top=y;break;}s.top=oy+top;if(meta)Object.assign(s,meta);return s;}
 function G2(fn){const pb=new PB(64,32);for(let y=0;y<32;y++)for(let x=0;x<64;x++){const X0=(x>>1)+.5-16,Y0=(y>>1)+.5,u0=(Y0/8+X0/16)/2,v0=(Y0/8-X0/16)/2;if(u0<0||u0>=1||v0<0||v0>=1)continue;   // cover exactly the 1x tile's pixels, so neighbours still meet
     const X=(x+.5)/2-16,Y=(y+.5)/2,u=Math.min(.999,Math.max(0,(Y/8+X/16)/2)),v=Math.min(.999,Math.max(0,(Y/8-X/16)/2));pb.put(x,y,fn(u,v,x,y));}const s=mk(pb,-16,0,false);s.hd=2;s.w=32;s.h=16;return s;}
@@ -2983,7 +2989,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       for(const[u,v]of[[.9,.985],[.985,.9]]){const[x,y]=A(u,v);pb.box({cx:x,cy:y,hw:1.6,h:7,L:(a2,b2)=>col('#a8503a',(b2|0)%2?-.08:0),R:()=>col('#a8503a',-.28),T:()=>col('#c8c0b0')});gaslamp(pb,x,y-7,L);}
       for(const[u,v]of[[.44,.18],[.56,.82],[.18,.56],[.82,.44]]){const[x,y]=A(u,v);gaslamp(pb,x,y,L);}
       {let[x,y]=A(.36,.62);pbench(pb,x,y,1);[x,y]=A(.64,.38);pbench(pb,x,y,-1);[x,y]=A(.62,.64);pbench(pb,x,y,-1);[x,y]=A(.38,.36);pbench(pb,x,y,1);[x,y]=A(.42,.66);bin(pb,x,y);}
-      SP.bigPark.push(mk(pb,-32,32-H,true,{lights:L,fx:'big0'}));}
+      SP.bigPark.push(mk(pb,-32,32-H,true,{lights:L,fx:'big0',lawn:1}));}
     ;yield;
     // ---- present ----
     {const H=92,pb=new PB(64,H),L=[],A=A2(H),P=(x,y,c)=>pb.put(x,y,c);
@@ -3192,7 +3198,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       // lamps and bollards along the forecourt
       {for(const[u,v]of[[.36,.92],[.6,.92],[.98,.5]]){const[x,y]=A(u,v);lamp(pb,x,y,L);}
        for(let k=0;k<4;k++){const[x,y]=A(.38+k*.06,.97);bollard(pb,x,y);}}
-      SP.policeB.push(mk(pb,-32,32-H,true,{siren:[A(.6,.3)[0],A(.6,.3)[1]-21],lights:L}));}
+      SP.policeB.push(mk(pb,-32,32-H,true,{siren:[A(.6,.3)[0],A(.6,.3)[1]-21],lights:L,lawn:1}));}
      // ---------------- fire, modern ----------------
      {const H=78,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),s=7401,BR='#b0442f',trim='#f2efe8';
       const bk=(t,a,z)=>col(BR,t+((z%2===0&&((a|0)+((z%4)?0:2))%4===0)?-.15:0));
@@ -3239,7 +3245,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
        for(let k=0;k<14;k++){const[hx,hy]=A(.79+k*.012,.62+Math.sin(k*.7)*.05);P(hx,hy,col('#e8e4dc'));}
        for(const[u,v]of[[.04,.56],[.74,.96]]){const[lx,ly]=A(u,v);lamp(pb,lx,ly,L);}
        [x,y]=A(.04,.86);dkEll(pb,x+1,y+1,4,-.28);treeInto(pb,x,y,0,4,7411);}
-      SP.fireB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L}));}
+      SP.fireB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L,lawn:1}));}
      ;yield;
      // ---------------- police, future ----------------
      {const H=80,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),PB2='#4a8cff';
@@ -3265,7 +3271,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       {const[x,y]=A(.95,.55);pb.cyl(x,y,1.5,14,(dx,b)=>b%4<1?neon(PB2):col(CPK,dx<0?.1:-.2),()=>neon(HRED));L.push([x,y-14]);}
       {const[x,y]=A(.3,.75);pb.cyl(x,y,3,2,()=>col('#3a3f56'),()=>neon(PB2,-.1));glyph(pb,x-3,y-12,7,8,PB2,7511);}
       {const[x,y]=A(.08,.9);dkEll(pb,x+1,y+1,4,-.3);treeInto(pb,x,y,0,4,7512);}
-      SP.policeB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L}));}
+      SP.policeB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L,lawn:1}));}
      // ---------------- fire, future ----------------
      {const H=84,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c);
       pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.025)return neon(NEON,-.1);
@@ -3292,7 +3298,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
        P(x+7,y-2,neon('#4a7aff'));P(x+8,y-2,neon(HRED));
        [x,y]=A(.5,.72);pb.cyl(x,y,1.5,6,(dx)=>col('#e04a3a',dx>.2?-.25:0),()=>neon(YEL));
        [x,y]=A(.04,.86);dkEll(pb,x+1,y+1,4,-.3);treeInto(pb,x,y,0,4,7611);}
-      SP.fireB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L}));}
+      SP.fireB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L,lawn:1}));}
      ;yield;
      // 2×2 hospitals from the modern age. SP.hospB [0] 적십자 병원 [1] 종합병원 [2] 메디컬 센터.
      // [0] a cream-brick three-storey hospital with a pillared entrance porch and a pediment carrying the red cross, cornices and sills,
@@ -3340,7 +3346,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         let[x,y]=A(.3,.82);bench(pb,x,y);[x,y]=A(.7,.84);bench(pb,x-3,y);
         for(const[u,v]of[[.4,.97],[.6,.97],[.42,.66],[.58,.66]]){[x,y]=A(u,v);gas(pb,x,y,L);}
         [x,y]=A(.62,.5);amb(pb,x,y,'#f2efe8');}
-       SP.hospB.push(mk(pb,-32,32-H,true,{lights:L}));}
+       SP.hospB.push(mk(pb,-32,32-H,true,{lights:L,lawn:1}));}
       ;yield;
       // ---------------- 종합병원 (present) ----------------
       {const H=86,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),s=7801;
@@ -3369,7 +3375,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
        {for(const[u,v,c]of[[.66,.7,'#3a5a8a'],[.66,.81,'#c8ccd2'],[.82,.81,'#8a2a2a']]){const[x,y]=A(u,v);dkEll(pb,x+3.5,y+2,3.5,-.35);miniCar(pb,x,y,c);}}
        {const tr=(u,v,t,sz,sd)=>{const[x,y]=A(u,v);dkEll(pb,x+1,y+1,sz,-.28);treeInto(pb,x,y,t,sz,sd);};tr(.08,.62,0,5,7811);tr(.2,.9,0,4,7812);tr(.06,.88,1,4,7813);
         let[x,y]=A(.24,.66);bench(pb,x,y);for(const[u,v]of[[.44,.96],[.5,.6],[.98,.5]]){[x,y]=A(u,v);lamp(pb,x,y,L);}}
-       SP.hospB.push(mk(pb,-32,32-H,true,{lights:L,blink:[[pb._blink[0],pb._blink[1],'#ff4a4a']]}));}
+       SP.hospB.push(mk(pb,-32,32-H,true,{lights:L,lawn:1,blink:[[pb._blink[0],pb._blink[1],'#ff4a4a']]}));}
       // ---------------- 메디컬 센터 (future) ----------------
       {const H=92,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),MINT='#5ff2b0';
        pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.025)return neon(NEON,-.1);
@@ -3385,7 +3391,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         glyph(pb,x+15,y+7-12,3,8,MINT,7905);const[gx,gy]=A(.24,.2);for(let k=0;k<5;k++)for(let j=0;j<3;j++)P(gx-2+k,gy-h-1+j,col(LEAF,hash(k,j,3)<.3?.15:0));L.push([x+10,y+3]);}
        for(const[u,v]of[[.6,.58],[.82,.58],[.6,.86]]){const[x,y]=A(u,v);hover(pb,x,y,'#f4f7fa',['#ff4a6a','#ff4a6a'],MINT);P(x+2,y-3,neon('#ff4a6a'));}
        {const[x,y]=A(.1,.86);dkEll(pb,x+1,y+1,4,-.3);treeInto(pb,x,y,0,4,7911);const[x2,y2]=A(.22,.62);dkEll(pb,x2+1,y2+1,3,-.3);treeInto(pb,x2,y2,0,3,7912);}
-       SP.hospB.push(mk(pb,-32,32-H,true,{lights:L,blink:[[pb._blink[0],pb._blink[1],'#ff4a6a']]}));}}
+       SP.hospB.push(mk(pb,-32,32-H,true,{lights:L,lawn:1,blink:[[pb._blink[0],pb._blink[1],'#ff4a6a']]}));}}
     ;yield;
     // supporter pack decorations, 2×2. SP.supB[0] 황금 기념탑 광장: a round plaza paved in rings and rays with a gold inlay, a red
     //   carpet up from the front corner, clipped hedges along the back, flower beds, benches and lamps, two purple supporter banners,
@@ -3397,7 +3403,6 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
      // ---- golden monument plaza ----
      {const H=124,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),G='#e8b830',GD='#b8861a',GL='#ffe27a',MB='#ece6da',MS='#c9c0ae';
       pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v),d=Math.hypot(u-.5,v-.5),a=Math.atan2(v-.5,u-.5);
-        if(e<.025)return col('#a8a090',hash(x,y,2)<.2?-.06:.04);
         if(u+v>1.02&&Math.abs(u-v)<.055)return col(Math.abs(Math.abs(u-v)-.05)<.01?'#d9a43a':'#b8302a',(hash(x,y,5)<.1?-.06:0)+(((x+y)>>1)%2?.03:0));   // red carpet with gold edging
         if(d<.43){if(Math.abs(d-.4)<.012)return col(G,.1);if(Math.abs(d-.385)<.008)return col(GD);
           const ring=Math.floor(d*28),ray=Math.floor((a+Math.PI)/(Math.PI*2)*16);return col((ring+ray)%2?MB:'#ddd5c4',(hash(x,y,4)<.08?-.06:0)+(d<.2?.04:0));}   // paved rings and rays
@@ -3428,14 +3433,13 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       for(let y=sy-9;y<=sy+8;y++)for(let x=cx-9;x<=cx+9;x++){if(!inS(x+.5,y+.5))continue;const edge=!inS(x-.5,y+.5)||!inS(x+1.5,y+.5)||!inS(x+.5,y-.5)||!inS(x+.5,y+1.5);
         P(x,y,edge?[col(GD,-.05),col('#ffd040')]:[col(x<cx?'#fff0a0':x===cx?'#ffe27a':'#f2c140',(y<sy?.08:0)),col('#fff6c0')]);}
       P(cx,sy,[col('#ffffff'),col('#ffffff')]);L.push([cx,sy]);
-      SP.supB.push(mk(pb,-32,32-H,true,{lights:L,supfx:0,star:[cx,sy]}));}
+      SP.supB.push(mk(pb,-32,32-H,true,{lights:L,supfx:0,star:[cx,sy],lawn:1}));}
      // ---- 2x2 clock tower (꾸미기 ★ 시계탑): a paved square with lawns, lamps and benches; a rusticated base with an arched door,
      // a tall sandstone shaft with pilasters and lancet windows, a clock stage with a big round face on each side (the hands are drawn
      // live from the game clock, see clockAnim), an open belfry with a gold bell, corner pinnacles and a slate spire with a gold finial
      SP.bigD={};
      {const H=150,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),ST='#e2d6bc',SS='#b8a888',SA='#d8b878',GD='#d8a838',GL='#ffe08a',SL='#3e5e78';
       pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v),d=Math.hypot(u-.5,v-.5);
-        if(e<.025)return col('#a8a090',hash(x,y,2)<.2?-.06:.04);                                                                  // kerb
         if((u<.24&&v>.62)||(v<.24&&u>.62))return col('#5aa046',(Math.floor((u-v)*14)%2?.05:-.03)+(hash(x,y,9)<.06?.1:0));         // lawns in the side corners
         if(d>.36&&d<.39)return col('#9a8e78');                                                                                   // a ring of darker setts
         const cb=(Math.floor(u*22)+Math.floor(v*22))%2;return col(d<.36?'#d8d0c0':'#c8bfae',(cb?-.04:.03)+(hash(x,y,4)<.08?-.05:0));});   // cobbles
@@ -3485,7 +3489,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       pb.roof(cx,cy,9.5,30,SL);
       for(const[x,y]of[[cx-4,cy-8],[cx+4,cy-8]]){P(x,y,col(SA,.1));P(x,y-1,col(SA,.1));P(x+(x<cx?1:-1),y-1,[col('#2a303c'),col('#ffd27a')]);}
       const top=Math.round(cy-30);for(let k=1;k<=7;k++)P(cx,top-k,col(GD,k%2?.1:-.08));P(cx-1,top-3,col(GD));P(cx+1,top-3,col(GD,-.15));P(cx,top-8,col(GL,.2));P(cx-1,top-5,col(GL));P(cx+1,top-5,col(GD));
-      const sp=mk(pb,-32,32-H,true,{lights:L});sp.clk={faces,bell:bellAt,fr};SP.bigD[10]=sp;}
+      const sp=mk(pb,-32,32-H,true,{lights:L,lawn:1});sp.clk={faces,bell:bellAt,fr};SP.bigD[10]=sp;}
      // ---- 2x2 decorate pieces (꾸미기): fountain, statue, pavilion, playground. Their moving parts (water, torch, pigeons,
      // people, swings) are drawn live by bigDecoAnim from the anchor points kept in sp.bd ----
      const lampP=(pb,x,y,L,h=13)=>{dkEll(pb,x,y+1,2,-.2);for(let k=0;k<h;k++)pb.put(x,y-k,col('#2a2e36',k>h-2?.15:k<2?-.1:0));
@@ -3495,7 +3499,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
      const lawnC=(u,v,x,y)=>col('#5aa046',(Math.floor((u-v)*14)%2?.05:-.03)+(hash(x,y,9)<.06?.1:0));
      // fountain: a round two-tier fountain in a paved circle, lawns and flower beds in the corners, lamps and benches
      {const H=84,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),ST='#dcd4c4';
-      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v),d=Math.hypot(u-.5,v-.5),a=Math.atan2(v-.5,u-.5);if(e<.025)return col('#a8a090',hash(x,y,2)<.2?-.06:.04);
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v),d=Math.hypot(u-.5,v-.5),a=Math.atan2(v-.5,u-.5);
         if(d>.47)return lawnC(u,v,x,y);if(d>.45)return col('#9a8e78');const ring=Math.floor(d*30),ray=Math.floor((a+Math.PI)/(Math.PI*2)*20);return col((ring+ray)%2?'#d8d0c0':'#c8bfae',hash(x,y,4)<.08?-.05:0);});
       for(const[u,v]of[[.07,.93],[.93,.07]]){const[x,y]=A(u,v);bedP(pb,x,y,6,['#e04a6a','#f2c140','#ffffff','#8a5ac0']);}
       for(const[u,v]of[[.06,.06]]){const[x,y]=A(u,v);bedP(pb,x,y+2,5,['#ff8a3a','#f2c140','#ffffff']);}
@@ -3510,10 +3514,10 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       pb.ell(cx,cy-11,9.5,(dx,dy)=>col(ST,(dx<-.4?.08:dx<.3?-.02:-.18)));pb.ell(cx,cy-12,9,(dx,dy)=>col(ST,dy<0?-.05:.06));pb.ell(cx,cy-12.5,7.8,water('#3a90d0'));
       pb.cyl(cx,cy-12,1.8,6,(dx)=>col(ST,dx<-.2?.08:-.18),()=>col(ST,.1));pb.ell(cx,cy-18,4.8,(dx,dy)=>col(ST,dy<0?-.04:.08));pb.ell(cx,cy-18.5,3.8,water('#4aa0e0'));
       pb.cyl(cx,cy-18,.9,3,()=>col(ST,.05),()=>col(ST,.15));
-      const sp=mk(pb,-32,32-H,true,{lights:L});sp.bd={k:'fount',c:[cx,cy],tops:[[cx,cy-21,1],[cx,cy-18.5,4.2],[cx,cy-12.5,8.4]],r1:19.5};SP.bigD[8]=sp;}
+      const sp=mk(pb,-32,32-H,true,{lights:L,lawn:1});sp.bd={k:'fount',c:[cx,cy],tops:[[cx,cy-21,1],[cx,cy-18.5,4.2],[cx,cy-12.5,8.4]],r1:19.5};SP.bigD[8]=sp;}
      // statue: a bronze figure raising a torch on a tall granite pedestal, on steps in a paved square with hedges, lamps and benches
      {const H=118,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),GR='#a8a39a',BR='#7a6038',HI='#c9a66a',MID='#9a7a4a',PAT='#5f8a78';
-      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.025)return col('#a8a090',hash(x,y,2)<.2?-.06:.04);if(e<.09)return lawnC(u,v,x,y);
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.09)return lawnC(u,v,x,y);
         if(e<.11)return col('#9a8e78');return col(((Math.floor(u*16)+Math.floor(v*16))%2)?'#d4ccbc':'#c6bdac',hash(x,y,4)<.08?-.05:0);});
       for(let k=0;k<=40;k++){for(const[u,v]of[[k/40,.035],[.035,k/40]]){if(u>.95||v>.95)continue;const[x,y]=A(u,v);for(let h=0;h<4;h++)P(x,y-h,col('#2f7a32',(h===3?.15:0)+(hash(x,h,7)<.25?.08:0)));}}
       for(const[u,v]of[[.14,.86],[.86,.14]]){const[x,y]=A(u,v);bedP(pb,x,y,6,['#e04a3a','#f2c140','#ffffff']);}
@@ -3536,11 +3540,11 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       const tx=cx+6,ty=y0-30;for(let k=0;k<12;k++){const an=k/12*Math.PI*2;P(Math.round(tx+Math.cos(an)*2.4),Math.round(ty+Math.sin(an)*2.4),col(k%2?'#6a8a3a':'#8aa84a',Math.sin(an)<0?.1:-.1));}   // laurel wreath
       for(let k=0;k<4;k++){P(cx-5,y0-14-k,col(HI,-.05));}for(let j=0;j<6;j++)P(cx-6,y0-10-j,col('#e8dcc0',j===0||j===5?-.15:0));P(cx-7,y0-10,col('#c9b890'));P(cx-7,y0-15,col('#c9b890'));   // scroll
       for(const[dx,dy]of[[-2,-3],[2,-7],[-3,-9],[1,-14],[0,-20],[3,-2]])P(cx+dx,y0+dy,col(PAT,.1));
-      const sp=mk(pb,-32,32-H,true,{lights:L});sp.bd={k:'statue',torch:[tx,ty],base:[cx,cy0-6],ped:[cx,y0-1]};SP.bigD[9]=sp;}
+      const sp=mk(pb,-32,32-H,true,{lights:L,lawn:1});sp.bd={k:'statue',torch:[tx,ty],base:[cx,cy0-6],ped:[cx,y0-1]};SP.bigD[9]=sp;}
      // pavilion (정자): a wooden pavilion with red pillars and an upturned tiled roof on a stone base, a lotus pond with stepping
      // stones, a pine and garden rocks
      {const H=100,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),WD='#8a4a2a',RD='#b03a2a',GW='#4a5058',STN='#b8b0a0';
-      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.02)return col('#7a8a5a');
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);
         const dp=Math.hypot((u-.8)/.17,(v-.62)/.2);if(dp<1)return[col('#3f7fb0',(dp>.85?-.15:0)+(Math.sin((u+v)*60)>.8?.12:0)),col('#4a90c0')];if(dp<1.12)return col('#8a8070',hash(x,y,5)<.3?.08:0);   // pond
         return lawnC(u,v,x,y);});
       for(let k=0;k<5;k++){const[x,y]=A(.55+k*.08,.95-k*.02);pb.ell(x,y,2,(dx,dy)=>col('#c8c0b0',dy<0?.06:-.12));}   // stepping stones
@@ -3561,10 +3565,10 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       {const[x,y]=[cx,cy+8.5];P(x,y+1,col(GW,-.25));}
       const top=Math.round(cy-14);for(let k=-3;k<=3;k++)P(cx+k,top,col('#2e3238'));P(cx-4,top-1,col('#2e3238'));P(cx+4,top-1,col('#2e3238'));
       for(const[x,y]of[[cx-10,cy+6],[cx+10,cy+6]]){P(x,y,col('#3a2a1a'));P(x,y+1,[col('#e8c8a0'),col('#ffd27a')]);P(x,y+2,[col('#c0392b'),col('#ff7a5a')]);P(x,y+3,col('#f2c84a'));L.push([x,y+2]);}   // hanging lanterns
-      const sp=mk(pb,-32,32-H,true,{lights:L});sp.bd={k:'jeong',floor:[cx,cy0-4],pond:A(.8,.62)};SP.bigD[11]=sp;}
+      const sp=mk(pb,-32,32-H,true,{lights:L,lawn:1});sp.bd={k:'jeong',floor:[cx,cy0-4],pond:A(.8,.62)};SP.bigD[11]=sp;}
      // playground: a red-roofed slide tower with a yellow slide, a blue swing frame, a seesaw, a sandpit, soft surfacing, benches
      {const H=82,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),B='#3a7dd8',Y='#f2c84a',R='#e0503a';
-      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.03)return col('#e8e4dc',hash(x,y,2)<.2?-.06:0);if(e<.07)return lawnC(u,v,x,y);
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.07)return lawnC(u,v,x,y);
         if(Math.hypot((u-.74)/.17,(v-.74)/.17)<1)return col('#e8d098',(hash(x,y,3)<.15?-.06:0)+(hash(x,y,4)<.05?.08:0));   // sandpit
         return col(((Math.floor(u*8)+Math.floor(v*8))%2)?'#d8705a':'#4fa86a',hash(x,y,5)<.06?-.05:0);});   // soft tiles
       {const[x,y]=A(.74,.74);for(let k=0;k<=40;k++){const a=k/40*Math.PI*2,X=Math.round(x+Math.cos(a)*10.5),Y=Math.round(y+Math.sin(a)*5.3);P(X,Y,col('#a8703f',Math.sin(a)>0?.1:-.1));P(X,Y-1,col('#c08a50'));}
@@ -3583,7 +3587,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       for(let s=-9;s<=9;s+=.5)P(Math.round(wx+s),Math.round(wy+s/2)-14,col(B,.12));
       // seesaw pivot
       const[ssx,ssy]=A(.32,.72);for(let k=0;k<3;k++){P(ssx,ssy-k,col(R,-.1));P(ssx+1,ssy-k,col(R,-.3));}
-      const sp=mk(pb,-32,32-H,true,{lights:L});sp.bd={k:'play',slide:[sx+4,sy-7,sx+17,sy+3.5],swing:[wx,wy-14],see:[ssx,ssy-3],sand:A(.74,.74),tower:[sx,sy-9]};SP.bigD[12]=sp;}
+      const sp=mk(pb,-32,32-H,true,{lights:L,lawn:1});sp.bd={k:'play',slide:[sx+4,sy-7,sx+17,sy+3.5],swing:[wx,wy-14],see:[ssx,ssy-3],sand:A(.74,.74),tower:[sx,sy-9]};SP.bigD[12]=sp;}
      // a balloon envelope: rows of whole pixels mirrored about the centre (so both sides step the same), a round crown that
      // tapers smoothly to the throat, gores that widen toward the middle but never shrink to slivers at the rim, light from the
      // upper left, a soft highlight, thin seams and a dark outline all the way round. Returns each row's half width.
@@ -3598,7 +3602,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
        return half;};
      // ---- balloon field ----
      {const H=70,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c);
-      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.025)return col('#7a5a3a',hash(x,y,2)<.2?-.06:.04);
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);
         if(Math.abs(u-.62)<.03&&v>.62||Math.abs(v-.62)<.03&&u>.62)return col('#d8c8a0',hash(x,y,3)<.25?-.1:.04);   // gravel paths
         return col('#5aa046',(Math.floor((u+v)*16)%2?.06:-.03)+(hash(x,y,9)<.06?.1:0));});
       // a low picket fence round the front, flower patches
@@ -3612,7 +3616,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       {const[x,y]=A(.55,.55);dkEll(pb,x,y+2,15,-.25);pb.ell(x,y,13,(dx,dy,X,Y)=>{const r=dx*dx+dy*dy;return r>.82?col('#6a4a2c',dy>0?-.1:.1):col('#a8865a',((((X-Y)>>1)&3)===0?-.1:.02)+(hash(X,Y,4)<.08?-.08:0));});
         for(let i=-13;i<=13;i++)P(x+i,y+Math.round(Math.sqrt(Math.max(0,1-(i/13)**2))*6.5)+1,col('#5a3a22'));
         for(const[dx,dy]of[[-11,0],[11,0],[0,-5],[0,6]]){P(x+dx,y+dy,col('#3a2a1a'));P(x+dx,y+dy-1,col('#7a7a80'));}}
-      SP.supB.push(mk(pb,-32,32-H,true,{lights:L,supfx:1,deck:A(.55,.55)}));
+      SP.supB.push(mk(pb,-32,32-H,true,{lights:L,supfx:1,deck:A(.55,.55),lawn:1}));
       // the big balloon (anchored at the same spot so it lines up with the deck)
       for(const ropes of[1,0]){const HB=120,b=new PB(64,HB),B=A2(HB),[dx0,dy0]=B(.55,.55),bx=dx0,basketY=dy0-13,top=basketY-50,P2=(x,y,c)=>b.put(x,y,c);
         if(ropes)for(const[px,py]of[[-11,0],[11,0]]){const ex=px<0?-4:3,n=Math.hypot(px-ex,basketY-dy0);for(let k=0;k<=n;k+=.5){const f=k/n;P2(Math.round(dx0+px+(ex-px)*f),Math.round(dy0+py-1+(basketY+1-dy0-py+1)*f),col('#c8b890',-.1));}}   // tether ropes down to the pegs
@@ -6626,6 +6630,7 @@ function meadowLv(i){if(!meadowL||meadowL.length!==N*N){meadowL=new Uint8Array(N
     for(let yy=0;yy<N;yy++)for(let xx=0;xx<N;xx++){const n=(sm(xx/4.5,yy/4.5,77)*.75+sm(xx/1.7,yy/1.7,78)*.25-.5)*.35,a=Math.abs(n);meadowL[yy*N+xx]=a<.025?0:n<0?(a>.11?1:a>.065?2:3):(a>.11?6:a>.065?5:4);}}
   return meadowL[i];}
 function groundOf(i,x,y,lo){const w=W,k=w.kind[i],e=Math.min(5,w.te[i]),v=w.vari[i]&1;
+  if(k===K.BDECO||k===K.SUP||k===K.BPARK||((k===K.POLICE||k===K.FIRE||k===K.HOSP)&&w.anchor[i]>=0))return w.terrain[i]===2?SP.sand[(x*7+y)&1]:SP.grass[w.gv[i]+8*meadowLv(i)];   // lots whose lawn is see-through
   if(k===K.RAIL)return(HD===2&&!lo?SP.railH:SP.rail)[Math.max(3,e)][railMask(x,y)];
   if(k===K.ROAD){if(roadArea(x,y))return SP.lotR[e][roadMask(x,y)];return(w.level[i]&&e>=3?(e>=5?SP.aveF:SP.ave):e>=5?SP.roadF:e>=4?SP.road:SP.roadE[e])[roadDrawMask(x,y)];}
   if(k>=K.RES&&k<=K.IND){if(w.build[i]>0)return SP.dirt;if(!w.level[i])return SP.zone[k];
@@ -7808,7 +7813,7 @@ function renderSub(){const t=T(tool),bar=$('#subbar');if(!t||!t.items){bar.hidde
     r.innerHTML=`<span style="font-size:22px;line-height:1">${two?['⇢','⇠'][decoRot]:['↘','↙','↖','↗'][decoRot]}</span><span>방향 돌리기</span>`;r.addEventListener('click',()=>{decoRot=(decoRot+1)%DECO_ROT[subSel.deco];sfx('click');renderSub();});bar.append(r);}
   const order=[...ITEMS[t.items].keys()];if(t.items==='deco'&&xmasOn())order.sort((a2,b2)=>((ITEMS.deco[b2]||{}).xmas?1:0)-((ITEMS.deco[a2]||{}).xmas?1:0));   // December: the Christmas pieces come first
   order.forEach(n=>{const it=ITEMS[t.items][n];if(!it)return;if(t.items==='deco'&&(it.hide||(!freeBuild&&((it.era||0)>W.era||(it.xmas&&!xmasOn())))))return;/* discovery buildings live only in the discovery menu, even in free build */if(!freeBuild&&t.items==='disc'&&it.e>W.era)return;const lock=!freeBuild&&t.items==='disc'&&!discHas(it.k);const b=document.createElement('button');b.className='it'+(lock?' lock':'');b.setAttribute('aria-pressed',String(subSel[t.items]===n));
-    let ic;if(t.items==='deco')ic=spriteIcon(decoView(n,n===subSel.deco?decoRot:0),30);else if(t.items==='disc')ic=spriteIcon(SP.deco[it.L],30);else if(t.items==='theme')ic=spriteIcon(SP.theme[n].icon,34);else if(t.items==='sup')ic=spriteIcon(n===1?SP.supBal[0]:SP.supB[n],34);else if(t.items==='land')ic=spriteIcon([SP.water[0][0],SP.grass[0],SP.sand[0],SP.grass[2],SP.tree[0]][n],n===4?30:26);
+    let ic;if(t.items==='deco')ic=spriteIcon(it.big&&SP.bigD&&SP.bigD[n]?SP.bigD[n]:decoView(n,n===subSel.deco?decoRot:0),30);else if(t.items==='disc')ic=spriteIcon(SP.deco[it.L],30);else if(t.items==='theme')ic=spriteIcon(SP.theme[n].icon,34);else if(t.items==='sup')ic=spriteIcon(n===1?SP.supBal[0]:SP.supB[n],34);else if(t.items==='land')ic=spriteIcon([SP.water[0][0],SP.grass[0],SP.sand[0],SP.grass[2],SP.tree[0]][n],n===4?30:26);
     b.append(ic);if(lock){b.insertAdjacentHTML('beforeend',`<span>???</span><small>인구 ${fmt(it.p)}명</small>`);b.addEventListener('click',()=>{toast(`인구가 ${fmt(it.p)}명이 되면 새 기술을 발견해요.`,'info');sfx('click');});bar.append(b);return;}
     if(t.items==='sup'&&!supporter&&!freeBuild){b.classList.add('suplock');b.insertAdjacentHTML('beforeend',`<span>${tr(it.n)}</span><small>👑 ${L2('서포터 전용','Supporters')}</small>`);b.addEventListener('click',()=>{sfx('click');toast(L2('서포터 팩 전용 소품이에요. 상점에서 서포터 팩을 만나 보세요.','A Supporter Pack decoration. Take a look in the shop.'),'info');openShop();});bar.append(b);return;}
     b.insertAdjacentHTML('beforeend',`<span>${it.n}</span>${it.c?`<small>${money(Math.max(1,Math.round(it.c*PRICE[W.era])))}</small>`:''}${t.items==='sup'?'<small>👑 '+L2('서포터','Supporter')+'</small>':''}${it.prem?'<span class="star">★</span>':''}${it.xmas?'<small>🎄 12월 한정</small>':''}${t.items==='theme'&&themeBuilt(n)?'<small>✓ 지음</small>':''}`);
