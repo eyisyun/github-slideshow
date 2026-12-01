@@ -2129,13 +2129,35 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         if(v===1){combPot(pb,cx-9,cy+7,5,POT);for(let k=0;k<3;k++){pb.put(cx-5+k*2,cy+6-(k>>1),col('#4a4a52'));pb.put(cx-4+k*2,cy+6-(k>>1),col('#7a7a82'));}}
         if(v===2){pelt(pb,cx-7,cy+3,'#c09a6a');antler(pb,cx-11,cy+8);}},
       (cx,cy)=>({work:{k:'sell',at:[cx,cy],era:0,ppl:[[11,0,'v',v],[-8,3,'c',v+1],[-1,6,'c',v+2],[4,5,'k',v]]}})));
-    // gathering camp: a hide tent, a drying rack of fish, a grinding stone and quern, flint chips and a basket
-    for(let v=0;v<3;v++)add(0,I,1,mk1(44,(pb,cx,cy)=>{pb.ell(cx,cy+1,12,(dx,dy,x,y)=>col('#7a6a4a',0,hash(x,y,2)<.4?150:110));
-        thatch(pb,cx+6,cy-2,4.5,9,['#8a6a48','#9a7a52','#7a5a3a'][v],70+v);for(let k=0;k<4;k++)pb.put(cx+3+k,cy-4-k*2,col('#c9a070',.1));
-        fishLine(pb,cx-9,cy+1,8);
-        pb.box({cx:cx-2,cy:cy+4,hw:3.5,h:1,L:()=>col('#8f8a80'),R:()=>col('#8f8a80',-.3),T:()=>col('#a9a49a')});pb.ell(cx-2,cy+2,1.4,()=>col('#bdb6a6'));    // quern and grinding stone
-        for(let k=0;k<5;k++)pb.put(cx+((hash(k,v,4)*8)|0)-6,cy+5+((hash(k,v,5)*2)|0),col('#5a5a62',.1));
-        pb.ell(cx+10,cy+4,2.2,(dx)=>col('#a37b4c',dx>0?-.2:0));pb.put(cx+9,cy+2,col('#7a4a2a'));pb.put(cx+10,cy+2,col('#8a5a2a'));}));
+    // gathering camp (채집터): each of the three looks is a small working camp on trodden earth with leaf litter and grass tufts.
+    //  0 acorn camp   - a hide tent with poles, a stone mortar where a woman pounds acorns, baskets of acorns and chestnuts
+    //  1 fish camp    - a drying rack hung with fish over a smoky fire, a man hanging fish, a child bringing a basket
+    //  2 berry camp   - berry bushes, a woman picking, another sorting berries and herbs on a hide mat, a bark lean-to
+    // The people are drawn live by gatherAnim (work hours only); the sprite keeps their places in work.ppl.
+    {const earth=(pb,cx,cy)=>{pb.ell(cx,cy+1,13.5,(dx,dy,x,y)=>{const r=dx*dx+dy*dy;if(r>.86)return hash(x,y,9)<.5?col('#5f8a3e',hash(x,y,3)<.3?.1:0):null;
+          return col('#8a7350',(dy<0?.03:-.05)+(hash(x,y,2)<.12?-.09:hash(x,y,4)<.08?.07:0));});
+        for(let k=0;k<9;k++){const x=cx-11+((hash(k,7,1)*22)|0),y=cy-3+((hash(k,7,2)*8)|0);pb.put(x,y,col(['#b8682a','#c9902e','#8a5a2a'][k%3],.05));}};   // fallen leaves
+      const basket=(pb,x,y,fill)=>{for(let b=0;b<4;b++)pb.ell(x,y-b,2.6-b*.1,(dx,dy,X,Y)=>col('#a37b4c',(dx>.3?-.22:dx<-.3?.06:0)+(((X+b)&1)?-.08:.04)));
+        pb.ell(x,y-4,2.3,(dx,dy,X,Y)=>col(fill[(hash(X,Y,5)*fill.length)|0],dy<-.2?.12:-.05));pb.put(x-2,y-4,col('#8a6238'));pb.put(x+2,y-4,col('#7a5230'));};
+      const mortar=(pb,x,y)=>{pb.cyl(x,y,2.4,3,(dx)=>col('#8f8a80',dx<-.3?.1:dx>.3?-.25:0),(dx,dy)=>dx*dx+dy*dy<.45?col('#4a3a2a'):col('#a9a49a'));};
+      const rack=(pb,x,y,w,items)=>{for(const[px,py]of[[x,y],[x+w,y-(w>>1)]]){for(let k=0;k<9;k++)pb.put(px,py-k,col('#6a4428',k>6?.12:0));pb.put(px-1,py-9,col('#6a4428'));pb.put(px+1,py-9,col('#5a3a22'));}
+        for(let i=0;i<=w;i++)pb.put(x+i,y-9-Math.round(i/2),col('#7a5233',.08));
+        for(let i=1;i<w;i+=2){const yy=y-8-Math.round(i/2),it=items[(i>>1)%items.length];
+          if(it==='f'){pb.put(x+i,yy,col('#c9d2dc'));pb.put(x+i,yy+1,col('#9aa6b8'));pb.put(x+i,yy+2,col('#7a8698'));}
+          else{pb.put(x+i,yy,col('#4a7a3a'));pb.put(x+i,yy+1,col('#5f8a3e'));pb.put(x+i,yy+2,col('#3f6a30',.05));}}};
+      const tent=(pb,x,y,hex,seed)=>{thatch(pb,x,y,5.5,11,hex,seed);for(const[dx,dy]of[[-1,-13],[1,-14],[0,-15],[2,-12]])pb.put(x+dx,y+dy,col('#5a3a22'));pb.put(x-1,y-2,col('#2a1d14'));pb.put(x,y-2,col('#2a1d14'));pb.put(x-1,y-3,col('#3a2a1e'));};
+      const bush=(pb,x,y,berry)=>{pb.ell(x,y+1,4.2,()=>col('#2f4a22'));for(let b=0;b<4;b++)pb.ell(x,y-b,4-b*.6,(dx,dy,X,Y)=>hash(X,Y,8+b)<.16?col(berry,(dy<0?.15:0)):col('#3f7a32',(dx<-.3?.1:dx>.3?-.2:0)+(dy<-.3?.08:0)+(hash(X,Y,6)<.15?.08:0)));};
+      const mat=(pb,x,y,w,hex)=>pb.diamond(x,y,w,(u,ww,X,Y)=>col(hex,(Math.min(u,ww,1-u,1-ww)<.12?-.22:0)+(hash(X,Y,3)<.12?-.08:0)));
+      const logs=(pb,x,y)=>{for(let k=0;k<3;k++)for(let i=0;i<5;i++){pb.put(x+i,y-k-Math.round(i/2),col('#7a4a2a',(k===2?.12:0)+(i===4?.1:0)));}pb.put(x+4,y-4,col('#c9a070'));};
+      for(let v=0;v<3;v++)add(0,I,1,mk1(48,(pb,cx,cy)=>{earth(pb,cx,cy);
+        if(v===0){tent(pb,cx+6,cy-3,'#8a6a48',70);basket(pb,cx-9,cy+1,['#8a5a2a','#6a4428','#a0703a']);basket(pb,cx+11,cy+4,['#5a3a22','#7a4a2a']);mortar(pb,cx-2,cy+5);
+          for(let k=0;k<5;k++)pb.put(cx-5+k,cy+8-((k*3)%2),col('#8a5a2a'));logs(pb,cx-12,cy-2);}
+        if(v===1){rack(pb,cx-10,cy-1,12,['f','f','h']);pb.ell(cx+6,cy+4,3,(dx,dy)=>col(dx*dx+dy*dy<.4?'#3a1e14':'#7a7268'));pb.put(cx+6,cy+3,[col('#c9602a'),col('#ff9a3a')]);pb.put(cx+7,cy+3,[col('#a8482a'),col('#ff7a2a')]);
+          basket(pb,cx+11,cy-2,['#c9d2dc','#9aa6b8']);mat(pb,cx-4,cy+6,4,'#b5543a');}
+        if(v===2){pb.ell(cx+5,cy-4,6,(dx,dy)=>dy<-.1?col('#7a5a3a',dx>.2?-.2:.05):null);for(let k=0;k<8;k++)pb.put(cx+k,cy-9+Math.round(k/2),col('#5a3a22'));   // bark lean-to
+          bush(pb,cx-9,cy-1,'#d8303a');bush(pb,cx+11,cy+3,'#5a3aa8');mat(pb,cx-1,cy+5,5.5,'#c9a070');basket(pb,cx+4,cy+7,['#d8303a','#e04a5a']);
+          for(let k=0;k<4;k++)pb.put(cx-3+k,cy+5,col(k%2?'#5a3aa8':'#d8303a'));}},
+        (cx,cy)=>({work:{k:'gather',v,at:[cx,cy]},em:v===1?[[cx+6,cy-2,'smoke']]:undefined,lights:v===1?[[cx+6,cy+2]]:undefined})));}
     ;yield;
     // 모닥불: a ring of big rounded grey stones round a charred pit with four crossed logs, on a packed-earth pad. The flame itself is
     // animated in campfire()
@@ -7188,7 +7210,18 @@ function landmarkAnim(c,k,a,X,Y){const S=lmkSprites(),fl=!!W.flip[a],day=clockT>
 // people at work in the bronze age, drawn over the building: a smith hammering at the anvil with sparks flying off each blow,
 // the foundry's furnace mouth flickering and the pour shimmering with sparks rising off the mould, and at some houses a woman
 // pounding grain in a wooden mortar. Smiths keep at it into the evening; the pounding stops at dusk.
-function workAnim(c,sp,sx,sy,i){const w=sp.work,f=w.fl?-1:1,X=sx+sp.ox,Y=sy+sp.oy,x0=X+w.at[0],y0=Y+w.at[1],nf=nightF*.85,ga=c.globalAlpha,
+// people at a gathering camp, in working hours: pounding acorns with a pestle, hanging fish on the rack and carrying baskets,
+// picking berries and sorting them on a mat. Positions are from the sprite's work point (the camp centre).
+function gatherAnim(c,sp,sx,sy,i){const w=sp.work,X=sx+sp.ox+w.at[0],Y=sy+sp.oy+w.at[1],seed=hash(i%N,i/N|0,79),t=now/1000+seed*7;if(!(clockT>=6.5&&clockT<18.5))return;
+  const f=w.fl?-1:1,P=(o,dx,dy,fl)=>drawPerson(c,{seed:(seed*90|0)+dx,...o},X+dx*f,Y+dy,f<0?!fl:!!fl);   // mirrored camps mirror the people too
+  if(w.v===0){const q=(t*1.6)%1;P({body:'#a37b4c',pants:'#6a5236',pose:q<.5?'pesUp':'pesDn'},-5,5,0);
+    if(q>.5&&q<.6){c.fillStyle='#c9a070';c.fillRect(X-1*f,Y+1,1,1);c.fillRect(X-3*f,Y+1,1,1);}
+    const g=(t*.12)%1;if(g<.6){const s=g/.6,x=-12+s*18;P({body:'#8a6a44',pants:'#5a4a3a',pose:'carry',item:'#8a5a2a'},Math.round(x),2+Math.round(s*2),0);}}
+  if(w.v===1){const up=((t*.7)%1)<.5;P({body:'#c9b896',pants:'#6a5236',pose:up?'call':'stand',item:'#c9d2dc'},-2,1,1);
+    const g=(t*.15)%1;if(g<.5){const s=g/.5;P({pose:'kid',body:'#d8c8a0',pants:'#7a5a3a'},Math.round(12-s*8),Math.round(6-s*2),1);}}
+  if(w.v===2){const b=((t*.9)%1)<.6;P({body:'#c9a070',pants:'#5a4a3a',pose:b?'bend':'stand',item:'#d8303a'},-6,4,0);
+    P({body:'#e8dcc0',pants:'#8a7a62',pose:((t*.5)%1)<.3?'sit2':'sit'},2,6,1);}}
+function workAnim(c,sp,sx,sy,i){if(sp.work.k==='gather'){gatherAnim(c,sp,sx,sy,i);return;}const w=sp.work,f=w.fl?-1:1,X=sx+sp.ox,Y=sy+sp.oy,x0=X+w.at[0],y0=Y+w.at[1],nf=nightF*.85,ga=c.globalAlpha,
     P=(dx,dy,cl,a)=>{c.fillStyle=a==null?nightCss(cl,nf):nightCss(cl,nf,a);c.fillRect(x0+dx*f,y0+dy,1,1);},L=(dx,dy,cl,a)=>{c.fillStyle=`rgba(${rgbOf(cl).join(',')},${a==null?1:a})`;c.fillRect(x0+dx*f,y0+dy,1,1);},
     seed=hash(i%N,i/N|0,77),work=clockT>=6.5&&clockT<(w.k==='mortar'?18.5:21);
   if(w.k==='sell'){sellAnim(c,w,x0,y0,f,seed,i);return;}
