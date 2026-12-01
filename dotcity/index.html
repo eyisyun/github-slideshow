@@ -7933,7 +7933,13 @@ $('#nmInput').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Ent
 /* ---------------- input ---------------- */
 const pointers=new Map();let pinch=null,wheelAcc=0;
 view.addEventListener('contextmenu',e=>e.preventDefault());
-view.addEventListener('pointerdown',e=>{view.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});hideTip();
+// a touch that was still down when the app went to the background never sends its pointerup, and the game would then treat
+// every later tap as the second finger of a pinch. A primary pointer means no other finger is down, so it starts clean;
+// leaving or returning to the app also forgets any touch in progress.
+function inputReset(){pointers.clear();pinch=null;drag=null;view.classList.remove('panning');}
+window.dotInputReset=inputReset;
+document.addEventListener('visibilitychange',inputReset);window.addEventListener('pagehide',inputReset);window.addEventListener('blur',inputReset);
+view.addEventListener('pointerdown',e=>{if(e.isPrimary&&pointers.size){pointers.clear();pinch=null;}try{view.setPointerCapture(e.pointerId);}catch(err){}pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});hideTip();
   if(pointers.size===2){drag=null;const[p,q]=[...pointers.values()];pinch={d:Math.hypot(p.x-q.x,p.y-q.y),mx:(p.x+q.x)/2,my:(p.y+q.y)/2,cx:cam.x,cy:cam.y};return;}
   if(pointers.size>2)return;const g=toGrid(e.clientX,e.clientY);
   if(e.button===1||e.button===2||tool==='inspect'||keys.has(' ')){drag={mode:'pan',sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button,g};view.classList.add('panning');}

@@ -85,7 +85,8 @@ const native = `
     });
     App.addListener('pause', persist);
     App.addListener('appStateChange', function (s) { if (!s.isActive) persist(); else if (window.dotAudioWake) window.dotAudioWake(); });
-    App.addListener('resume', function () { if (window.dotAudioWake) window.dotAudioWake(); });   // sound back after leaving the app
+    App.addListener('resume', function () { if (window.dotAudioWake) window.dotAudioWake(); if (window.dotInputReset) window.dotInputReset(); });   // sound and touch back after leaving the app
+    App.addListener('pause', function () { if (window.dotInputReset) window.dotInputReset(); });
   }
   window.addEventListener('pagehide', persist);
 
