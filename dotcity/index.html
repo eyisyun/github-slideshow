@@ -7418,9 +7418,9 @@ function bigDecoAnim(c,ax,ay,a){const L=W.level[a],sp=SP.bigD[L],m=sp&&sp.bd;if(
   else if(m.k==='statue'){const[tx,ty]=m.torch;
     if(((t*.7+ph)%3)<.25){const k=((t*.7+ph)%3)/.25;px(tx-2+k*4,ty-2+k*2,'#ffffff',.9);}   // a glint runs round the wreath now and then
     if(nt>.15){c.globalCompositeOperation='lighter';
-      // two uplights washing the pedestal and figure
-      const[bx,by]=m.base;for(const s of[-1,1]){const g=c.createLinearGradient(0,oy+by+6,0,oy+by-46);g.addColorStop(0,'rgba(255,236,190,.35)');g.addColorStop(1,'rgba(255,236,190,0)');c.globalAlpha=ga*nt*.6;c.fillStyle=g;
-        c.beginPath();c.moveTo(ox+bx+s*12,oy+by+8);c.lineTo(ox+bx+s*3,oy+by+8);c.lineTo(ox+bx+s*1,oy+by-46);c.lineTo(ox+bx+s*9,oy+by-46);c.closePath();c.fill();}c.globalCompositeOperation='source-over';}
+      // two small ground spotlights; a warm wash climbs the pedestal and the figure (round soft light, no hard beams)
+      const[bx,by]=m.base,[fx,fy]=m.ped;for(const d of[-5,5]){c.globalAlpha=ga;c.fillStyle='#2a2e36';c.fillRect(Math.round(ox+bx+d)-1,Math.round(oy+by+5),3,1);c.fillStyle='#fff6d8';c.fillRect(Math.round(ox+bx+d),Math.round(oy+by+4),1,1);softGlow(c,ox+bx+d,oy+by+4,3,'#fff0c8',.5*nt);}
+      softGlow(c,ox+bx,oy+by-6,9,'#ffe6b8',.14*nt);softGlow(c,ox+fx,oy+fy-10,7,'#ffe6b8',.13*nt);softGlow(c,ox+fx,oy+fy-22,6,'#ffe6b8',.1*nt);c.globalCompositeOperation='source-over';}
     // pigeons pecking around the steps by day; now and then they all flutter up and come back
     if(day){const up=((t*.08+ph)%1)>.9;for(let k=0;k<4;k++){const an=k*1.6+ph,r=17+hash(k,1,a)*6,[bx,by]=m.base,x=bx+Math.cos(an)*r+Math.sin(t*.5+k)*1.5,yb=by+8+Math.sin(an)*r*.5,hop=up?-((((t*.08+ph)%1)-.9)*10*(6+k)):(((t*3+k)|0)%4===0?-1:0);
       px(x,yb+hop,'#8a8e98');px(x+1,yb+hop,'#6a6e78');px(x+(k%2?2:-1),yb+hop-1,'#5a5e68');if(!up)px(x,yb+1,'#000',.15);}}}
