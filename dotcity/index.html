@@ -3792,7 +3792,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       sp.seats=[at(-.24,-.1,3.8),at(.24,-.1,3.8)];
       {const[x0,y0]=at(.69,-.7,0).map(Math.round),h=Math.round(15*VSC);for(const cv of[sp.c,sp.n]){if(!cv)continue;const g=cv.getContext('2d'),night=cv===sp.n,F=(c2,x,y,w=1,hh=1)=>{g.fillStyle=c2;g.fillRect(x,y,w,hh);};   // thin lamp post at the end
         F(night?'#1e2128':'#3a3f4a',x0-1,y0,3,1);F(night?'#2a2e36':'#5a616c',x0,y0-h,1,h);F(night?'#16181e':'#2e333c',x0+1,y0-h,1,h);
-        F(night?'#16181e':'#2e333c',x0-1,y0-h-1,3,1);F(night?'#fff2b0':'#f2e6c0',x0-1,y0-h-3,3,2);F(night?'#16181e':'#2e333c',x0-1,y0-h-4,3,1);F(night?'#16181e':'#2e333c',x0,y0-h-5,1,1);}}sp.backTop=[at(-.24,-.88,6.8)[1],at(.24,-.88,6.8)[1]];sp.faceL=(lx-ly)<0;sp.backNear=(lx+ly)<0;});
+        F(night?'#16181e':'#2e333c',x0-1,y0-h-1,3,1);F(night?'#fff2b0':'#f2e6c0',x0-1,y0-h-3,3,2);F(night?'#16181e':'#2e333c',x0-1,y0-h-4,3,1);F(night?'#16181e':'#2e333c',x0,y0-h-5,1,1);}sp.lights=[[x0,y0-h-2]];/* the night glow sits on this lantern */}sp.backTop=[at(-.24,-.88,6.8)[1],at(.24,-.88,6.8)[1]];sp.faceL=(lx-ly)<0;sp.backNear=(lx+ly)<0;});
     ;yield;
     // street lamp: a fluted dark pole on a base, a crossbar with two hanging lanterns and a finial
     // street lamp: hand-drawn so the pole stays two pixels thin (a lit and a shaded column, no outline): a small base, a ring
