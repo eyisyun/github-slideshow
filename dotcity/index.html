@@ -3780,10 +3780,17 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     // benches and street lamps can face any of the four ways (vari&3); small box models like the cars
     // benches and street lamps can face any of the four ways (vari&3); small box models like the cars.
     // bench: slatted wooden seat and back on iron legs, a little lamp post at one end and a flower pot at the other
-    SP.benchD=vehModel([{b:[-.46,-.34,-.6,.6,0,1.7],c:'#2e333c'},{b:[.34,.46,-.6,.6,0,1.7],c:'#2e333c'},
-      {b:[-.5,.5,-.75,.75,1.7,2.3],f:(f,a,b)=>f==='top'&&(b*4|0)%2?col('#b0804a',-.1):'#b0804a'},{b:[-.5,.5,-1,-.72,2.3,4.6],f:(f,a,b)=>(b*3|0)%2?col('#9a6a3a',-.12):'#9a6a3a'},
-      {b:[.74,.84,-.9,-.5,0,10],c:'#3a3f4a'},{b:[.68,.9,-1.05,-.35,10,11.8],f:(f)=>f==='top'?'#3a3f4a':[col('#f2e6c0'),col('#fff2b0')]},{b:[.7,.88,-1,-.4,11.8,12.4],c:'#2a2e36'},
-      {b:[-.9,-.68,-.45,.45,0,1.6],c:'#b0643a'},{b:[-.92,-.66,-.55,.55,1.6,2.8],f:(f,a,b)=>f==='top'?((a*5|0)%2?col('#e0443a'):col('#ffffff')):'#3f8a3e'}],.34,.07,{h:28,light:[.79,11]});
+    SP.benchD=vehModel([{b:[-.46,-.4,-.55,.55,0,3],c:'#2e333c'},{b:[.4,.46,-.55,.55,0,3],c:'#2e333c'},{b:[-.03,.03,-.5,.5,0,3],c:'#2e333c'},   // iron legs
+      {b:[-.5,.5,-.72,.72,3,3.8],f:(f,a,b)=>f==='top'&&(b*5|0)%2?col('#b0804a',-.12):'#b0804a'},                                                  // slatted seat
+      {b:[-.5,.5,-1,-.76,3.8,6.8],f:(f,a,b)=>(b*4|0)%2?col('#9a6a3a',-.14):'#9a6a3a'},                                                              // slatted back
+      {b:[-.53,-.47,-1,.62,3.8,5.4],c:'#2e333c'},{b:[.47,.53,-1,.62,3.8,5.4],c:'#2e333c'},                                                         // arm rests
+      {b:[.66,.72,-.9,-.5,0,15],c:'#3a3f4a'},{b:[.62,.76,-1.05,-.35,15,17],f:(f)=>f==='top'?'#3a3f4a':[col('#f2e6c0'),col('#fff2b0')]},{b:[.63,.75,-1,-.4,17,17.6],c:'#2a2e36'},   // lamp
+      {b:[-.76,-.62,-.45,.45,0,2.2],c:'#b0643a'},{b:[-.78,-.6,-.55,.55,2.2,3.6],f:(f,a,b)=>f==='top'?((a*5|0)%2?col('#e0443a'):col('#ffffff')):'#3f8a3e'}],   // flower pot
+      1.0,.15,{w:52,h:40,light:[.69,16]});
+    // where people sit on each of the four benches (sprite pixels), which way they face, and whether the back of the bench is nearer
+    // the viewer than they are (then they are drawn first and the backrest covers them)
+    SP.benchD.forEach((sp,d)=>{const hx=DIRS[d][0],hy=DIRS[d][1],lx=-hy,ly=hx,Lm=1,Wm=.15,CX=26,CY=34,at=(s0,t0,z)=>{const X=(s0*Lm*hx+t0*Wm*lx)*VSC,Y=(s0*Lm*hy+t0*Wm*ly)*VSC;return[CX+(X-Y)*16,CY+(X+Y)*8-z*VSC];};
+      sp.seats=[at(-.24,-.1,3.8),at(.24,-.1,3.8)];sp.backTop=[at(-.24,-.88,6.8)[1],at(.24,-.88,6.8)[1]];sp.faceL=(lx-ly)<0;sp.backNear=(lx+ly)<0;});
     ;yield;
     // street lamp: a fluted dark pole on a base, a crossbar with two hanging lanterns and a finial
     SP.lampD=vehModel([{b:[-.4,.4,-.4,.4,0,1.2],c:'#3a3f4a'},{b:[-.14,.14,-.14,.14,1.2,19],c:'#2e333c'},{b:[-.2,.2,-.2,.2,6,6.8],c:'#4a505a'},{b:[-.85,.85,-.1,.1,18.4,19.2],c:'#2e333c'},
@@ -6932,7 +6939,7 @@ function render(){scrQ.length=0;seasonGrass();
     else if(k===K.FIREPIT){drawSpr(c,FL(SP.firepit,i),sx,sy);campfire(c,sx,sy);emit(SP.firepit,sx,sy);}
     else if(k===K.WELL){const sp=FL(SP.well,i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
     else if(k===K.DISC){const a=w.anchor[i];if(a>=0&&i===a+N+1){const ax=a%N,ay=a/N|0;drawDisc(c,a,(ax-ay)*16-X0,(ax+ay)*8-Y0);fronts(a,2);}}
-    else if(k===K.DECO){const sp=decoSprite(i),oy=sp.gp?8:0;drawSpr(c,sp,sx,sy+oy);extras(c,sp,sx,sy+oy,blinkOn);emit(sp,sx,sy+oy);if(sp.fount)fountAnim(c,sp,sx,sy+oy,i);if(sp.xm)xmasAnim(c,sp,sx,sy+oy);}
+    else if(k===K.DECO){const sp=decoSprite(i),oy=sp.gp?8:0;drawSpr(c,sp,sx,sy+oy);if(sp.seats)benchSit(c,sp,sx,sy+oy,i);extras(c,sp,sx,sy+oy,blinkOn);emit(sp,sx,sy+oy);if(sp.fount)fountAnim(c,sp,sx,sy+oy,i);if(sp.xm)xmasAnim(c,sp,sx,sy+oy);}
     else if((k===K.DEPOT||k===K.PORT)&&w.anchor[i]<0){const e=Math.min(5,w.te[i]),sp=FL(k===K.DEPOT?SP.depot[Math.max(3,e)]:SP.port[e],i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
     else if((k===K.POLICE||k===K.FIRE||k===K.HOSP)&&w.anchor[i]>=0){const a=w.anchor[i];if(i===a+N+1){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,Math.max(3,w.te[a])),a);drawSpr(c,sp,asx,asy);extras(c,sp,asx,asy,blinkOn);sirenBlink(c,sp,k,asx,asy);fronts(a,2);}}
     else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);}
@@ -7464,6 +7471,14 @@ function bigDecoAnim(c,ax,ay,a){const L=W.level[a],sp=SP.bigD[L],m=sp&&sp.bd;if(
       else if(q>.6){const[tx,ty]=m.tower;drawPerson(c,{body:'#ff8a3a',pants:'#34405e',pose:'kid',seed:(ph*30|0)+11},ox+tx,oy+ty,((t*2)|0)%2);}}
     // a toddler in the sandpit
     {const[x,y]=m.sand;drawPerson(c,{body:'#ffffff',pants:'#e86a8a',pose:'kid',seed:(ph*30|0)+13},ox+x+2,oy+y-1,((t*.7)|0)%2);}}
+  c.globalAlpha=ga;}
+// people on a decoration bench by day: each seat is taken now and then by someone who sits a while (now and then lifting a
+// hand, a cup or a page), then the seat is empty again; nobody sits there at night
+function benchSit(c,sp,X,Y,i){if(!(clockT>=7&&clockT<19.5))return;const t=now/1000,ga=c.globalAlpha,pal=W.era<2?['#8a6a44','#a37b4c','#c9b896']:W.era<3?['#e8dcc0','#c0392b','#3a6fa0','#e8e2d0']:['#3a6fa0','#c0392b','#f2c140','#4a8a4a','#e86a8a','#8a6a9a','#f2efe8'];
+  for(let k=0;k<2;k++){const per=38+k*17,q=t/per+hash(i,k,71),cyc=q|0,f=q-cyc;if(f>(k?.45:.62)||hash(i,k*7+cyc,72)<.18)continue;
+    const[px,py]=sp.seats[k],kid=hash(i,cyc,73)<.15,seed=(hash(i,cyc*3+k,74)*200)|0,pose=kid?'kid':((t*.35+k)%4<.5?'sit2':'sit');
+    c.globalAlpha=ga;const by=Y+sp.oy+Math.round(sp.backTop[k]);if(sp.backNear){c.save();c.beginPath();c.rect(X+sp.ox+px-12,by-30,24,30);c.clip();}   // seen from behind: only what shows above the backrest
+    drawPerson(c,{body:pal[seed%pal.length],pants:W.era<3?'#4a3a2a':['#34405e','#3e3530','#5a4a3a'][seed%3],pose,seed},X+sp.ox+px,Y+sp.oy+py+2,sp.faceL);if(sp.backNear)c.restore();}
   c.globalAlpha=ga;}
 function clockAnim(c,ax,ay,a){const L=W.level[a],base=SP.bigD[L]||SP.bigD[10],m=base&&base.clk;if(!m)return;const fl=W.flip[a],ox=ax+base.ox,oy=ay+base.oy,t=(W.tod%24+24)%24,nt=nightF;
   const hA=(t%12)/12*Math.PI*2,mA=(t%1)*Math.PI*2;
