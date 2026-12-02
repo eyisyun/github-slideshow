@@ -6905,10 +6905,14 @@ function scoutSprite(){if(scoutSp)return scoutSp;const pb=new PB(64,30),cx=32,cy
   for(let k=0;k<4;k++)for(const s of[-1,1])pb.put(cx+s*(9+k*2),cy-1-k,col('#5a606e',.05));                                       // raised armour ridges
   scoutSp=mk(pb,-32,-18,true,{lights:[[cx,cy+6],[cx-4,cy-5],[cx+4,cy-5]]});return scoutSp;}
 function scoutSpawn(force,retOnly){const bl=[];for(let i=0;i<N*N;i++)if(isBld(i))bl.push(i);if(bl.length<6&&!force)return false;
-  const[gx,gy]=toGrid(innerWidth/2,innerHeight/2);let cx=0,cy=0,n=0;for(const i of bl){const x=i%N,y=i/N|0;if(Math.abs(x-gx)<10&&Math.abs(y-gy)<10){cx+=x;cy+=y;n++;}}
-  if(!n){if(!force)return false;cx=gx;cy=gy;n=1;}cx=cx/n+.5;cy=cy/n+.5;
-  // it hovers over a street, where a resident can be standing
-  let rb=1e9;for(let dy=-7;dy<=7;dy++)for(let dx=-7;dx<=7;dx++){const x=Math.floor(cx)+dx,y=Math.floor(cy)+dy;if(!inb(x,y)||W.kind[idx(x,y)]!==K.ROAD||W.rail[idx(x,y)])continue;const d=dx*dx+dy*dy;if(d<rb){rb=d;cx=x+.5;cy=y+.5;}}
+  // it comes to a random building in view (not the middle of the town every time), and hovers over a street next to it, where a
+  // resident can be standing; bringing someone back, it returns to the street they were taken from
+  const[gx,gy]=toGrid(innerWidth/2,innerHeight/2),near=bl.filter(i=>Math.abs(i%N-gx)<12&&Math.abs((i/N|0)-gy)<12);
+  if(!near.length&&!force)return false;const pickB=near.length?near[(Math.random()*near.length)|0]:null;let cx=pickB!=null?pickB%N+.5:gx+.5,cy=pickB!=null?(pickB/N|0)+.5:gy+.5;
+  const isSt=(x,y)=>inb(x,y)&&W.kind[idx(x,y)]===K.ROAD&&!W.rail[idx(x,y)];let rb=1e9;
+  if(retOnly&&scoutRet&&scoutRet.spot&&isSt(Math.floor(scoutRet.spot[0]),Math.floor(scoutRet.spot[1]))){[cx,cy]=scoutRet.spot;rb=0;}
+  else{const st=[];for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const x=Math.floor(cx)+dx,y=Math.floor(cy)+dy;if(isSt(x,y))st.push([dx*dx+dy*dy,x,y]);}
+    if(st.length){st.sort((p,q)=>p[0]-q[0]);const close=st.filter(q=>q[0]<=st[0][0]+4),[d0,x,y]=close[(Math.random()*close.length)|0];rb=d0;cx=x+.5;cy=y+.5;}}
   const ret=!!(retOnly&&scoutRet),road=rb<1e9,taker=!ret&&road;
   if(retOnly&&!ret)return false;
   scoutEv={x:cx,y:cy,t0:now,last:now,leave:ret?9.5:taker?18:12,from:Math.random()<.5?-1:1,ph:Math.random()*6,marks:[],ret,taker,
@@ -6935,7 +6939,7 @@ function scoutBeam(c,e,t,sx,sy,gx,gy){e.gp=null;if(!e.taker&&!e.ret)return;
     else if(t<P.s){pose=(t>11.6)?((now/220|0)%2?'up':'stand'):'stand';fl=(now/400|0)%2;}   // looks up, startled
     else{const q=Math.min(1,(t-P.s)/(P.e-P.s)),ez=q*q*(3-2*q);py=gyF+(topY+8-gyF)*ez;px=gx+(sx-gx)*ez+Math.sin(t*5)*1.5*(1-q);pose=(now/150|0)%2?'up':'up2';fl=(now/300|0)%2;a=q>.85?1-(q-.85)/.15:1;}
     if(!e.toldUp&&t>P.s){e.toldUp=1;toast(L2('빛기둥이 주민 한 명을 비행체 안으로 끌어올렸어요!','A beam of light pulled a resident up into the craft!'),'info');}
-    if(!e.done&&t>P.e){e.done=1;scoutRet={at:now+60000+Math.random()*40000,who:w};scoutNext=Math.max(scoutNext,scoutRet.at+120000);}}
+    if(!e.done&&t>P.e){e.done=1;scoutRet={at:now+60000+Math.random()*40000,who:w,spot:[e.x,e.y]};scoutNext=Math.max(scoutNext,scoutRet.at+120000);}}
   else{if(t<P.s)return;const st=e.leave+5.5;if(t>st)return;
     if(t<P.e){const q=(t-P.s)/(P.e-P.s),ez=q*q*(3-2*q);py=topY+8+(gyF-topY-8)*ez;px=sx+(gx-sx)*ez;pose=(now/150|0)%2?'up':'up2';fl=(now/300|0)%2;a=q<.12?q/.12:1;}
     else{const d=t-P.e;fl=(now/700|0)%2;pose='stand';if(d<.25)py=gyF-1;   // a little bump on landing
