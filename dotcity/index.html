@@ -5290,7 +5290,15 @@ setInterval(musicTick,120);
 // iOS can also report the context as 'running' after the app comes back while nothing reaches the speaker, so leaving the app
 // marks the context stale, and the first touch after coming back always rebuilds it.
 function audioReset(){try{if(AC&&AC.state!=='closed')AC.close();}catch(e){}AC=null;mBus=mLP=mRev=mNoise=null;wxSrc=wxG=wxF=null;mNext=0;}
-function audioWake(gesture){try{if(document.hidden)return;if(!AC){if(gesture){audioStale=false;audioCtx();}return;}if(audioStale&&gesture){audioStale=false;audioReset();audioCtx().resume();return;}if(AC.state==='running')return;
+// a safety net for iOS: after a call or another app took the speaker, the web view's audio session can stay shut even for a new
+// context. Playing a tiny silent sound through an <audio> element in the same touch wakes the session up again.
+let silentEl=null;
+function silentPing(){try{if(!silentEl){const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);
+      v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);   // 0.1 s of 8-bit silence
+      silentEl=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));silentEl.setAttribute('playsinline','');silentEl.preload='auto';}
+    silentEl.currentTime=0;const p=silentEl.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+function audioWake(gesture){try{if(document.hidden)return;if(!AC){if(gesture){audioStale=false;silentPing();audioCtx();}return;}if(audioStale&&gesture){audioStale=false;silentPing();audioReset();audioCtx().resume();return;}if(AC.state==='running')return;if(gesture)silentPing();
   const a=AC,check=()=>{if(AC!==a||a.state==='running')return;if(gesture){audioReset();try{audioCtx().resume();}catch(e){}}else audioStale=true;};
   const p=a.resume();if(p&&p.then)p.then(()=>setTimeout(check,300),check);else setTimeout(check,300);}catch(e){}}
 let audioStale=false;window.dotAudioWake=()=>audioWake(false);window.dotAudioSleep=()=>{audioStale=true;try{AC&&AC.suspend();}catch(e){}};
