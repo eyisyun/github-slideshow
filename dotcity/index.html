@@ -641,7 +641,13 @@ function polish(pb){const W2=pb.w,H2=pb.h,src=pb.d.slice(),srcN=pb.n.slice(),A=i
     if(nb<0)continue;const o=src[nb],on=srcN[nb];
     const dk=c=>pack((c&255)*.32+8,(c>>>8&255)*.3+8,(c>>>16&255)*.34+14,y>0&&A(i-W2)?235:150);   // under-side outline is solid, top-side softer
     pb.d[i]=dk(o);pb.n[i]=dk(on);}}
-function mk(pb,ox,oy,night=true,meta){if(night&&POLISH&&!(meta&&meta.raw))polish(pb);const s={c:toCanvas(pb.w,pb.h,pb.d),ox,oy,w:pb.w,h:pb.h};if(night)s.n=toCanvas(pb.w,pb.h,pb.n);
+// LAWN: the plain lawn colours drawn on 2x2 lots. With meta.lawn they are cut out after the outline pass (so no outline runs
+// round the paving), and the map's own grass tile under the lot shows through, with its season colour and snow.
+let LAWN=null;const lawnSet=()=>LAWN||(LAWN=new Set([.05,-.03,.06].flatMap(a=>[0,.1].map(b=>col('#5aa046',a+b)))));
+function mk(pb,ox,oy,night=true,meta){let cut=null,empty=null;if(meta&&meta.lawn){const S=lawnSet();cut=new Set();empty=new Uint8Array(pb.d.length);for(let i=0;i<pb.d.length;i++){if(S.has(pb.d[i]))cut.add(i);if(!(pb.d[i]>>>24))empty[i]=1;}}
+  if(night&&POLISH&&!(meta&&meta.raw))polish(pb);
+  if(cut){const W2=pb.w;for(const i of cut){pb.d[i]=0;pb.n[i]=0;}   // and the outline the polish pass drew just outside the lawn
+    for(let i=0;i<pb.d.length;i++)if(empty[i]&&pb.d[i]>>>24){const x=i%W2;let lawnNb=false,other=false;for(const j of[x>0?i-1:-1,x<W2-1?i+1:-1,i-W2,i+W2]){if(j<0||j>=pb.d.length)continue;if(cut.has(j))lawnNb=true;else if(!empty[j])other=true;}if(lawnNb&&!other){pb.d[i]=0;pb.n[i]=0;}}}const s={c:toCanvas(pb.w,pb.h,pb.d),ox,oy,w:pb.w,h:pb.h};if(night)s.n=toCanvas(pb.w,pb.h,pb.n);
   let top=pb.h;for(let y=0;y<pb.h&&top===pb.h;y++)for(let x=0;x<pb.w;x++)if(pb.d[y*pb.w+x]>>>24){top=y;break;}s.top=oy+top;if(meta)Object.assign(s,meta);return s;}
 function G2(fn){const pb=new PB(64,32);for(let y=0;y<32;y++)for(let x=0;x<64;x++){const X0=(x>>1)+.5-16,Y0=(y>>1)+.5,u0=(Y0/8+X0/16)/2,v0=(Y0/8-X0/16)/2;if(u0<0||u0>=1||v0<0||v0>=1)continue;   // cover exactly the 1x tile's pixels, so neighbours still meet
     const X=(x+.5)/2-16,Y=(y+.5)/2,u=Math.min(.999,Math.max(0,(Y/8+X/16)/2)),v=Math.min(.999,Math.max(0,(Y/8-X/16)/2));pb.put(x,y,fn(u,v,x,y));}const s=mk(pb,-16,0,false);s.hd=2;s.w=32;s.h=16;return s;}
@@ -2123,13 +2129,35 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         if(v===1){combPot(pb,cx-9,cy+7,5,POT);for(let k=0;k<3;k++){pb.put(cx-5+k*2,cy+6-(k>>1),col('#4a4a52'));pb.put(cx-4+k*2,cy+6-(k>>1),col('#7a7a82'));}}
         if(v===2){pelt(pb,cx-7,cy+3,'#c09a6a');antler(pb,cx-11,cy+8);}},
       (cx,cy)=>({work:{k:'sell',at:[cx,cy],era:0,ppl:[[11,0,'v',v],[-8,3,'c',v+1],[-1,6,'c',v+2],[4,5,'k',v]]}})));
-    // gathering camp: a hide tent, a drying rack of fish, a grinding stone and quern, flint chips and a basket
-    for(let v=0;v<3;v++)add(0,I,1,mk1(44,(pb,cx,cy)=>{pb.ell(cx,cy+1,12,(dx,dy,x,y)=>col('#7a6a4a',0,hash(x,y,2)<.4?150:110));
-        thatch(pb,cx+6,cy-2,4.5,9,['#8a6a48','#9a7a52','#7a5a3a'][v],70+v);for(let k=0;k<4;k++)pb.put(cx+3+k,cy-4-k*2,col('#c9a070',.1));
-        fishLine(pb,cx-9,cy+1,8);
-        pb.box({cx:cx-2,cy:cy+4,hw:3.5,h:1,L:()=>col('#8f8a80'),R:()=>col('#8f8a80',-.3),T:()=>col('#a9a49a')});pb.ell(cx-2,cy+2,1.4,()=>col('#bdb6a6'));    // quern and grinding stone
-        for(let k=0;k<5;k++)pb.put(cx+((hash(k,v,4)*8)|0)-6,cy+5+((hash(k,v,5)*2)|0),col('#5a5a62',.1));
-        pb.ell(cx+10,cy+4,2.2,(dx)=>col('#a37b4c',dx>0?-.2:0));pb.put(cx+9,cy+2,col('#7a4a2a'));pb.put(cx+10,cy+2,col('#8a5a2a'));}));
+    // gathering camp (채집터): each of the three looks is a small working camp on trodden earth with leaf litter and grass tufts.
+    //  0 acorn camp   - a hide tent with poles, a stone mortar where a woman pounds acorns, baskets of acorns and chestnuts
+    //  1 fish camp    - a drying rack hung with fish over a smoky fire, a man hanging fish, a child bringing a basket
+    //  2 berry camp   - berry bushes, a woman picking, another sorting berries and herbs on a hide mat, a bark lean-to
+    // The people are drawn live by gatherAnim (work hours only); the sprite keeps their places in work.ppl.
+    {const earth=(pb,cx,cy)=>{pb.ell(cx,cy+1,13.5,(dx,dy,x,y)=>{const r=dx*dx+dy*dy;if(r>.86)return hash(x,y,9)<.5?col('#5f8a3e',hash(x,y,3)<.3?.1:0):null;
+          return col('#8a7350',(dy<0?.03:-.05)+(hash(x,y,2)<.12?-.09:hash(x,y,4)<.08?.07:0));});
+        for(let k=0;k<9;k++){const x=cx-11+((hash(k,7,1)*22)|0),y=cy-3+((hash(k,7,2)*8)|0);pb.put(x,y,col(['#b8682a','#c9902e','#8a5a2a'][k%3],.05));}};   // fallen leaves
+      const basket=(pb,x,y,fill)=>{for(let b=0;b<4;b++)pb.ell(x,y-b,2.6-b*.1,(dx,dy,X,Y)=>col('#a37b4c',(dx>.3?-.22:dx<-.3?.06:0)+(((X+b)&1)?-.08:.04)));
+        pb.ell(x,y-4,2.3,(dx,dy,X,Y)=>col(fill[(hash(X,Y,5)*fill.length)|0],dy<-.2?.12:-.05));pb.put(x-2,y-4,col('#8a6238'));pb.put(x+2,y-4,col('#7a5230'));};
+      const mortar=(pb,x,y)=>{pb.cyl(x,y,2.4,3,(dx)=>col('#8f8a80',dx<-.3?.1:dx>.3?-.25:0),(dx,dy)=>dx*dx+dy*dy<.45?col('#4a3a2a'):col('#a9a49a'));};
+      const rack=(pb,x,y,w,items)=>{for(const[px,py]of[[x,y],[x+w,y-(w>>1)]]){for(let k=0;k<9;k++)pb.put(px,py-k,col('#6a4428',k>6?.12:0));pb.put(px-1,py-9,col('#6a4428'));pb.put(px+1,py-9,col('#5a3a22'));}
+        for(let i=0;i<=w;i++)pb.put(x+i,y-9-Math.round(i/2),col('#7a5233',.08));
+        for(let i=1;i<w;i+=2){const yy=y-8-Math.round(i/2),it=items[(i>>1)%items.length];
+          if(it==='f'){pb.put(x+i,yy,col('#c9d2dc'));pb.put(x+i,yy+1,col('#9aa6b8'));pb.put(x+i,yy+2,col('#7a8698'));}
+          else{pb.put(x+i,yy,col('#4a7a3a'));pb.put(x+i,yy+1,col('#5f8a3e'));pb.put(x+i,yy+2,col('#3f6a30',.05));}}};
+      const tent=(pb,x,y,hex,seed)=>{thatch(pb,x,y,5.5,11,hex,seed);for(const[dx,dy]of[[-1,-13],[1,-14],[0,-15],[2,-12]])pb.put(x+dx,y+dy,col('#5a3a22'));pb.put(x-1,y-2,col('#2a1d14'));pb.put(x,y-2,col('#2a1d14'));pb.put(x-1,y-3,col('#3a2a1e'));};
+      const bush=(pb,x,y,berry)=>{pb.ell(x,y+1,4.2,()=>col('#2f4a22'));for(let b=0;b<4;b++)pb.ell(x,y-b,4-b*.6,(dx,dy,X,Y)=>hash(X,Y,8+b)<.16?col(berry,(dy<0?.15:0)):col('#3f7a32',(dx<-.3?.1:dx>.3?-.2:0)+(dy<-.3?.08:0)+(hash(X,Y,6)<.15?.08:0)));};
+      const mat=(pb,x,y,w,hex)=>pb.diamond(x,y,w,(u,ww,X,Y)=>col(hex,(Math.min(u,ww,1-u,1-ww)<.12?-.22:0)+(hash(X,Y,3)<.12?-.08:0)));
+      const logs=(pb,x,y)=>{for(let k=0;k<3;k++)for(let i=0;i<5;i++){pb.put(x+i,y-k-Math.round(i/2),col('#7a4a2a',(k===2?.12:0)+(i===4?.1:0)));}pb.put(x+4,y-4,col('#c9a070'));};
+      for(let v=0;v<3;v++)add(0,I,1,mk1(48,(pb,cx,cy)=>{earth(pb,cx,cy);
+        if(v===0){tent(pb,cx+6,cy-3,'#8a6a48',70);basket(pb,cx-9,cy+1,['#8a5a2a','#6a4428','#a0703a']);basket(pb,cx+11,cy+4,['#5a3a22','#7a4a2a']);mortar(pb,cx-2,cy+5);
+          for(let k=0;k<5;k++)pb.put(cx-5+k,cy+8-((k*3)%2),col('#8a5a2a'));logs(pb,cx-12,cy-2);}
+        if(v===1){rack(pb,cx-10,cy-1,12,['f','f','h']);pb.ell(cx+6,cy+4,3,(dx,dy)=>col(dx*dx+dy*dy<.4?'#3a1e14':'#7a7268'));pb.put(cx+6,cy+3,[col('#c9602a'),col('#ff9a3a')]);pb.put(cx+7,cy+3,[col('#a8482a'),col('#ff7a2a')]);
+          basket(pb,cx+11,cy-2,['#c9d2dc','#9aa6b8']);mat(pb,cx-4,cy+6,4,'#b5543a');}
+        if(v===2){pb.ell(cx+5,cy-4,6,(dx,dy)=>dy<-.1?col('#7a5a3a',dx>.2?-.2:.05):null);for(let k=0;k<8;k++)pb.put(cx+k,cy-9+Math.round(k/2),col('#5a3a22'));   // bark lean-to
+          bush(pb,cx-9,cy-1,'#d8303a');bush(pb,cx+11,cy+3,'#5a3aa8');mat(pb,cx-1,cy+5,5.5,'#c9a070');basket(pb,cx+4,cy+7,['#d8303a','#e04a5a']);
+          for(let k=0;k<4;k++)pb.put(cx-3+k,cy+5,col(k%2?'#5a3aa8':'#d8303a'));}},
+        (cx,cy)=>({work:{k:'gather',v,at:[cx,cy]},em:v===1?[[cx+6,cy-2,'smoke']]:undefined,lights:v===1?[[cx+6,cy+2]]:undefined})));}
     ;yield;
     // 모닥불: a ring of big rounded grey stones round a charred pit with four crossed logs, on a packed-earth pad. The flame itself is
     // animated in campfire()
@@ -2143,8 +2171,24 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
           pb.put(x,y,col('#7a4a2a',t>len-1?.12:0));pb.put(x,y-1,col('#9a6238',.06));if(t<2.5)pb.put(x,y,col('#3a2014'));}}                          // logs, burnt at the inner ends
       front.forEach(stone);},(cx,cy)=>({em:[[cx,cy-18,'smoke']],lights:[[cx,cy-3],[cx,cy-8]]}));
     SP.parkE=[[],[],[]];
-    for(let v=0;v<2;v++)SP.parkE[0].push(mk1(42,(pb,cx,cy)=>{const st=[];for(let k=0;k<7;k++){const a=k/7*6.283+v;st.push([cx+Math.cos(a)*9,cy+Math.sin(a)*4.5,5+hash(k,v,3)*5]);}
-      st.sort((p,q)=>p[1]-q[1]);for(const[x,y,h]of st)pb.box({cx:Math.round(x),cy:Math.round(y),hw:1.5,h:Math.round(h),L:()=>col(STONE),R:()=>col(STONE,-.3),T:()=>col(STONE,.15)});}));
+    // 선돌: a tall rough menhir with cup marks and a spiral pecked into its lit face, ringed by smaller weathered standing stones on
+    // trodden grass; a flat offering stone in front with berries and flowers, a little stone oil lamp. Visitors and a crow are
+    // drawn by parkAnim ('menhir').
+    {const stoneP=(pb,x,y,h,w,seed,carve)=>{pb.ell(x+1,y+1,w+1.4,()=>col('#2a2a20',0,80));const lean=(hash(seed,1,3)-.5)*.12;
+        const bulge=.08+hash(seed,2,5)*.1;for(let r=0;r<h;r++){const q=r/h,cap=r>h-4?Math.sqrt(Math.max(0,1-((r-(h-4))/4)**2)):1,half=w*(1-.45*q*q+bulge*Math.sin(q*Math.PI))*cap,ox=Math.round(r*lean);
+          for(let dx=-Math.ceil(half);dx<=Math.ceil(half);dx++){if(Math.abs(dx)>half+.2)continue;const t=dx/Math.max(1,half),X=Math.round(x+dx+ox),Y=y-r;
+            let f=t<-.45?.14:t<.15?0:t<.55?-.16:-.3;if(r>=h-2&&Math.abs(t)<.6)f+=.1;if(hash(X,Y,seed)<.09)f-=.09;
+            const lich=hash(X,Y,seed+5)<.05&&r<h*.7;pb.put(X,Y,lich?col(hash(X,Y,2)<.5?'#8a9a5a':'#b8b06a'):col(r<2?'#8f8a80':'#a9a49a',f+(r<2?-.06:0)));}}
+        if(carve){for(const[dx,dy]of[[-1,-6],[1,-9],[-2,-11],[0,-14]])pb.put(Math.round(x+dx+(-dy)*lean),y+dy,col('#5a5650'));   // cup marks
+          for(let k=0;k<10;k++){const a=k*.75,rr=.5+k*.22;pb.put(Math.round(x-1+Math.cos(a)*rr+16*lean),Math.round(y-17+Math.sin(a)*rr),col('#6a665e'));}}};   // a pecked spiral
+      SP.parkE[0].push(mk1(52,(pb,cx,cy)=>{pb.ell(cx,cy+1,12.5,(dx,dy,x,y)=>{const r=dx*dx+dy*dy;return col('#8a7350',0,r<.35?120:r<.8?(hash(x,y,3)<.5?90:0):0);});   // trodden ring
+        const ring=[];for(let k=0;k<6;k++){const a=k/6*6.283+.4;ring.push([cx+Math.cos(a)*9.6,cy+Math.sin(a)*4.8,6+hash(k,9,3)*4,1.4+hash(k,9,4)*.8,40+k,false]);}
+        ring.push([cx,cy-1,23,3.2,31,true]);ring.sort((p,q)=>p[1]-q[1]);for(const[x,y,h,w,sd,cv]of ring)stoneP(pb,Math.round(x),Math.round(y),Math.round(h),w,sd,cv);
+        pb.box({cx:cx-1,cy:cy+5,hw:3.2,h:1,L:()=>col('#8f8a80'),R:()=>col('#8f8a80',-.3),T:()=>col('#b4afa4')});   // offering stone
+        for(const[dx,c2]of[[-2,'#c0303a'],[-1,'#d8404a'],[0,'#f2c140'],[1,'#ffffff'],[-3,'#3f8a3e']])pb.put(cx-1+dx,cy+4-(dx&1),col(c2));
+        pb.put(cx+5,cy+3,col('#7a7268'));pb.put(cx+6,cy+3,col('#5a5248'));pb.put(cx+7,cy+3,col('#7a7268'));pb.put(cx+6,cy+2,[col('#c9a070'),col('#ffd27a')]);   // stone oil lamp
+        for(let k=0;k<6;k++){const a=k*1.1+.3,x=Math.round(cx+Math.cos(a)*12),y=Math.round(cy+Math.sin(a)*6);pb.put(x,y,col('#4f8a3a'));pb.put(x,y-1,col('#5f9a44',.1));}},   // tufts
+        (cx,cy)=>({fx:'menhir',lights:[[cx+6,cy+2]]})));}
     SP.dolmen=mk2(72,(pb,cx,cy)=>{pb.box({cx,cy:cy-6,hw:4,h:9,L:rough(STONE,0),R:rough(STONE,-.25),T:rough(STONE,.1)});
       pb.box({cx:cx-10,cy:cy-1,hw:4,h:9,L:rough(STONE,0),R:rough(STONE,-.25),T:rough(STONE,.1)});pb.box({cx:cx+10,cy:cy-1,hw:4,h:9,L:rough(STONE,0),R:rough(STONE,-.25),T:rough(STONE,.1)});
       pb.box({cx,cy:cy-10,hw:17,h:4,L:rough('#9a958a',-.05),R:rough('#9a958a',-.3),T:(u,w,x,y)=>col('#9a958a',.12+(hash(x,y,4)<.15?-.1:0)+(hash(x,y,5)<.08?.1:0))});
@@ -2268,11 +2312,40 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         if(v!==1)for(let k=0;k<2;k++)pb.box({cx:cx+9+k*3,cy:cy+2-k,hw:1.2,h:1,L:()=>col('#8f8a80'),R:()=>col('#6f6a60'),T:()=>col('#a9a49a')});},
       (cx,cy)=>({em:[[cx-6,cy-10,'smoke']],lights:[[cx-6,cy-1]],work:{k:'forge',at:[cx+4,cy+5]}})));
     ;yield;
-    SP.well=mk1(42,(pb,cx,cy)=>{pb.cyl(cx,cy-1,4.5,3,side(STONE),(dx,dy)=>dx*dx+dy*dy>.55?col('#c9c4ba'):col(PAL.w1,-.2));posts(pb,[[cx-5,cy-1],[cx+5,cy-1]],9);
-      pb.line(cx-5,cy-9,cx+5,cy-9,col('#6a4428'));pb.roof(cx,cy-11,7,4,STRAW[0]);for(let i=0;i<3;i++)pb.put(cx+1,cy-8+i,col('#8a7a6a'));pb.put(cx+1,cy-5,col('#6a4428'));const TL=[];torch(pb,cx+9,cy+4,8,TL);pb.torches=TL;});
-    SP.parkE[1].push(mk1(52,(pb,cx,cy)=>{treeInto(pb,cx,cy+1,0,7,77);pb.box({cx:cx-6,cy:cy+3,hw:3,h:2,L:()=>col(STONE),R:()=>col(STONE,-.3),T:()=>col(STONE,.15)});
-      [['#e04a3a',-1],['#3a6fd0',0],['#f2c140',1]].forEach(([c2,dx])=>{pb.put(cx+dx,cy-3,col(c2));pb.put(cx+dx,cy-2,col(c2,-.2));});}));
+    SP.parkE[1].push(null);
     SP.parkE[1].push(mk1(48,(pb,cx,cy)=>{treeInto(pb,cx+5,cy-1,0,6,78);for(let k=0;k<4;k++)pb.ell(cx-6,cy+2-k*2,3.4-k*.7,dx=>col(STONE,dx>.2?-.25:.05));}));
+    // 우물 (bronze age): a curb of fitted stone blocks round dark water, on wet flagstones; two posts with a log windlass and coiled
+    // rope under a little thatch roof, a hollowed-log trough and two onggi jars; a torch at the back. The bucket going up and down
+    // and the woman drawing water are drawn by wellAnim.
+    SP.well=mk1(48,(pb,cx,cy)=>{pb.ell(cx,cy+1,12,(dx,dy,x,y)=>{const j=((x+(y>>1)*3)%5===0)||(y%3===0);return col(j?'#7a7468':'#a9a49a',(hash(x,y,3)<.25?-.12:0)+(dy<0?.03:-.04));});   // wet flagstones
+      pb.ell(cx,cy+2,6.4,()=>col('#2a2a28',0,90));
+      for(let b=0;b<5;b++)pb.ell(cx,cy-b,5.4,(dx,dy,x,y)=>{const blk=((x+(b%2)*2)>>1)%3===0;return col(blk?'#8f8a80':'#b4afa4',(dx<-.4?.1:dx>.35?-.26:0)+(b===4?.1:0)+(hash(x,b,5)<.15?-.08:0));});
+      pb.ell(cx,cy-5,5.4,(dx,dy)=>dx*dx+dy*dy>.5?col('#c9c4ba',dy<0?.06:-.04):[col('#2a4a6a',dx<-.2&&dy<0?.25:0),col('#3a6a9a')]);   // rim and water
+      posts(pb,[[cx-7,cy-2],[cx+7,cy-2]],15,'#6a4428');
+      for(let i=-6;i<=6;i++){pb.put(cx+i,cy-14,col('#8a6238',i<-4||i>4?-.1:.05));pb.put(cx+i,cy-13,col('#6a4428',-.05));}for(let i=-2;i<=2;i++)pb.put(cx+i,cy-14,col('#c9a45a',(i&1)?-.1:.05));   // windlass with coiled rope
+      pb.put(cx+7,cy-15,col('#5a3a22'));pb.put(cx+8,cy-15,col('#5a3a22'));pb.put(cx+9,cy-14,col('#5a3a22'));   // crank
+      pb.roof(cx,cy-17,9,5,STRAW[0]);
+      for(let k=-5;k<=5;k++){const y=cy+5+Math.round(k*.5);pb.put(cx-9+k*.0+k,y-0,col('#7a5232',k===-5||k===5?.1:0));pb.put(cx-9+k,y-1,col(k===-5||k===5?'#8a6238':'#3a6a9a'));}   // log trough with water
+      pots(pb,cx+7,cy+5,2,'#6a3e28');
+      const TL=[];torch(pb,cx-11,cy-1,9,TL);pb.torches=TL;},(cx,cy)=>({wellAt:[cx,cy-14],wellWater:[cx,cy-5]}));
+    // 당산나무: the old village zelkova - a thick gnarled trunk on spreading roots, three great limbs and a broad canopy of leaf clumps;
+    // a straw rope (금줄) with white paper strips round the trunk, a stone altar with a bowl of rice and fruit, a small cairn. The
+    // five-colour cloth strips flutter, villagers come to bow and a magpie visits (parkAnim 'dangsan').
+    {const canopy=(pb,blobs)=>{for(const[bx,by,r]of blobs)for(let y=Math.floor(by-r);y<=Math.ceil(by+r);y++)for(let x=Math.floor(bx-r);x<=Math.ceil(bx+r);x++){const dx=(x+.5-bx)/r,dy=(y+.5-by)/r,d=dx*dx+dy*dy;
+          const n=hash(x>>1,y>>1,17)*.35;if(d>1-n*.3)continue;const lt=-dx*.6-dy*.8,cl=hash(x>>1,y>>1,19)<.18;
+          pb.put(x,y,col(lt>.45?'#6fae4a':lt>0?'#4f8e3c':lt>-.5?'#3a7432':'#2a5a2a',(cl?.08:0)+(d>.8?-.08:0)+(hash(x,y,21)<.06?.12:0)));}};
+      SP.parkE[1][0]=mk1(68,(pb,cx,cy)=>{pb.ell(cx,cy+1,11,(dx,dy,x,y)=>col('#8a7350',0,(dx*dx+dy*dy<.5?110:hash(x,y,3)<.4?70:0)));
+        for(const[rx,len]of[[-1,6],[1,5],[-1,3]])for(let k=0;k<len;k++)pb.put(cx+rx*(2+k),cy+1-((k*2)%3===0?0:1)+(rx>0?1:0),col('#5a3e28',k>len-2?.1:0));   // roots
+        for(let r=0;r<16;r++){const half=3.4-r*.06+(r<2?1.2-r*.6:0);for(let dx=-Math.ceil(half);dx<=Math.ceil(half);dx++){if(Math.abs(dx)>half+.1)continue;const t=dx/half;
+            pb.put(cx+dx,cy-r,col(t<-.4?'#8a6a4a':t<.3?'#6a4a32':'#4a3222',((dx+r*3)%5===0?-.1:0)+(hash(dx,r,8)<.1?.08:0)));}}
+        const limb=(x0,y0,x1,y1,w)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n,ww=w*(1-i/n*.5);for(let d=-ww;d<=ww;d+=.5)pb.put(Math.round(x+d),Math.round(y),col(d<0?'#7a5a3e':'#4a3222'));}};
+        limb(cx-1,cy-14,cx-8,cy-27,1.6);limb(cx+1,cy-15,cx+7,cy-29,1.6);limb(cx,cy-15,cx,cy-33,1.4);
+        canopy(pb,[[cx,cy-42,9],[cx-8,cy-34,8.5],[cx+8,cy-35,8.5],[cx-3,cy-30,7],[cx+4,cy-29,7],[cx-11,cy-27,5],[cx+11,cy-28,5]]);
+        for(let dx=-4;dx<=4;dx++){pb.put(cx+dx,cy-7+(dx>2||dx<-2?1:0),col('#c9a45a',(dx&1)?-.12:.05));}for(const dx of[-3,0,3])for(let k=1;k<=2;k++)pb.put(cx+dx,cy-7+k+(dx!==0?1:0),col('#f6f2e4'));   // 금줄
+        pb.box({cx:cx-1,cy:cy+5,hw:3.4,h:2,L:()=>col('#8f8a80'),R:()=>col('#8f8a80',-.3),T:()=>col('#b4afa4')});pb.put(cx-2,cy+2,col('#f6f2e4'));pb.put(cx-1,cy+2,col('#e8e2d0'));pb.put(cx+1,cy+2,col('#d8303a'));pb.put(cx+2,cy+3,col('#f2a040'));   // altar
+        for(let k=0;k<4;k++)pb.ell(cx+10,cy+3-k*2,2.6-k*.55,dx=>col(STONE,dx>.2?-.25:.05+(k%2?.04:0)));},   // cairn
+        (cx,cy)=>({fx:'dangsan',cloth:[[cx-12,cy-26,'#e04a3a'],[cx-7,cy-23,'#3a6fd0'],[cx+6,cy-23,'#f2c140'],[cx+11,cy-25,'#ffffff'],[cx+2,cy-24,'#3fa04a']]}));}
+
     SP.mound=mk2(64,(pb,cx,cy)=>{dome(pb,cx,cy-2,24,14,PAL.g1,true);
       pb.box({cx:cx-10,cy:cy+5,hw:3,h:5,L:(a,b)=>a>1&&a<3.5&&b<3.6?col('#2a2420'):col(STONE),R:()=>col(STONE,-.3),T:()=>col(STONE,.15)});
       [[cx-19,cy+6],[cx-3,cy+12]].forEach(([x,y])=>pb.box({cx:x,cy:y,hw:1.5,h:5,L:()=>col('#b9b4aa'),R:()=>col('#b9b4aa',-.3),T:()=>col('#d9d4ca')}));treeInto(pb,cx+23,cy-2,1,4,911);
@@ -2983,7 +3056,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       for(const[u,v]of[[.9,.985],[.985,.9]]){const[x,y]=A(u,v);pb.box({cx:x,cy:y,hw:1.6,h:7,L:(a2,b2)=>col('#a8503a',(b2|0)%2?-.08:0),R:()=>col('#a8503a',-.28),T:()=>col('#c8c0b0')});gaslamp(pb,x,y-7,L);}
       for(const[u,v]of[[.44,.18],[.56,.82],[.18,.56],[.82,.44]]){const[x,y]=A(u,v);gaslamp(pb,x,y,L);}
       {let[x,y]=A(.36,.62);pbench(pb,x,y,1);[x,y]=A(.64,.38);pbench(pb,x,y,-1);[x,y]=A(.62,.64);pbench(pb,x,y,-1);[x,y]=A(.38,.36);pbench(pb,x,y,1);[x,y]=A(.42,.66);bin(pb,x,y);}
-      SP.bigPark.push(mk(pb,-32,32-H,true,{lights:L,fx:'big0'}));}
+      SP.bigPark.push(mk(pb,-32,32-H,true,{lights:L,fx:'big0',lawn:1}));}
     ;yield;
     // ---- present ----
     {const H=92,pb=new PB(64,H),L=[],A=A2(H),P=(x,y,c)=>pb.put(x,y,c);
@@ -3192,7 +3265,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       // lamps and bollards along the forecourt
       {for(const[u,v]of[[.36,.92],[.6,.92],[.98,.5]]){const[x,y]=A(u,v);lamp(pb,x,y,L);}
        for(let k=0;k<4;k++){const[x,y]=A(.38+k*.06,.97);bollard(pb,x,y);}}
-      SP.policeB.push(mk(pb,-32,32-H,true,{siren:[A(.6,.3)[0],A(.6,.3)[1]-21],lights:L}));}
+      SP.policeB.push(mk(pb,-32,32-H,true,{siren:[A(.6,.3)[0],A(.6,.3)[1]-21],lights:L,lawn:1}));}
      // ---------------- fire, modern ----------------
      {const H=78,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),s=7401,BR='#b0442f',trim='#f2efe8';
       const bk=(t,a,z)=>col(BR,t+((z%2===0&&((a|0)+((z%4)?0:2))%4===0)?-.15:0));
@@ -3239,7 +3312,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
        for(let k=0;k<14;k++){const[hx,hy]=A(.79+k*.012,.62+Math.sin(k*.7)*.05);P(hx,hy,col('#e8e4dc'));}
        for(const[u,v]of[[.04,.56],[.74,.96]]){const[lx,ly]=A(u,v);lamp(pb,lx,ly,L);}
        [x,y]=A(.04,.86);dkEll(pb,x+1,y+1,4,-.28);treeInto(pb,x,y,0,4,7411);}
-      SP.fireB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L}));}
+      SP.fireB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L,lawn:1}));}
      ;yield;
      // ---------------- police, future ----------------
      {const H=80,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),PB2='#4a8cff';
@@ -3265,7 +3338,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       {const[x,y]=A(.95,.55);pb.cyl(x,y,1.5,14,(dx,b)=>b%4<1?neon(PB2):col(CPK,dx<0?.1:-.2),()=>neon(HRED));L.push([x,y-14]);}
       {const[x,y]=A(.3,.75);pb.cyl(x,y,3,2,()=>col('#3a3f56'),()=>neon(PB2,-.1));glyph(pb,x-3,y-12,7,8,PB2,7511);}
       {const[x,y]=A(.08,.9);dkEll(pb,x+1,y+1,4,-.3);treeInto(pb,x,y,0,4,7512);}
-      SP.policeB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L}));}
+      SP.policeB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L,lawn:1}));}
      // ---------------- fire, future ----------------
      {const H=84,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c);
       pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.025)return neon(NEON,-.1);
@@ -3292,7 +3365,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
        P(x+7,y-2,neon('#4a7aff'));P(x+8,y-2,neon(HRED));
        [x,y]=A(.5,.72);pb.cyl(x,y,1.5,6,(dx)=>col('#e04a3a',dx>.2?-.25:0),()=>neon(YEL));
        [x,y]=A(.04,.86);dkEll(pb,x+1,y+1,4,-.3);treeInto(pb,x,y,0,4,7611);}
-      SP.fireB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L}));}
+      SP.fireB.push(mk(pb,-32,32-H,true,{siren:pb._siren,lights:L,lawn:1}));}
      ;yield;
      // 2×2 hospitals from the modern age. SP.hospB [0] 적십자 병원 [1] 종합병원 [2] 메디컬 센터.
      // [0] a cream-brick three-storey hospital with a pillared entrance porch and a pediment carrying the red cross, cornices and sills,
@@ -3340,7 +3413,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         let[x,y]=A(.3,.82);bench(pb,x,y);[x,y]=A(.7,.84);bench(pb,x-3,y);
         for(const[u,v]of[[.4,.97],[.6,.97],[.42,.66],[.58,.66]]){[x,y]=A(u,v);gas(pb,x,y,L);}
         [x,y]=A(.62,.5);amb(pb,x,y,'#f2efe8');}
-       SP.hospB.push(mk(pb,-32,32-H,true,{lights:L}));}
+       SP.hospB.push(mk(pb,-32,32-H,true,{lights:L,lawn:1}));}
       ;yield;
       // ---------------- 종합병원 (present) ----------------
       {const H=86,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),s=7801;
@@ -3369,7 +3442,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
        {for(const[u,v,c]of[[.66,.7,'#3a5a8a'],[.66,.81,'#c8ccd2'],[.82,.81,'#8a2a2a']]){const[x,y]=A(u,v);dkEll(pb,x+3.5,y+2,3.5,-.35);miniCar(pb,x,y,c);}}
        {const tr=(u,v,t,sz,sd)=>{const[x,y]=A(u,v);dkEll(pb,x+1,y+1,sz,-.28);treeInto(pb,x,y,t,sz,sd);};tr(.08,.62,0,5,7811);tr(.2,.9,0,4,7812);tr(.06,.88,1,4,7813);
         let[x,y]=A(.24,.66);bench(pb,x,y);for(const[u,v]of[[.44,.96],[.5,.6],[.98,.5]]){[x,y]=A(u,v);lamp(pb,x,y,L);}}
-       SP.hospB.push(mk(pb,-32,32-H,true,{lights:L,blink:[[pb._blink[0],pb._blink[1],'#ff4a4a']]}));}
+       SP.hospB.push(mk(pb,-32,32-H,true,{lights:L,lawn:1,blink:[[pb._blink[0],pb._blink[1],'#ff4a4a']]}));}
       // ---------------- 메디컬 센터 (future) ----------------
       {const H=92,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),MINT='#5ff2b0';
        pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.025)return neon(NEON,-.1);
@@ -3385,7 +3458,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         glyph(pb,x+15,y+7-12,3,8,MINT,7905);const[gx,gy]=A(.24,.2);for(let k=0;k<5;k++)for(let j=0;j<3;j++)P(gx-2+k,gy-h-1+j,col(LEAF,hash(k,j,3)<.3?.15:0));L.push([x+10,y+3]);}
        for(const[u,v]of[[.6,.58],[.82,.58],[.6,.86]]){const[x,y]=A(u,v);hover(pb,x,y,'#f4f7fa',['#ff4a6a','#ff4a6a'],MINT);P(x+2,y-3,neon('#ff4a6a'));}
        {const[x,y]=A(.1,.86);dkEll(pb,x+1,y+1,4,-.3);treeInto(pb,x,y,0,4,7911);const[x2,y2]=A(.22,.62);dkEll(pb,x2+1,y2+1,3,-.3);treeInto(pb,x2,y2,0,3,7912);}
-       SP.hospB.push(mk(pb,-32,32-H,true,{lights:L,blink:[[pb._blink[0],pb._blink[1],'#ff4a6a']]}));}}
+       SP.hospB.push(mk(pb,-32,32-H,true,{lights:L,lawn:1,blink:[[pb._blink[0],pb._blink[1],'#ff4a6a']]}));}}
     ;yield;
     // supporter pack decorations, 2×2. SP.supB[0] 황금 기념탑 광장: a round plaza paved in rings and rays with a gold inlay, a red
     //   carpet up from the front corner, clipped hedges along the back, flower beds, benches and lamps, two purple supporter banners,
@@ -3397,7 +3470,6 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
      // ---- golden monument plaza ----
      {const H=124,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),G='#e8b830',GD='#b8861a',GL='#ffe27a',MB='#ece6da',MS='#c9c0ae';
       pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v),d=Math.hypot(u-.5,v-.5),a=Math.atan2(v-.5,u-.5);
-        if(e<.025)return col('#a8a090',hash(x,y,2)<.2?-.06:.04);
         if(u+v>1.02&&Math.abs(u-v)<.055)return col(Math.abs(Math.abs(u-v)-.05)<.01?'#d9a43a':'#b8302a',(hash(x,y,5)<.1?-.06:0)+(((x+y)>>1)%2?.03:0));   // red carpet with gold edging
         if(d<.43){if(Math.abs(d-.4)<.012)return col(G,.1);if(Math.abs(d-.385)<.008)return col(GD);
           const ring=Math.floor(d*28),ray=Math.floor((a+Math.PI)/(Math.PI*2)*16);return col((ring+ray)%2?MB:'#ddd5c4',(hash(x,y,4)<.08?-.06:0)+(d<.2?.04:0));}   // paved rings and rays
@@ -3428,14 +3500,13 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       for(let y=sy-9;y<=sy+8;y++)for(let x=cx-9;x<=cx+9;x++){if(!inS(x+.5,y+.5))continue;const edge=!inS(x-.5,y+.5)||!inS(x+1.5,y+.5)||!inS(x+.5,y-.5)||!inS(x+.5,y+1.5);
         P(x,y,edge?[col(GD,-.05),col('#ffd040')]:[col(x<cx?'#fff0a0':x===cx?'#ffe27a':'#f2c140',(y<sy?.08:0)),col('#fff6c0')]);}
       P(cx,sy,[col('#ffffff'),col('#ffffff')]);L.push([cx,sy]);
-      SP.supB.push(mk(pb,-32,32-H,true,{lights:L,supfx:0,star:[cx,sy]}));}
+      SP.supB.push(mk(pb,-32,32-H,true,{lights:L,supfx:0,star:[cx,sy],lawn:1}));}
      // ---- 2x2 clock tower (꾸미기 ★ 시계탑): a paved square with lawns, lamps and benches; a rusticated base with an arched door,
      // a tall sandstone shaft with pilasters and lancet windows, a clock stage with a big round face on each side (the hands are drawn
      // live from the game clock, see clockAnim), an open belfry with a gold bell, corner pinnacles and a slate spire with a gold finial
      SP.bigD={};
      {const H=150,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),ST='#e2d6bc',SS='#b8a888',SA='#d8b878',GD='#d8a838',GL='#ffe08a',SL='#3e5e78';
       pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v),d=Math.hypot(u-.5,v-.5);
-        if(e<.025)return col('#a8a090',hash(x,y,2)<.2?-.06:.04);                                                                  // kerb
         if((u<.24&&v>.62)||(v<.24&&u>.62))return col('#5aa046',(Math.floor((u-v)*14)%2?.05:-.03)+(hash(x,y,9)<.06?.1:0));         // lawns in the side corners
         if(d>.36&&d<.39)return col('#9a8e78');                                                                                   // a ring of darker setts
         const cb=(Math.floor(u*22)+Math.floor(v*22))%2;return col(d<.36?'#d8d0c0':'#c8bfae',(cb?-.04:.03)+(hash(x,y,4)<.08?-.05:0));});   // cobbles
@@ -3485,7 +3556,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       pb.roof(cx,cy,9.5,30,SL);
       for(const[x,y]of[[cx-4,cy-8],[cx+4,cy-8]]){P(x,y,col(SA,.1));P(x,y-1,col(SA,.1));P(x+(x<cx?1:-1),y-1,[col('#2a303c'),col('#ffd27a')]);}
       const top=Math.round(cy-30);for(let k=1;k<=7;k++)P(cx,top-k,col(GD,k%2?.1:-.08));P(cx-1,top-3,col(GD));P(cx+1,top-3,col(GD,-.15));P(cx,top-8,col(GL,.2));P(cx-1,top-5,col(GL));P(cx+1,top-5,col(GD));
-      const sp=mk(pb,-32,32-H,true,{lights:L});sp.clk={faces,bell:bellAt,fr};SP.bigD[10]=sp;}
+      const sp=mk(pb,-32,32-H,true,{lights:L,lawn:1});sp.clk={faces,bell:bellAt,fr};SP.bigD[10]=sp;}
      // ---- 2x2 decorate pieces (꾸미기): fountain, statue, pavilion, playground. Their moving parts (water, torch, pigeons,
      // people, swings) are drawn live by bigDecoAnim from the anchor points kept in sp.bd ----
      const lampP=(pb,x,y,L,h=13)=>{dkEll(pb,x,y+1,2,-.2);for(let k=0;k<h;k++)pb.put(x,y-k,col('#2a2e36',k>h-2?.15:k<2?-.1:0));
@@ -3495,7 +3566,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
      const lawnC=(u,v,x,y)=>col('#5aa046',(Math.floor((u-v)*14)%2?.05:-.03)+(hash(x,y,9)<.06?.1:0));
      // fountain: a round two-tier fountain in a paved circle, lawns and flower beds in the corners, lamps and benches
      {const H=84,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),ST='#dcd4c4';
-      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v),d=Math.hypot(u-.5,v-.5),a=Math.atan2(v-.5,u-.5);if(e<.025)return col('#a8a090',hash(x,y,2)<.2?-.06:.04);
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v),d=Math.hypot(u-.5,v-.5),a=Math.atan2(v-.5,u-.5);
         if(d>.47)return lawnC(u,v,x,y);if(d>.45)return col('#9a8e78');const ring=Math.floor(d*30),ray=Math.floor((a+Math.PI)/(Math.PI*2)*20);return col((ring+ray)%2?'#d8d0c0':'#c8bfae',hash(x,y,4)<.08?-.05:0);});
       for(const[u,v]of[[.07,.93],[.93,.07]]){const[x,y]=A(u,v);bedP(pb,x,y,6,['#e04a6a','#f2c140','#ffffff','#8a5ac0']);}
       for(const[u,v]of[[.06,.06]]){const[x,y]=A(u,v);bedP(pb,x,y+2,5,['#ff8a3a','#f2c140','#ffffff']);}
@@ -3510,19 +3581,21 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       pb.ell(cx,cy-11,9.5,(dx,dy)=>col(ST,(dx<-.4?.08:dx<.3?-.02:-.18)));pb.ell(cx,cy-12,9,(dx,dy)=>col(ST,dy<0?-.05:.06));pb.ell(cx,cy-12.5,7.8,water('#3a90d0'));
       pb.cyl(cx,cy-12,1.8,6,(dx)=>col(ST,dx<-.2?.08:-.18),()=>col(ST,.1));pb.ell(cx,cy-18,4.8,(dx,dy)=>col(ST,dy<0?-.04:.08));pb.ell(cx,cy-18.5,3.8,water('#4aa0e0'));
       pb.cyl(cx,cy-18,.9,3,()=>col(ST,.05),()=>col(ST,.15));
-      const sp=mk(pb,-32,32-H,true,{lights:L});sp.bd={k:'fount',c:[cx,cy],tops:[[cx,cy-21,1],[cx,cy-18.5,4.2],[cx,cy-12.5,8.4]],r1:19.5};SP.bigD[8]=sp;}
+      const sp=mk(pb,-32,32-H,true,{lights:L,lawn:1});sp.bd={k:'fount',c:[cx,cy],tops:[[cx,cy-21,1],[cx,cy-18.5,4.2],[cx,cy-12.5,8.4]],r1:19.5};SP.bigD[8]=sp;}
      // statue: a bronze figure raising a torch on a tall granite pedestal, on steps in a paved square with hedges, lamps and benches
      {const H=118,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),GR='#a8a39a',BR='#7a6038',HI='#c9a66a',MID='#9a7a4a',PAT='#5f8a78';
-      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.025)return col('#a8a090',hash(x,y,2)<.2?-.06:.04);if(e<.09)return lawnC(u,v,x,y);
-        if(e<.11)return col('#9a8e78');return col(((Math.floor(u*16)+Math.floor(v*16))%2)?'#d4ccbc':'#c6bdac',hash(x,y,4)<.08?-.05:0);});
-      for(let k=0;k<=40;k++){for(const[u,v]of[[k/40,.035],[.035,k/40]]){if(u>.95||v>.95)continue;const[x,y]=A(u,v);for(let h=0;h<4;h++)P(x,y-h,col('#2f7a32',(h===3?.15:0)+(hash(x,h,7)<.25?.08:0)));}}
-      for(const[u,v]of[[.14,.86],[.86,.14]]){const[x,y]=A(u,v);bedP(pb,x,y,6,['#e04a3a','#f2c140','#ffffff']);}
-      for(const[u,v]of[[.2,.6],[.6,.2],[.9,.68],[.68,.9]]){const[x,y]=A(u,v);lampP(pb,x,y,L,14);}
-      {const[x,y]=A(.38,.9);benchP(pb,x,y,1);}{const[x,y]=A(.9,.38);benchP(pb,x-4,y+2,-1);}
-      const[cx,cy0]=A(.5,.5);let cy=cy0;ao(pb,cx-17,cy,17,17,1);
-      pb.box({cx,cy,hw:17,h:2,L:()=>col(GR,-.02),R:()=>col(GR,-.3),T:(u,v)=>col('#bdb6a6',Math.min(u,v,1-u,1-v)<.05?.06:0)});cy-=2;
-      pb.box({cx,cy,hw:14,h:2,L:()=>col(GR,.03),R:()=>col(GR,-.27),T:()=>col('#c4bdae')});cy-=2;
-      pb.box({cx,cy,hw:11,h:2,L:()=>col(GR,.06),R:()=>col(GR,-.24),T:()=>col('#c9c3b5')});cy-=2;
+      // a paved square with a stone kerb; the lawn round it is the map's own grass
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.07)return lawnC(u,v,x,y);
+        if(e<.085)return col('#a89c86',hash(x,y,2)<.2?-.06:.04);const d=Math.hypot(u-.5,v-.5);
+        if(Math.abs(d-.3)<.012)return col('#9a8e78');return col(((Math.floor(u*16)+Math.floor(v*16))%2)?'#d4ccbc':'#c6bdac',(hash(x,y,4)<.08?-.05:0)+(d<.3?.03:0));});
+      // clipped box hedges along the two back edges, flower beds in the side corners
+      for(let k=2;k<=36;k++){for(const[u,v]of[[k/40,.04],[.04,k/40]]){const[x,y]=A(u,v);for(let h=0;h<5;h++)for(const dx of[0,1])P(x+dx,y-h,col('#2f7a32',(h===4?.18:h===0?-.15:0)+(dx?-.08:0)+(hash(x+dx,h,7)<.2?.07:0)));}}
+      for(const[u,v]of[[.12,.88],[.88,.12]]){const[x,y]=A(u,v);bedP(pb,x,y,6,['#e04a3a','#f2c140','#ffffff']);}
+      for(const[u,v]of[[.22,.5],[.5,.22]]){const[x,y]=A(u,v);lampP(pb,x,y,L,14);}   // the two lamps behind the steps
+      const[cx,cy0]=A(.5,.5);let cy=cy0;ao(pb,cx-14,cy,14,14,1);
+      pb.box({cx,cy,hw:14,h:2,L:()=>col(GR,-.02),R:()=>col(GR,-.3),T:(u,v)=>col('#bdb6a6',Math.min(u,v,1-u,1-v)<.05?.06:0)});cy-=2;
+      pb.box({cx,cy,hw:11.5,h:2,L:()=>col(GR,.03),R:()=>col(GR,-.27),T:()=>col('#c4bdae')});cy-=2;
+      pb.box({cx,cy,hw:9.5,h:2,L:()=>col(GR,.06),R:()=>col(GR,-.24),T:()=>col('#c9c3b5')});cy-=2;
       pb.box({cx,cy,hw:8,h:20,L:(a,b)=>{if(a>2&&a<6&&b>6&&b<12){const edge=a<2.6||a>5.4||b<6.6||b>11.4;return edge?col('#c9a050',.1):((b*2|0)%2&&(a*2|0)%3)?col('#d9b060',.15):col('#5a4a32');}
           return col(GR,.04+((b|0)===19?.12:(b|0)===1?-.06:0)+(((b|0)%5===0)?-.04:0));},R:(a,b)=>col(GR,-.26+((b|0)===19?.08:0)+(Math.abs(a-4)<1.6&&b>8&&b<13?-.08:0)),T:()=>col(GR,.16)});
       cy-=20;pb.box({cx,cy,hw:9.5,h:2,L:(a,b)=>col(GR,b>=1?.16:.04),R:(a,b)=>col(GR,b>=1?-.12:-.24),T:()=>col(GR,.22)});cy-=2;
@@ -3531,22 +3604,26 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       for(let r=0;r<W2.length;r++){const w=W2[r];for(let dx=-Math.ceil(w);dx<=Math.ceil(w);dx++){if(Math.abs(dx)>w+.2)continue;const t=dx/Math.max(1,w);
           P(cx+dx,y0-r,col(t<-.55?HI:t<-.05?MID:t<.55?'#7a6038':'#5f4a2a',(r<13&&((dx+r*2)%4===0)?-.1:0)+(r===13?-.18:0)+(r<2?-.06:0)));}}
       for(let r=21;r<24;r++)for(let dx=-1;dx<=1;dx++)P(cx+dx,y0-r,col(dx<0?HI:dx>0?BR:MID));   // neck
-      pb.ell(cx,y0-25.5,2.6,(dx,dy)=>col(dx<-.3?'#c9a66a':dx<.3?MID:BR,dy<-.4?-.15:0));for(let dx=-2;dx<=2;dx++)P(cx+dx,y0-28,col('#5a4630',dx>0?-.1:0));P(cx-1,y0-29,col('#5a4630'));P(cx+1,y0-29,col('#4a3a24'));
+      pb.ell(cx,y0-25.5,2.6,(dx,dy)=>col(dx<-.3?'#c9a66a':dx<.3?MID:BR,dy<-.4?-.15:0));for(let dx=-2;dx<=2;dx++)P(cx+dx,y0-28,col('#5a4630',dx>0?-.1:0));for(let dx=-1;dx<=1;dx++)P(cx+dx,y0-29,col('#4a3a24',dx<0?.08:0));P(cx+2,y0-27,col('#4a3a24'));   // short rounded hair
       for(let k=0;k<10;k++){const x=cx+4+(k>5?1:0)+(k>8?1:0);P(x,y0-17-k,col(BR,.1));P(x+1,y0-17-k,col('#4a3a24'));}   // raised arm
       const tx=cx+6,ty=y0-30;for(let k=0;k<12;k++){const an=k/12*Math.PI*2;P(Math.round(tx+Math.cos(an)*2.4),Math.round(ty+Math.sin(an)*2.4),col(k%2?'#6a8a3a':'#8aa84a',Math.sin(an)<0?.1:-.1));}   // laurel wreath
       for(let k=0;k<4;k++){P(cx-5,y0-14-k,col(HI,-.05));}for(let j=0;j<6;j++)P(cx-6,y0-10-j,col('#e8dcc0',j===0||j===5?-.15:0));P(cx-7,y0-10,col('#c9b890'));P(cx-7,y0-15,col('#c9b890'));   // scroll
       for(const[dx,dy]of[[-2,-3],[2,-7],[-3,-9],[1,-14],[0,-20],[3,-2]])P(cx+dx,y0+dy,col(PAT,.1));
-      const sp=mk(pb,-32,32-H,true,{lights:L});sp.bd={k:'statue',torch:[tx,ty],base:[cx,cy0-6],ped:[cx,y0-1]};SP.bigD[9]=sp;}
+      for(const[u,v]of[[.2,.8],[.8,.2]]){const[x,y]=A(u,v);lampP(pb,x,y,L,14);}   // two at the side corners (not in front of the statue), and benches facing it
+      {const[x,y]=A(.3,.84);benchP(pb,x,y,1);}{const[x,y]=A(.84,.3);benchP(pb,x-4,y+2,-1);}
+      const sp=mk(pb,-32,32-H,true,{lights:L,lawn:1});sp.bd={k:'statue',torch:[tx,ty],base:[cx,cy0-6],ped:[cx,y0-1]};SP.bigD[9]=sp;}
      // pavilion (정자): a wooden pavilion with red pillars and an upturned tiled roof on a stone base, a lotus pond with stepping
      // stones, a pine and garden rocks
      {const H=100,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),WD='#8a4a2a',RD='#b03a2a',GW='#4a5058',STN='#b8b0a0';
-      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.02)return col('#7a8a5a');
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);
         const dp=Math.hypot((u-.8)/.17,(v-.62)/.2);if(dp<1)return[col('#3f7fb0',(dp>.85?-.15:0)+(Math.sin((u+v)*60)>.8?.12:0)),col('#4a90c0')];if(dp<1.12)return col('#8a8070',hash(x,y,5)<.3?.08:0);   // pond
         return lawnC(u,v,x,y);});
       for(let k=0;k<5;k++){const[x,y]=A(.55+k*.08,.95-k*.02);pb.ell(x,y,2,(dx,dy)=>col('#c8c0b0',dy<0?.06:-.12));}   // stepping stones
       for(const[u,v,s]of[[.76,.56,1],[.86,.66,0],[.8,.72,1],[.9,.58,0]]){const[x,y]=A(u,v);for(let i=-1;i<=1;i++)P(x+i,y,col('#3f8a3e',i?0:.1));if(s){P(x,y-1,col('#ff9ac0'));P(x,y-2,col('#ffd0e0'));}}   // lotus
-      {const[x,y]=A(.12,.88);dkEll(pb,x+2,y+2,7,-.25);for(let k=0;k<12;k++)P(x+(k>8?1:0),y-k,col('#5a3a22',k%3?0:-.1));
-        for(const[dx,dy,r]of[[-4,-12,5],[3,-14,5],[0,-18,4.5],[-2,-22,3.5],[4,-9,4]])pb.ell(x+dx,y+dy,r,(ex,ey,X,Y)=>col('#2f6a3a',(ey<-.2?.12:ey>.4?-.15:0)+(hash(X,Y,6)<.15?.08:0)));}   // pine
+      {const[x,y]=A(.17,.8);dkEll(pb,x+2,y+1,6,-.28);for(let k=0;k<5;k++){P(x,y-k,col('#5a3a22',k%2?0:-.1));P(x+1,y-k,col('#4a2e18'));}
+        for(const[r,yb,h]of[[8,-3,7],[6.6,-8,6],[5.2,-12,5],[3.8,-16,4],[2.4,-19,3]])for(let k=0;k<=h;k++){const w=r*k/h+.4,yy=y+yb-h+k;
+          for(let i=-Math.ceil(w);i<=Math.ceil(w);i++){if(Math.abs(i)>w)continue;const t=i/Math.max(1,w);P(x+i,yy,col(t<-.4?'#3f8a4a':t<.3?'#2f6a3a':'#22503a',(k===h?-.14:0)+(k===0?.08:0)+(hash(x+i,yy,6)<.12?.07:0)));}}
+        P(x,y-23,col('#3f8a4a',.1));}   // pine
       for(const[u,v,r]of[[.9,.88,3],[.94,.8,2],[.6,.94,2.5]]){const[x,y]=A(u,v);pb.ell(x,y-1,r,(dx,dy)=>col('#9a9488',dy<-.2?.14:dx>.3?-.2:0));}
       const[cx,cy0]=A(.4,.4);let cy=cy0;ao(pb,cx-15,cy,15,15,1);
       pb.box({cx,cy,hw:15,h:3,L:(a,b)=>col(STN,(((a|0)+(b|0)*2)%5===0)?-.08:0),R:()=>col(STN,-.28),T:()=>col('#c9b48a')});cy-=3;
@@ -3561,10 +3638,10 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       {const[x,y]=[cx,cy+8.5];P(x,y+1,col(GW,-.25));}
       const top=Math.round(cy-14);for(let k=-3;k<=3;k++)P(cx+k,top,col('#2e3238'));P(cx-4,top-1,col('#2e3238'));P(cx+4,top-1,col('#2e3238'));
       for(const[x,y]of[[cx-10,cy+6],[cx+10,cy+6]]){P(x,y,col('#3a2a1a'));P(x,y+1,[col('#e8c8a0'),col('#ffd27a')]);P(x,y+2,[col('#c0392b'),col('#ff7a5a')]);P(x,y+3,col('#f2c84a'));L.push([x,y+2]);}   // hanging lanterns
-      const sp=mk(pb,-32,32-H,true,{lights:L});sp.bd={k:'jeong',floor:[cx,cy0-4],pond:A(.8,.62)};SP.bigD[11]=sp;}
+      const sp=mk(pb,-32,32-H,true,{lights:L,lawn:1});sp.bd={k:'jeong',floor:[cx,cy0-4],pond:A(.8,.62)};SP.bigD[11]=sp;}
      // playground: a red-roofed slide tower with a yellow slide, a blue swing frame, a seesaw, a sandpit, soft surfacing, benches
      {const H=82,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),B='#3a7dd8',Y='#f2c84a',R='#e0503a';
-      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.03)return col('#e8e4dc',hash(x,y,2)<.2?-.06:0);if(e<.07)return lawnC(u,v,x,y);
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.07)return lawnC(u,v,x,y);
         if(Math.hypot((u-.74)/.17,(v-.74)/.17)<1)return col('#e8d098',(hash(x,y,3)<.15?-.06:0)+(hash(x,y,4)<.05?.08:0));   // sandpit
         return col(((Math.floor(u*8)+Math.floor(v*8))%2)?'#d8705a':'#4fa86a',hash(x,y,5)<.06?-.05:0);});   // soft tiles
       {const[x,y]=A(.74,.74);for(let k=0;k<=40;k++){const a=k/40*Math.PI*2,X=Math.round(x+Math.cos(a)*10.5),Y=Math.round(y+Math.sin(a)*5.3);P(X,Y,col('#a8703f',Math.sin(a)>0?.1:-.1));P(X,Y-1,col('#c08a50'));}
@@ -3583,7 +3660,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       for(let s=-9;s<=9;s+=.5)P(Math.round(wx+s),Math.round(wy+s/2)-14,col(B,.12));
       // seesaw pivot
       const[ssx,ssy]=A(.32,.72);for(let k=0;k<3;k++){P(ssx,ssy-k,col(R,-.1));P(ssx+1,ssy-k,col(R,-.3));}
-      const sp=mk(pb,-32,32-H,true,{lights:L});sp.bd={k:'play',slide:[sx+4,sy-7,sx+17,sy+3.5],swing:[wx,wy-14],see:[ssx,ssy-3],sand:A(.74,.74),tower:[sx,sy-9]};SP.bigD[12]=sp;}
+      const sp=mk(pb,-32,32-H,true,{lights:L,lawn:1});sp.bd={k:'play',slide:[sx+4,sy-7,sx+17,sy+3.5],swing:[wx,wy-14],see:[ssx,ssy-3],sand:A(.74,.74),tower:[sx,sy-9]};SP.bigD[12]=sp;}
      // a balloon envelope: rows of whole pixels mirrored about the centre (so both sides step the same), a round crown that
      // tapers smoothly to the throat, gores that widen toward the middle but never shrink to slivers at the rim, light from the
      // upper left, a soft highlight, thin seams and a dark outline all the way round. Returns each row's half width.
@@ -3598,7 +3675,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
        return half;};
      // ---- balloon field ----
      {const H=70,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c);
-      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);if(e<.025)return col('#7a5a3a',hash(x,y,2)<.2?-.06:.04);
+      pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);
         if(Math.abs(u-.62)<.03&&v>.62||Math.abs(v-.62)<.03&&u>.62)return col('#d8c8a0',hash(x,y,3)<.25?-.1:.04);   // gravel paths
         return col('#5aa046',(Math.floor((u+v)*16)%2?.06:-.03)+(hash(x,y,9)<.06?.1:0));});
       // a low picket fence round the front, flower patches
@@ -3612,7 +3689,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       {const[x,y]=A(.55,.55);dkEll(pb,x,y+2,15,-.25);pb.ell(x,y,13,(dx,dy,X,Y)=>{const r=dx*dx+dy*dy;return r>.82?col('#6a4a2c',dy>0?-.1:.1):col('#a8865a',((((X-Y)>>1)&3)===0?-.1:.02)+(hash(X,Y,4)<.08?-.08:0));});
         for(let i=-13;i<=13;i++)P(x+i,y+Math.round(Math.sqrt(Math.max(0,1-(i/13)**2))*6.5)+1,col('#5a3a22'));
         for(const[dx,dy]of[[-11,0],[11,0],[0,-5],[0,6]]){P(x+dx,y+dy,col('#3a2a1a'));P(x+dx,y+dy-1,col('#7a7a80'));}}
-      SP.supB.push(mk(pb,-32,32-H,true,{lights:L,supfx:1,deck:A(.55,.55)}));
+      SP.supB.push(mk(pb,-32,32-H,true,{lights:L,supfx:1,deck:A(.55,.55),lawn:1}));
       // the big balloon (anchored at the same spot so it lines up with the deck)
       for(const ropes of[1,0]){const HB=120,b=new PB(64,HB),B=A2(HB),[dx0,dy0]=B(.55,.55),bx=dx0,basketY=dy0-13,top=basketY-50,P2=(x,y,c)=>b.put(x,y,c);
         if(ropes)for(const[px,py]of[[-11,0],[11,0]]){const ex=px<0?-4:3,n=Math.hypot(px-ex,basketY-dy0);for(let k=0;k<=n;k+=.5){const f=k/n;P2(Math.round(dx0+px+(ex-px)*f),Math.round(dy0+py-1+(basketY+1-dy0-py+1)*f),col('#c8b890',-.1));}}   // tether ropes down to the pegs
@@ -3770,16 +3847,31 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     // benches and street lamps can face any of the four ways (vari&3); small box models like the cars
     // benches and street lamps can face any of the four ways (vari&3); small box models like the cars.
     // bench: slatted wooden seat and back on iron legs, a little lamp post at one end and a flower pot at the other
-    SP.benchD=vehModel([{b:[-.46,-.34,-.6,.6,0,1.7],c:'#2e333c'},{b:[.34,.46,-.6,.6,0,1.7],c:'#2e333c'},
-      {b:[-.5,.5,-.75,.75,1.7,2.3],f:(f,a,b)=>f==='top'&&(b*4|0)%2?col('#b0804a',-.1):'#b0804a'},{b:[-.5,.5,-1,-.72,2.3,4.6],f:(f,a,b)=>(b*3|0)%2?col('#9a6a3a',-.12):'#9a6a3a'},
-      {b:[.74,.84,-.9,-.5,0,10],c:'#3a3f4a'},{b:[.68,.9,-1.05,-.35,10,11.8],f:(f)=>f==='top'?'#3a3f4a':[col('#f2e6c0'),col('#fff2b0')]},{b:[.7,.88,-1,-.4,11.8,12.4],c:'#2a2e36'},
-      {b:[-.9,-.68,-.45,.45,0,1.6],c:'#b0643a'},{b:[-.92,-.66,-.55,.55,1.6,2.8],f:(f,a,b)=>f==='top'?((a*5|0)%2?col('#e0443a'):col('#ffffff')):'#3f8a3e'}],.34,.07,{h:28,light:[.79,11]});
+    SP.benchD=vehModel([{b:[-.46,-.4,-.55,.55,0,3],c:'#2e333c'},{b:[.4,.46,-.55,.55,0,3],c:'#2e333c'},{b:[-.03,.03,-.5,.5,0,3],c:'#2e333c'},   // iron legs
+      {b:[-.5,.5,-.72,.72,3,3.8],f:(f,a,b)=>f==='top'&&(b*5|0)%2?col('#b0804a',-.12):'#b0804a'},                                                  // slatted seat
+      {b:[-.5,.5,-1,-.76,3.8,6.8],f:(f,a,b)=>(b*4|0)%2?col('#9a6a3a',-.14):'#9a6a3a'},                                                              // slatted back
+      {b:[-.53,-.47,-1,.62,3.8,5.4],c:'#2e333c'},{b:[.47,.53,-1,.62,3.8,5.4],c:'#2e333c'},                                                         // arm rests
+      {b:[-.76,-.62,-.45,.45,0,2.2],c:'#b0643a'},{b:[-.78,-.6,-.55,.55,2.2,3.6],f:(f,a,b)=>f==='top'?((a*5|0)%2?col('#e0443a'):col('#ffffff')):'#3f8a3e'}],   // flower pot
+      1.0,.15,{w:52,h:40,light:[.69,16]});
+    // where people sit on each of the four benches (sprite pixels), which way they face, and whether the back of the bench is nearer
+    // the viewer than they are (then they are drawn first and the backrest covers them)
+    SP.benchD.forEach((sp,d)=>{const hx=DIRS[d][0],hy=DIRS[d][1],lx=-hy,ly=hx,Lm=1,Wm=.15,CX=26,CY=34,at=(s0,t0,z)=>{const X=(s0*Lm*hx+t0*Wm*lx)*VSC,Y=(s0*Lm*hy+t0*Wm*ly)*VSC;return[CX+(X-Y)*16,CY+(X+Y)*8-z*VSC];};
+      sp.seats=[at(-.24,-.1,3.8),at(.24,-.1,3.8)];
+      {const[x0,y0]=at(.69,-.7,0).map(Math.round),h=Math.round(15*VSC);for(const cv of[sp.c,sp.n]){if(!cv)continue;const g=cv.getContext('2d'),night=cv===sp.n,F=(c2,x,y,w=1,hh=1)=>{g.fillStyle=c2;g.fillRect(x,y,w,hh);};   // thin lamp post at the end
+        F(night?'#1e2128':'#3a3f4a',x0-1,y0,3,1);F(night?'#2a2e36':'#5a616c',x0,y0-h,1,h);F(night?'#16181e':'#2e333c',x0+1,y0-h,1,h);
+        F(night?'#16181e':'#2e333c',x0-1,y0-h-1,3,1);F(night?'#fff2b0':'#f2e6c0',x0-1,y0-h-3,3,2);F(night?'#16181e':'#2e333c',x0-1,y0-h-4,3,1);F(night?'#16181e':'#2e333c',x0,y0-h-5,1,1);}sp.lights=[[x0,y0-h-2]];/* the night glow sits on this lantern */}sp.backTop=[at(-.24,-.88,6.8)[1],at(.24,-.88,6.8)[1]];sp.faceL=(lx-ly)<0;sp.backNear=(lx+ly)<0;});
     ;yield;
     // street lamp: a fluted dark pole on a base, a crossbar with two hanging lanterns and a finial
-    SP.lampD=vehModel([{b:[-.4,.4,-.4,.4,0,1.2],c:'#3a3f4a'},{b:[-.14,.14,-.14,.14,1.2,19],c:'#2e333c'},{b:[-.2,.2,-.2,.2,6,6.8],c:'#4a505a'},{b:[-.85,.85,-.1,.1,18.4,19.2],c:'#2e333c'},
-      {b:[-.1,.1,-.1,.1,19.2,21],c:'#2e333c'},
-      ...[-.7,.7].flatMap(s0=>[{b:[s0-.02,s0+.02,-.05,.05,17.4,18.4],c:'#2e333c'},{b:[s0-.16,s0+.16,-.35,.35,14.6,17.4],f:(f)=>f==='top'?'#2e333c':[col('#f2e6c0'),col('#fff2b0')]},{b:[s0-.2,s0+.2,-.42,.42,17.2,17.8],c:'#2e333c'}])],
-      .32,.06,{h:30,light:[[-.7,14],[.7,14]]});
+    // street lamp: hand-drawn so the pole stays two pixels thin (a lit and a shaded column, no outline): a small base, a ring
+    // halfway up, a cross arm along one of the two ground axes with a lantern at each end
+    SP.lampD=[0,1,2,3].map(r=>{const pb=new PB(32,36),P=(x,y,c)=>pb.put(x,y,c),D='#2e333c',Lt='#5a616c',bx=16,by=31,top=9,sg=r&1?-1:1,L=[];
+      P(bx-1,by,col(D,-.1));P(bx,by,col(Lt,-.05));P(bx+1,by,col(D));P(bx+2,by,col(D,-.15));P(bx,by-1,col(Lt));P(bx+1,by-1,col(D));
+      for(let y=by-2;y>=top;y--){P(bx,y,col(Lt,y===by-9?.2:0));P(bx+1,y,col(D,y===by-9?.1:0));}P(bx-1,by-9,col(D));P(bx+2,by-9,col(D,-.1));   // pole and ring
+      P(bx,top-1,col(Lt,.1));P(bx+1,top-1,col(D));P(bx,top-2,col(Lt,.2));
+      for(const d of[-1,1]){for(let k=1;k<=6;k++){const x=bx+(d<0?0:1)+d*k,y=top+Math.round(-d*sg*k*.5);P(x,y,col(D,k===6?.1:0));}   // the arm
+        const lx=bx+(d<0?0:1)+d*6,ly=top+Math.round(-d*sg*3)+1;P(lx-1,ly,col(D));P(lx,ly,col(D,.1));P(lx+1,ly,col(D));
+        for(let j=1;j<=2;j++)for(let i=-1;i<=1;i++)P(lx+i,ly+j,[col(i<0?'#f2e6c0':i>0?'#d8c8a0':'#fff6d8'),col('#fff2b0')]);P(lx,ly+3,col(D));L.push([lx,ly+1]);}
+      return mk(pb,-bx,-by,true,{raw:1,lights:L});});
     for(const sp of[...SP.benchD,...SP.lampD]){sp.g=0;sp.gp=1;}
     // 정자: stone plinth, red-lacquered posts, low rails and a tiled roof with upturned eaves
     SP.deco[11]=mk1(52,(pb,cx,cy)=>{pb.box({cx,cy:cy+1,hw:12,h:2,L:()=>col(STONE),R:()=>col(STONE,-.3),T:(u,v)=>col('#bdb6a6',((Math.floor(u*4)+Math.floor(v*4))&1)?.06:0)});
@@ -4172,17 +4264,45 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         vault(pb,cx-4,cy-11,17,9,(u,v,sd)=>sd==='end'?[col('#4fb8b0',-.1),col('#bff8f0')]:(Math.round(u*17)%4===0)?col('#e6ecf2',sd?-.1:.05):[col('#5fc8c0',sd?-.06:.14),col('#bff8f0')]);
         for(let i=0;i<12;i++)pb.put(cx+22,cy+2-i,col('#6a7088'));for(let r=0;r<6;r++)for(let k=0;k<4;k++)pb.put(cx+20+k,cy-15+r,r%5===0||k%3===0?col('#3a4050'):neon(r%2?PINK:NEON));
         return 0;},(cx,cy)=>({lights:[[cx-4,cy-9],[cx-12,cy-14],[cx+4,cy-14]],blink:[[cx+22,cy-16,'#5fe6f2']]}))];
+    // 나루터 (stone and bronze age) as a shore landing. r picks which corner of the lot the pier runs out to (0 front, 1 right, 2 back,
+    // 3 left); the game picks the corner that faces the water (portRot), so the pier always reaches the river.
+    //  stone age:  pebbly sand on the water side, a pier of lashed logs on stakes, two dugout canoes drawn up with a paddle, a hide
+    //              lean-to with a small fire, a fish-drying rack, a net hung between poles, wicker fish traps
+    //  bronze age: a plank jetty on posts with a mooring post and a plank boat alongside, a thatched boathouse on posts, storage
+    //              jars, a net, a fish rack and traps
+    const PRot=[(u,v)=>[u,v],(u,v)=>[u,1-v],(u,v)=>[1-u,1-v],(u,v)=>[1-u,v]];
+    const landing=(e,r)=>mk2(e?72:64,(pb,cx,cy)=>{const R=PRot[r],A=(u,v)=>{const[a,b]=R(u,v);return[cx+(a-b)*32,cy-16+(a+b)*16];},P=(x,y,c)=>pb.put(Math.round(x),Math.round(y),c);
+      pb.diamond(cx,cy,31.5,(u,v,x,y)=>{const[a,b]=R(u,v);return a+b>1.05?col('#d8c8a0',(hash(x,y,3)<.18?-.1:hash(x,y,4)<.08?.08:0)+(a+b>1.7?-.06:0)):null;});   // sandy shore
+      for(let k=0;k<26;k++){const u=.35+hash(k,1,7+e)*.62,v=.35+hash(k,2,7+e)*.62;if(u+v<1.15)continue;const[x,y]=A(u,v);P(x,y,col('#9a958a',hash(k,3,7)<.5?.1:-.1));}
+      for(let k=0;k<10;k++){const[x,y]=A(.05+hash(k,4,7)*.4,.05+hash(k,5,7)*.4);P(x,y,col('#4f8a3a'));P(x,y-1,col('#5f9a44',.1));}
+      // the pier from the middle out to the water corner: across-pieces drawn square to the pier on screen
+      const[p0x,p0y]=A(.5,.5),[p1x,p1y]=A(.9,.9),vert=Math.abs(p1y-p0y)>Math.abs(p1x-p0x);
+      for(let s=.46;s<=(e?1:.98);s+=e?.03:.055){const[x,y]=A(s,s);
+        if(vert){for(let i=-5;i<=5;i++){P(x+i,y-1,col(e?'#a37b4c':'#8a5a34',(e?((s*33|0)%2?-.08:.05):(i<-3?.1:i>3?-.15:0))+(hash(i,s*100|0,3)<.15?-.1:0)));P(x+i,y,col('#6a4428',-.05));}}
+        else{for(let j=-3;j<=3;j++){P(x,y+j-1,col(e?'#a37b4c':'#8a5a34',(e?((s*33|0)%2?-.08:.05):0)+(j<-1?.1:j>1?-.12:0)));P(x+1,y+j-1,col('#6a4428',-.05));}}}
+      for(const s of[.5,.72,.94]){const[x,y]=A(s,s);for(const d of[-6,6])for(let k=0;k<4;k++){if(vert)P(x+d,y+1+k,col('#5a3a22',k===0?.1:0));else P(x,y+d/2+1+k,col('#5a3a22',k===0?.1:0));}}
+      // boats: dugout canoes on the sand (stone age); a plank boat tied alongside (bronze age)
+      const along=(u0,v0)=>{const[ax,ay]=A(u0-.1,v0),[bx,by]=A(u0+.1,v0);return Math.sign((by-ay)/(bx-ax||1))||1;};
+      const boat=(x0,y0,dir,len,wd,plank)=>{for(let k=-len;k<=len;k++){const q=k/len,w=Math.max(0,wd*(1-q*q)),X=x0+k,Y=y0+k*dir*.5;
+          for(let j=-Math.ceil(w);j<=Math.ceil(w);j++){if(Math.abs(j)>w+.2)continue;const inner=Math.abs(j)<w-.85&&Math.abs(q)<.8;P(X,Y+j*.6,col(inner?(plank&&(k&3)===0?'#8a6238':'#3e2a18'):(plank?'#8a6238':'#7a5232'),(j<0?.12:-.1)+(Math.abs(q)>.85?.08:0)));}
+          P(X,Y+Math.ceil(w)*.6+1,col('#2a2018',0,110));}};
+      if(!e){{const[x,y]=A(.42,.92);boat(x,y,along(.42,.92),8,1.8,0);for(let k=0;k<7;k++)P(x-5+k,y+4-k*.5,col('#a37b4c'));}{const[x,y]=A(.92,.42);boat(x,y,along(.92,.42),7,1.8,0);}}
+      else{const[x,y]=A(.98,.72);boat(x,y,along(.98,.72),9,2.4,1);const[mx,my]=A(.96,.96);for(let k=0;k<4;k++)P(mx+4,my-2-k,col('#5a3a22'));P(mx+4,my-6,col('#7a5233'));}
+      // shelter: a hide lean-to and a fire (stone age), a thatched boathouse and jars (bronze age)
+      if(!e){const[x,y]=A(.18,.34);for(let k=0;k<10;k++){for(let j=0;j<=k*.8;j++)P(x-5+k,y-9+k*.4+j,col('#9a7448',(j<1?.12:0)-k*.015+(hash(k,j,6)<.15?-.1:0)));}
+        for(let k=0;k<11;k++)P(x-6,y-9+k,col('#5a3a22'));P(x-6,y-10,col('#5a3a22'));P(x+5,y-5,col('#5a3a22'));P(x-2,y-2,col('#2a1d14'));P(x-1,y-2,col('#2a1d14'));
+        const[fx,fy]=A(.4,.3);pb.ell(fx,fy,2.6,(dx,dy)=>col(dx*dx+dy*dy<.4?'#3a1e14':'#8a847a'));P(fx,fy-1,[col('#c9602a'),col('#ff9a3a')]);P(fx+1,fy-1,[col('#a8482a'),col('#ff7a2a')]);pb._fire=[fx,fy-1];}
+      else{const[x,y]=A(.24,.3);posts(pb,[[x-8,y],[x+8,y],[x,y+4],[x,y-4]],8,WOOD);for(let k=0;k<12;k++)P(x-6+k,y-2+((k*7)%3),col('#6a4428',-.05));cone(pb,x,y-8,11,9,STRAW[1]);P(x,y-17,col('#5a3a22'));pb._fire=[x-8,y-6];
+        const[jx,jy]=A(.12,.62);pots(pb,jx,jy,3,'#7a4a2a');}
+      // fish rack, hanging net, wicker traps
+      {const[x,y]=A(.12,.78);for(const[px,py]of[[x-5,y+2],[x+5,y-3]])for(let k=0;k<9;k++)P(px,py-k,col('#6a4428',k>6?.12:0));for(let i=0;i<=10;i++)P(x-5+i,y-7-i*.5,col('#7a5233'));
+        for(let i=1;i<10;i+=2){const yy=y-6-i*.5;P(x-5+i,yy,col('#c9d2dc'));P(x-5+i,yy+1,col('#9aa6b8'));P(x-5+i,yy+2,col('#7a8698'));}}
+      {const[x,y]=A(.66,.16);for(const[px,py]of[[x-6,y+3],[x+6,y-3]])for(let k=0;k<10;k++)P(px,py-k,col('#6a4428',k>7?.12:0));
+        for(let i=0;i<=12;i++)for(let j=0;j<6;j++){const knot=(i+j)%3===0||(i-j+30)%3===0;P(x-6+i,y-6-i*.5+j,col(knot?'#8a7350':'#b8a47a',(j===0?.1:0)+(j===5?-.1:0)));}}
+      for(const[u,v]of[[.62,.76],[.7,.84]]){const[x,y]=A(u,v);for(let k=0;k<5;k++)for(let j=-2+(k>>1);j<=2-(k>>1);j++)P(x+k,y-2+j*.5-k*.3,col('#b8944e',(k+j)%2?-.12:.05));}
+      return 0;},(cx,cy)=>({pfx:e,prot:r}));
     SP.port2=[
-      // 나루터 (stone age): a wide log pier with canoes and a lean-to
-      mk2(64,(pb,cx,cy)=>{deck(pb,cx+2,cy-1,24,1,'#9a7448',9);posts(pb,[[cx-20,cy],[cx+22,cy],[cx+2,cy+11],[cx+2,cy-12],[cx-8,cy+5],[cx+12,cy+5]],5,WOOD);
-        for(const[x,y]of[[cx-14,cy+9],[cx+16,cy+10]]){pb.ell(x,y,6,(dx,dy)=>col('#7a5232',dx*dx+dy*dy<.4?-.3:dy<0?.1:-.1));}
-        posts(pb,[[cx-6,cy-6],[cx+2,cy-10],[cx+8,cy-6]],9,WOOD);for(let k=0;k<12;k++){pb.line(cx-6+k,cy-15+(k>>2),cx-6+k,cy-14+(k>>2),col(STRAW[k%4]));}
-        pb.ell(cx+12,cy-2,3,()=>col('#a9a49a'));return 0;}),
-      // 나루터 (bronze age): plank jetty, a thatched shed, drying fish and jars
-      mk2(72,(pb,cx,cy)=>{deck(pb,cx+2,cy-1,25,1,'#a37b4c',10);posts(pb,[[cx-22,cy],[cx+24,cy],[cx+2,cy+12],[cx+2,cy-13]],6,WOOD);
-        posts(pb,[[cx-10,cy-4],[cx-2,cy],[cx-2,cy-8],[cx+6,cy-4]],8,WOOD);cone(pb,cx-2,cy-11,11,10,STRAW[1]);
-        for(let i=0;i<10;i++)pb.put(cx+10+i,cy-10+(i>>1),col('#5a3e22'));for(let i=0;i<5;i++){pb.put(cx+11+i*2,cy-9+i,col('#c9d2dc'));pb.put(cx+11+i*2,cy-8+i,col('#9aa6b8'));}
-        pots(pb,cx-16,cy+3,3,'#7a4a2a');pb.ell(cx+14,cy+11,6,(dx,dy)=>col('#8a6238',dx*dx+dy*dy<.4?-.3:0));return 0;}),
+      landing(0,0),landing(1,0),
       // 포구 (dynasty): a stone quay, a hanok warehouse with a tiled roof, lanterns, jars and a moored boat
       mk2(80,(pb,cx,cy)=>{pb.box({cx:cx+1,cy:cy-1,hw:27,h:3,L:(a,b)=>col(STONE,(((a|0)>>1)+(b|0))%2?-.08:0),R:()=>col(STONE,-.3),T:(u,v)=>col(STONE,((Math.floor(u*6)+Math.floor(v*6))&1)?.12:.04)});
         pb.box({cx:cx-5,cy:cy-5,hw:13,h:9,L:(a,b)=>(a|0)%4===0||b<1?col(WOOD):b>3&&b<7&&(a|0)%4===2?[col('#3a2a1e'),col('#ffb04a')]:col(HW),R:(a,b)=>(a|0)%4===0||b<1?col(WOOD,-.25):Math.abs(a-6.5)<2&&b<7?col('#3a2a1e'):col(HW,-.25)});
@@ -4220,6 +4340,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let k=0;k<12;k++){const x=cx+2+k,y=cy+6+(k>>1);for(let d=0;d<4;d++)pb.put(x,y-3-d,d===0||d===3?neon(PINK):[col('#3a4a6a'),col('#9ff4ff')]);}
         vent(pb,cx+3,cy-8);
         return 0;},(cx,cy)=>({lights:[[cx-7,cy-6],[cx-24,cy-18]],blink:[[cx-7,cy-34,'#5fe6f2'],[cx+14,cy-6,'#ffd25f']]}))];
+    SP.port2r=[0,1].map(e=>[0,1,2,3].map(r=>r?landing(e,r):SP.port2[e]));
   }
   ;yield;
   SP.icoPow=mk(bitmapPB(["..##",".##.","####",".##.","##..","#..."],{'#':'#ffd23f'},'#2a1d05'),-3,0,false);
@@ -5061,7 +5182,7 @@ async function makePostcard(){const Wd=1080,Hd=1350,cv=document.createElement('c
 
 /* ---------------- audio ---------------- */
 let AC=null;
-function sfx(type){if(muted||!SND.sfx)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+function sfx(type){if(muted||!SND.sfx)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')audioWake(true);
   const t0=AC.currentTime,tone=(f,d,st,typ='square',vol=.045)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=typ;o.frequency.setValueAtTime(f,t0+st);g.gain.setValueAtTime(vol,t0+st);g.gain.exponentialRampToValueAtTime(.0001,t0+st+d);o.connect(g).connect(AC.destination);o.start(t0+st);o.stop(t0+st+d+.02);};
   if(type==='place'){tone(660,.06,0);tone(990,.08,.05);}
   else if(type==='err')tone(150,.14,0,'square',.05);
@@ -5148,8 +5269,18 @@ function scheduleMusic(until){const e8=60/LJ.bpm/2*(1+.08*nightF),night=nightF>.
     for(const[b0,m,len]of LJ_MEL[form])if(Math.round(b0*2)===e){const d=len*bt;if(!pass)vibes(t,m,d,.085);else{rhodes(t,m,d,.05);if(!night)vibes(t,m+12,d,.02);}}
     mStep++;mNext+=e8;}}
 setInterval(musicTick,120);
-['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>{try{const a=audioCtx();if(a.state==='suspended'&&!document.hidden)a.resume();}catch(e){}},{passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!AC)return;try{document.hidden?AC.suspend():AC.resume();}catch(e){}});
+// Coming back to the app: the phone can leave the audio context 'interrupted' (iOS) or dead after another app used the speaker,
+// not just 'suspended'. So any state but 'running' is woken up; if it will not run again, the context is thrown away and a fresh
+// one is made on the next touch (music, rain and the reverb are rebuilt on it by musicTick).
+function audioReset(){try{if(AC&&AC.state!=='closed')AC.close();}catch(e){}AC=null;mBus=mLP=mRev=mNoise=null;wxSrc=wxG=wxF=null;mNext=0;}
+function audioWake(gesture){try{if(document.hidden)return;if(!AC){if(gesture)audioCtx();return;}if(AC.state==='running')return;
+  const a=AC,check=()=>{if(AC!==a||a.state==='running')return;if(gesture){audioReset();try{audioCtx().resume();}catch(e){}}else audioStale=true;};
+  if(audioStale&&gesture){audioStale=false;audioReset();audioCtx().resume();return;}
+  const p=a.resume();if(p&&p.then)p.then(()=>setTimeout(check,300),check);else setTimeout(check,300);}catch(e){}}
+let audioStale=false;window.dotAudioWake=()=>audioWake(false);
+['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>audioWake(true),{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!AC)return;try{if(document.hidden)AC.suspend();else audioWake(false);}catch(e){}});
+window.addEventListener('pageshow',()=>audioWake(false));
 let disArm=false,disArmT=0;
 function paintSndMenu(){$('#mMusic').innerHTML=`배경 음악 <small>${SND.music?'켜짐':'꺼짐'}</small>`;$('#mSfx').innerHTML=`효과음 <small>${SND.sfx?'켜짐':'꺼짐'}</small>`;
   $('#mMusic').classList.toggle('primary',SND.music);$('#mSfx').classList.toggle('primary',SND.sfx);const won=(W.ev&&W.ev.won)||0;disArm=false;$('#mDis').classList.remove('danger');$('#mDis').innerHTML=`지진·태풍 <small>${disOn()?'켜짐':'꺼짐'}${won?` · 극복 ${won}회`:''}</small>`;$('#mDis').classList.toggle('primary',disOn());$('#mVol').value=Math.round(SND.vol*100);}
@@ -6616,6 +6747,7 @@ function meadowLv(i){if(!meadowL||meadowL.length!==N*N){meadowL=new Uint8Array(N
     for(let yy=0;yy<N;yy++)for(let xx=0;xx<N;xx++){const n=(sm(xx/4.5,yy/4.5,77)*.75+sm(xx/1.7,yy/1.7,78)*.25-.5)*.35,a=Math.abs(n);meadowL[yy*N+xx]=a<.025?0:n<0?(a>.11?1:a>.065?2:3):(a>.11?6:a>.065?5:4);}}
   return meadowL[i];}
 function groundOf(i,x,y,lo){const w=W,k=w.kind[i],e=Math.min(5,w.te[i]),v=w.vari[i]&1;
+  if(k===K.BDECO||k===K.SUP||k===K.BPARK||((k===K.POLICE||k===K.FIRE||k===K.HOSP)&&w.anchor[i]>=0))return w.terrain[i]===2?SP.sand[(x*7+y)&1]:SP.grass[w.gv[i]+8*meadowLv(i)];   // lots whose lawn is see-through
   if(k===K.RAIL)return(HD===2&&!lo?SP.railH:SP.rail)[Math.max(3,e)][railMask(x,y)];
   if(k===K.ROAD){if(roadArea(x,y))return SP.lotR[e][roadMask(x,y)];return(w.level[i]&&e>=3?(e>=5?SP.aveF:SP.ave):e>=5?SP.roadF:e>=4?SP.road:SP.roadE[e])[roadDrawMask(x,y)];}
   if(k>=K.RES&&k<=K.IND){if(w.build[i]>0)return SP.dirt;if(!w.level[i])return SP.zone[k];
@@ -6909,15 +7041,15 @@ function render(){scrQ.length=0;seasonGrass();
       const tree=(j,back)=>{const[u0,v0,ts]=pt[j],u=fl?v0:u0,v=fl?u0:v0;if((u+v<.9)!==back)return;bendDX=Math.round(Math.sin(now/(stormy?420:1700)+x*.9+y*.45+j*1.7)*(stormy?2.6:.8)+(stormy?.9:0));drawSpr(c,treeLook(ts,x,y,j+7),sx+(u-v)*16,sy+(u+v)*8);bendDX=0;};
       if(pt)for(let j=0;j<pt.length;j++)tree(j,true);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);if(sp.fx)parkAnim(c,sp.fx,sx,sy,i,fl);if(pt)for(let j=0;j<pt.length;j++)tree(j,false);}
     else if(k===K.FIREPIT){drawSpr(c,FL(SP.firepit,i),sx,sy);campfire(c,sx,sy);emit(SP.firepit,sx,sy);}
-    else if(k===K.WELL){const sp=FL(SP.well,i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
+    else if(k===K.WELL){const sp=FL(SP.well,i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);wellAnim(c,sp,sx,sy,i);}
     else if(k===K.DISC){const a=w.anchor[i];if(a>=0&&i===a+N+1){const ax=a%N,ay=a/N|0;drawDisc(c,a,(ax-ay)*16-X0,(ax+ay)*8-Y0);fronts(a,2);}}
-    else if(k===K.DECO){const sp=decoSprite(i),oy=sp.gp?8:0;drawSpr(c,sp,sx,sy+oy);extras(c,sp,sx,sy+oy,blinkOn);emit(sp,sx,sy+oy);if(sp.fount)fountAnim(c,sp,sx,sy+oy,i);if(sp.xm)xmasAnim(c,sp,sx,sy+oy);}
+    else if(k===K.DECO){const sp=decoSprite(i),oy=sp.gp?8:0;drawSpr(c,sp,sx,sy+oy);if(sp.seats)benchSit(c,sp,sx,sy+oy,i);extras(c,sp,sx,sy+oy,blinkOn);emit(sp,sx,sy+oy);if(sp.fount)fountAnim(c,sp,sx,sy+oy,i);if(sp.xm)xmasAnim(c,sp,sx,sy+oy);}
     else if((k===K.DEPOT||k===K.PORT)&&w.anchor[i]<0){const e=Math.min(5,w.te[i]),sp=FL(k===K.DEPOT?SP.depot[Math.max(3,e)]:SP.port[e],i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
     else if((k===K.POLICE||k===K.FIRE||k===K.HOSP)&&w.anchor[i]>=0){const a=w.anchor[i];if(i===a+N+1){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,Math.max(3,w.te[a])),a);drawSpr(c,sp,asx,asy);extras(c,sp,asx,asy,blinkOn);sirenBlink(c,sp,k,asx,asy);fronts(a,2);}}
     else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);}
     else if(k===K.WIND){drawSpr(c,SP.wind,sx,sy);blades(c,sx,sy,i);}
     else if(k===K.TOWER){const sp=FL(civSprite(K.TOWER,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
-    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO){if(w.level[a]===10)clockAnim(c,asx,asy,a);else bigDecoAnim(c,asx,asy,a);}if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);}fronts(a,sz);}}
+    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=k===K.PORT&&w.te[a]<2&&SP.port2r?SP.port2r[w.te[a]][portRot(a)]:FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO){if(w.level[a]===10)clockAnim(c,asx,asy,a);else bigDecoAnim(c,asx,asy,a);}if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);if(k===K.PORT&&w.te[a]<2)portAnim(c,asx,asy,a);}fronts(a,sz);}}
     if(w.fire[i])flames(c,i,sx,sy);
     const cs=bucket.get(i);if(cs)for(const car of cs)drawCar(c,car);}
   c.globalAlpha=1;castSh=false;capA=0;
@@ -7152,7 +7284,18 @@ function landmarkAnim(c,k,a,X,Y){const S=lmkSprites(),fl=!!W.flip[a],day=clockT>
 // people at work in the bronze age, drawn over the building: a smith hammering at the anvil with sparks flying off each blow,
 // the foundry's furnace mouth flickering and the pour shimmering with sparks rising off the mould, and at some houses a woman
 // pounding grain in a wooden mortar. Smiths keep at it into the evening; the pounding stops at dusk.
-function workAnim(c,sp,sx,sy,i){const w=sp.work,f=w.fl?-1:1,X=sx+sp.ox,Y=sy+sp.oy,x0=X+w.at[0],y0=Y+w.at[1],nf=nightF*.85,ga=c.globalAlpha,
+// people at a gathering camp, in working hours: pounding acorns with a pestle, hanging fish on the rack and carrying baskets,
+// picking berries and sorting them on a mat. Positions are from the sprite's work point (the camp centre).
+function gatherAnim(c,sp,sx,sy,i){const w=sp.work,X=sx+sp.ox+w.at[0],Y=sy+sp.oy+w.at[1],seed=hash(i%N,i/N|0,79),t=now/1000+seed*7;if(!(clockT>=6.5&&clockT<18.5))return;
+  const f=w.fl?-1:1,P=(o,dx,dy,fl)=>drawPerson(c,{seed:(seed*90|0)+dx,...o},X+dx*f,Y+dy,f<0?!fl:!!fl);   // mirrored camps mirror the people too
+  if(w.v===0){const q=(t*1.6)%1;P({body:'#a37b4c',pants:'#6a5236',pose:q<.5?'pesUp':'pesDn'},-5,5,0);
+    if(q>.5&&q<.6){c.fillStyle='#c9a070';c.fillRect(X-1*f,Y+1,1,1);c.fillRect(X-3*f,Y+1,1,1);}
+    const g=(t*.12)%1;if(g<.6){const s=g/.6,x=-12+s*18;P({body:'#8a6a44',pants:'#5a4a3a',pose:'carry',item:'#8a5a2a'},Math.round(x),2+Math.round(s*2),0);}}
+  if(w.v===1){const up=((t*.7)%1)<.5;P({body:'#c9b896',pants:'#6a5236',pose:up?'call':'stand',item:'#c9d2dc'},-2,1,1);
+    const g=(t*.15)%1;if(g<.5){const s=g/.5;P({pose:'kid',body:'#d8c8a0',pants:'#7a5a3a'},Math.round(12-s*8),Math.round(6-s*2),1);}}
+  if(w.v===2){const b=((t*.9)%1)<.6;P({body:'#c9a070',pants:'#5a4a3a',pose:b?'bend':'stand',item:'#d8303a'},-6,4,0);
+    P({body:'#e8dcc0',pants:'#8a7a62',pose:((t*.5)%1)<.3?'sit2':'sit'},2,6,1);}}
+function workAnim(c,sp,sx,sy,i){if(sp.work.k==='gather'){gatherAnim(c,sp,sx,sy,i);return;}const w=sp.work,f=w.fl?-1:1,X=sx+sp.ox,Y=sy+sp.oy,x0=X+w.at[0],y0=Y+w.at[1],nf=nightF*.85,ga=c.globalAlpha,
     P=(dx,dy,cl,a)=>{c.fillStyle=a==null?nightCss(cl,nf):nightCss(cl,nf,a);c.fillRect(x0+dx*f,y0+dy,1,1);},L=(dx,dy,cl,a)=>{c.fillStyle=`rgba(${rgbOf(cl).join(',')},${a==null?1:a})`;c.fillRect(x0+dx*f,y0+dy,1,1);},
     seed=hash(i%N,i/N|0,77),work=clockT>=6.5&&clockT<(w.k==='mortar'?18.5:21);
   if(w.k==='sell'){sellAnim(c,w,x0,y0,f,seed,i);return;}
@@ -7233,6 +7376,22 @@ function crewAnim(c,w,X0,Y0,f,seed,i){if(clockT<6.5||clockT>=20)return;
 function parkAnim(c,fx,sx,sy,i,fl){const t=now/1000,seed=hash(i%N,i/N|0,61),A=(u,v)=>fl?[sx+(v-u)*16,sy+(u+v)*8]:[sx+(u-v)*16,sy+(u+v)*8],
     dot=(x,y,cl,a)=>{c.globalAlpha=a==null?1:a;c.fillStyle=nightF>.05?nightCss(cl,nightF*.8):cl;c.fillRect(Math.round(x),Math.round(y),1,1);c.globalAlpha=1;};
   const day=clockT>=6.5&&clockT<19.5;
+  if(fx==='dangsan'){const sp=SP.parkE[1][0],F=fl?-1:1,ox=sx,oy=sy+8,cx=16,cy=sp.h-8;
+    // five-colour cloth strips tied to the low branches, fluttering in the wind
+    for(const[x,y,cl]of sp.cloth||[]){const bx=ox+(x-cx)*F,by=oy+(y-cy);for(let k=1;k<=4;k++){const sw=Math.round(Math.sin(t*3+x+k*.7)*k*.35+k*.25)*F;dot(bx+sw,by+k,cl);}}
+    // a villager bowing at the altar, now and then
+    const vq=(t*.035+seed*3)%1;if(day&&vq<.4){const bow=((t*.5)%1)<.5;c.globalAlpha=1;drawPerson(c,{body:'#e8dcc0',pants:'#8a7a62',pose:bow?'bend':'stand',seed:(seed*70|0)},ox-5*F,oy+10,fl?0:1);}
+    // a magpie on the top of the tree
+    const mq=(t*.045+seed)%1;if(day&&mq<.35){const hop=((t*1.7)|0)%4===0?1:0,mx=ox+3*F,my=oy-(cy-(cy-50))-hop;dot(mx,my,'#1e1e24');dot(mx+F,my,'#f2f2f2');dot(mx+2*F,my+1,'#1e1e24');dot(mx-F,my,'#1e1e24');}
+    return;}
+  if(fx==='menhir'){const[bx,by]=[sx,sy+8],F=fl?-1:1;
+    // a crow lands on the top of the menhir now and then
+    const cq=(t*.05+seed)%1;if(day&&cq<.4){const hop=((t*2)|0)%5===0?1:0;dot(bx-1*F,by-25-hop,'#1e1e24');dot(bx,by-25-hop,'#2a2a30');dot(bx+1*F,by-24-hop,'#2a2a30');dot(bx+2*F,by-24-hop,'#e8b030');}
+    // a villager comes to bow at the offering stone
+    const vq=(t*.04+seed*3)%1;if(day&&vq<.45){const bow=((t*.6)%1)<.5;c.globalAlpha=1;drawPerson(c,{body:'#a37b4c',pants:'#6a5236',pose:bow?'bend':'stand',seed:(seed*80|0)},bx-6*F,by+8,fl?0:1);}
+    // the little oil lamp flickers at night
+    if(nightF>.15){const fl2=.6+.4*Math.sin(t*11+seed*9);c.globalAlpha=fl2;c.fillStyle='#ffd27a';c.fillRect(Math.round(bx+6*F),Math.round(by+1),1,1);c.globalAlpha=1;}
+    return;}
   if(fx==='park'){
     const[px,py]=A(.7,.4);
     for(let d=0;d<2;d++){const a=t*.35*(d?-1:1)+d*2.6+seed*6,x=px+Math.cos(a)*3.8,y=py+Math.sin(a)*1.8;   // ducks
@@ -7444,6 +7603,35 @@ function bigDecoAnim(c,ax,ay,a){const L=W.level[a],sp=SP.bigD[L],m=sp&&sp.bd;if(
     // a toddler in the sandpit
     {const[x,y]=m.sand;drawPerson(c,{body:'#ffffff',pants:'#e86a8a',pose:'kid',seed:(ph*30|0)+13},ox+x+2,oy+y-1,((t*.7)|0)%2);}}
   c.globalAlpha=ga;}
+// people on a decoration bench by day: each seat is taken now and then by someone who sits a while (now and then lifting a
+// hand, a cup or a page), then the seat is empty again; nobody sits there at night
+function benchSit(c,sp,X,Y,i){if(!(clockT>=7&&clockT<19.5))return;const t=now/1000,ga=c.globalAlpha,pal=W.era<2?['#8a6a44','#a37b4c','#c9b896']:W.era<3?['#e8dcc0','#c0392b','#3a6fa0','#e8e2d0']:['#3a6fa0','#c0392b','#f2c140','#4a8a4a','#e86a8a','#8a6a9a','#f2efe8'];
+  for(let k=0;k<2;k++){const per=38+k*17,q=t/per+hash(i,k,71),cyc=q|0,f=q-cyc;if(f>(k?.45:.62)||hash(i,k*7+cyc,72)<.18)continue;
+    const[px,py]=sp.seats[k],kid=hash(i,cyc,73)<.15,seed=(hash(i,cyc*3+k,74)*200)|0,pose=kid?'kid':((t*.35+k)%4<.5?'sit2':'sit');
+    c.globalAlpha=ga;const by=Y+sp.oy+Math.round(sp.backTop[k]);if(sp.backNear){c.save();c.beginPath();c.rect(X+sp.ox+px-12,by-30,24,30);c.clip();}   // seen from behind: only what shows above the backrest
+    drawPerson(c,{body:pal[seed%pal.length],pants:W.era<3?'#4a3a2a':['#34405e','#3e3530','#5a4a3a'][seed%3],pose,seed},X+sp.ox+px,Y+sp.oy+py+2,sp.faceL);if(sp.backNear)c.restore();}
+  c.globalAlpha=ga;}
+// which corner of a 2x2 landing faces the water: 0 front, 1 right, 2 back, 3 left (the pier is drawn out to that corner)
+const PROT=[(u,v)=>[u,v],(u,v)=>[u,1-v],(u,v)=>[1-u,1-v],(u,v)=>[1-u,v]];
+function portRot(a){const x=a%N,y=a/N|0,wet=(i,j)=>inb(i,j)&&W.terrain[idx(i,j)]===1?1:0,
+    E={u1:wet(x+2,y)+wet(x+2,y+1),u0:wet(x-1,y)+wet(x-1,y+1),v1:wet(x,y+2)+wet(x+1,y+2),v0:wet(x,y-1)+wet(x+1,y-1)},
+    sc=[E.u1+E.v1+.1,E.u1+E.v0,E.u0+E.v0,E.u0+E.v1];let best=0;for(let r=1;r<4;r++)if(sc[r]>sc[best])best=r;return best;}
+// people at the stone-age and bronze-age landings, by day: a fisher mending the net, and someone carrying the catch (or a jar)
+// from the boats up to the rack and back
+function portAnim(c,ax,ay,a){const e=Math.min(5,W.te[a]),base=SP.port2[e];if(!base||base.pfx==null||!(clockT>=6.5&&clockT<19))return;const R=PROT[portRot(a)],t=now/1000+hash(a%N,a/N|0,81)*9,
+    LT=(u,v)=>{const[p,q]=R(u,v);return[ax+(p-q)*32,ay+(p+q)*16];},sd=(hash(a%N,a/N|0,82)*90)|0;
+  {const[x,y]=LT(.6,.22);drawPerson(c,{body:'#c9b896',pants:'#6a5236',pose:((t*.6)%1)<.3?'sit2':'sit',seed:sd},x-4,y+5,1);}
+  const q=(t*.07)%1,go=q<.5,s=go?q/.5:(1-q)/.5,[x0,y0]=LT(.86,.82),[x1,y1]=LT(.2,.72),x=x0+(x1-x0)*s,y=y0+(y1-y0)*s;
+  drawPerson(c,{body:'#a37b4c',pants:'#5a4a3a',pose:go?'carry':'stand',item:base.pfx?'#7a4a2a':'#c9d2dc',seed:sd+5},x,y,go?(x1<x0):(x0<x1));}
+// the well at work by day: a woman winds the windlass, the bucket comes up out of the water and goes down again; another villager
+// carries a full jar away and comes back with it empty
+function wellAnim(c,sp,sx,sy,i){const base=SP.well;if(!base.wellAt)return;const fl=W.flip[anc(i)],F=fl?-1:1,X=sx,Y=sy+8,cx=16,cy=base.h-8,t=now/1000+hash(i%N,i/N|0,83)*9,day=clockT>=6.5&&clockT<19;
+  const[wx,wy]=base.wellAt,[qx,qy]=base.wellWater,px=X+(wx-cx)*F,top=Y+(wy-cy),bot=Y+(qy-cy),q=(t*.25)%1,lift=day?(q<.5?q/.5:1-(q-.5)/.5):0,by=Math.round(bot-lift*(bot-top-4));
+  c.fillStyle=nightCss('#c9a45a',nightF*.8);for(let y=top+1;y<by;y++)c.fillRect(Math.round(px),y,1,1);   // rope
+  c.fillStyle=nightCss('#7a5232',nightF*.8);c.fillRect(Math.round(px)-1,by,3,2);c.fillStyle=nightCss('#5a3a22',nightF*.8);c.fillRect(Math.round(px)-1,by+2,3,1);if(lift>.1){c.fillStyle=nightCss('#3a6a9a',nightF*.8);c.fillRect(Math.round(px),by,1,1);}
+  if(!day)return;
+  drawPerson(c,{body:'#e8dcc0',pants:'#8a7a62',pose:q<.5?'call':'stand',item:'#7a5232',seed:(hash(i,1,84)*90)|0},X+8*F,Y+1,!fl);
+  const g=(t*.06)%1,go=g<.5,s=go?g/.5:(1-g)/.5;drawPerson(c,{body:'#c0392b',pants:'#5a4a3a',pose:'carry',item:'#6a3e28',seed:(hash(i,2,84)*90)|0},X+(-6-s*10)*F,Y+5+s*4,go?!fl:fl);}
 function clockAnim(c,ax,ay,a){const L=W.level[a],base=SP.bigD[L]||SP.bigD[10],m=base&&base.clk;if(!m)return;const fl=W.flip[a],ox=ax+base.ox,oy=ay+base.oy,t=(W.tod%24+24)%24,nt=nightF;
   const hA=(t%12)/12*Math.PI*2,mA=(t%1)*Math.PI*2;
   for(const[fx,fy,isL0]of m.faces){const isL=fl?!isL0:isL0,cx=fl?base.w-fx:fx,FX=ox+cx,FY=oy+fy,sl=isL?.5:-.5;
@@ -7798,7 +7986,7 @@ function renderSub(){const t=T(tool),bar=$('#subbar');if(!t||!t.items){bar.hidde
     r.innerHTML=`<span style="font-size:22px;line-height:1">${two?['⇢','⇠'][decoRot]:['↘','↙','↖','↗'][decoRot]}</span><span>방향 돌리기</span>`;r.addEventListener('click',()=>{decoRot=(decoRot+1)%DECO_ROT[subSel.deco];sfx('click');renderSub();});bar.append(r);}
   const order=[...ITEMS[t.items].keys()];if(t.items==='deco'&&xmasOn())order.sort((a2,b2)=>((ITEMS.deco[b2]||{}).xmas?1:0)-((ITEMS.deco[a2]||{}).xmas?1:0));   // December: the Christmas pieces come first
   order.forEach(n=>{const it=ITEMS[t.items][n];if(!it)return;if(t.items==='deco'&&(it.hide||(!freeBuild&&((it.era||0)>W.era||(it.xmas&&!xmasOn())))))return;/* discovery buildings live only in the discovery menu, even in free build */if(!freeBuild&&t.items==='disc'&&it.e>W.era)return;const lock=!freeBuild&&t.items==='disc'&&!discHas(it.k);const b=document.createElement('button');b.className='it'+(lock?' lock':'');b.setAttribute('aria-pressed',String(subSel[t.items]===n));
-    let ic;if(t.items==='deco')ic=spriteIcon(decoView(n,n===subSel.deco?decoRot:0),30);else if(t.items==='disc')ic=spriteIcon(SP.deco[it.L],30);else if(t.items==='theme')ic=spriteIcon(SP.theme[n].icon,34);else if(t.items==='sup')ic=spriteIcon(n===1?SP.supBal[0]:SP.supB[n],34);else if(t.items==='land')ic=spriteIcon([SP.water[0][0],SP.grass[0],SP.sand[0],SP.grass[2],SP.tree[0]][n],n===4?30:26);
+    let ic;if(t.items==='deco')ic=spriteIcon(it.big&&SP.bigD&&SP.bigD[n]?SP.bigD[n]:decoView(n,n===subSel.deco?decoRot:0),30);else if(t.items==='disc')ic=spriteIcon(SP.deco[it.L],30);else if(t.items==='theme')ic=spriteIcon(SP.theme[n].icon,34);else if(t.items==='sup')ic=spriteIcon(n===1?SP.supBal[0]:SP.supB[n],34);else if(t.items==='land')ic=spriteIcon([SP.water[0][0],SP.grass[0],SP.sand[0],SP.grass[2],SP.tree[0]][n],n===4?30:26);
     b.append(ic);if(lock){b.insertAdjacentHTML('beforeend',`<span>???</span><small>인구 ${fmt(it.p)}명</small>`);b.addEventListener('click',()=>{toast(`인구가 ${fmt(it.p)}명이 되면 새 기술을 발견해요.`,'info');sfx('click');});bar.append(b);return;}
     if(t.items==='sup'&&!supporter&&!freeBuild){b.classList.add('suplock');b.insertAdjacentHTML('beforeend',`<span>${tr(it.n)}</span><small>👑 ${L2('서포터 전용','Supporters')}</small>`);b.addEventListener('click',()=>{sfx('click');toast(L2('서포터 팩 전용 소품이에요. 상점에서 서포터 팩을 만나 보세요.','A Supporter Pack decoration. Take a look in the shop.'),'info');openShop();});bar.append(b);return;}
     b.insertAdjacentHTML('beforeend',`<span>${it.n}</span>${it.c?`<small>${money(Math.max(1,Math.round(it.c*PRICE[W.era])))}</small>`:''}${t.items==='sup'?'<small>👑 '+L2('서포터','Supporter')+'</small>':''}${it.prem?'<span class="star">★</span>':''}${it.xmas?'<small>🎄 12월 한정</small>':''}${t.items==='theme'&&themeBuilt(n)?'<small>✓ 지음</small>':''}`);
@@ -7923,7 +8111,13 @@ $('#nmInput').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Ent
 /* ---------------- input ---------------- */
 const pointers=new Map();let pinch=null,wheelAcc=0;
 view.addEventListener('contextmenu',e=>e.preventDefault());
-view.addEventListener('pointerdown',e=>{view.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});hideTip();
+// a touch that was still down when the app went to the background never sends its pointerup, and the game would then treat
+// every later tap as the second finger of a pinch. A primary pointer means no other finger is down, so it starts clean;
+// leaving or returning to the app also forgets any touch in progress.
+function inputReset(){pointers.clear();pinch=null;drag=null;view.classList.remove('panning');}
+window.dotInputReset=inputReset;
+document.addEventListener('visibilitychange',inputReset);window.addEventListener('pagehide',inputReset);window.addEventListener('blur',inputReset);
+view.addEventListener('pointerdown',e=>{if(e.isPrimary&&pointers.size){pointers.clear();pinch=null;}try{view.setPointerCapture(e.pointerId);}catch(err){}pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});hideTip();
   if(pointers.size===2){drag=null;const[p,q]=[...pointers.values()];pinch={d:Math.hypot(p.x-q.x,p.y-q.y),mx:(p.x+q.x)/2,my:(p.y+q.y)/2,cx:cam.x,cy:cam.y};return;}
   if(pointers.size>2)return;const g=toGrid(e.clientX,e.clientY);
   if(e.button===1||e.button===2||tool==='inspect'||keys.has(' ')){drag={mode:'pan',sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button,g};view.classList.add('panning');}
