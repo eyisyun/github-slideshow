@@ -4235,17 +4235,45 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         vault(pb,cx-4,cy-11,17,9,(u,v,sd)=>sd==='end'?[col('#4fb8b0',-.1),col('#bff8f0')]:(Math.round(u*17)%4===0)?col('#e6ecf2',sd?-.1:.05):[col('#5fc8c0',sd?-.06:.14),col('#bff8f0')]);
         for(let i=0;i<12;i++)pb.put(cx+22,cy+2-i,col('#6a7088'));for(let r=0;r<6;r++)for(let k=0;k<4;k++)pb.put(cx+20+k,cy-15+r,r%5===0||k%3===0?col('#3a4050'):neon(r%2?PINK:NEON));
         return 0;},(cx,cy)=>({lights:[[cx-4,cy-9],[cx-12,cy-14],[cx+4,cy-14]],blink:[[cx+22,cy-16,'#5fe6f2']]}))];
+    // 나루터 (stone and bronze age) as a shore landing. r picks which corner of the lot the pier runs out to (0 front, 1 right, 2 back,
+    // 3 left); the game picks the corner that faces the water (portRot), so the pier always reaches the river.
+    //  stone age:  pebbly sand on the water side, a pier of lashed logs on stakes, two dugout canoes drawn up with a paddle, a hide
+    //              lean-to with a small fire, a fish-drying rack, a net hung between poles, wicker fish traps
+    //  bronze age: a plank jetty on posts with a mooring post and a plank boat alongside, a thatched boathouse on posts, storage
+    //              jars, a net, a fish rack and traps
+    const PRot=[(u,v)=>[u,v],(u,v)=>[u,1-v],(u,v)=>[1-u,1-v],(u,v)=>[1-u,v]];
+    const landing=(e,r)=>mk2(e?72:64,(pb,cx,cy)=>{const R=PRot[r],A=(u,v)=>{const[a,b]=R(u,v);return[cx+(a-b)*32,cy-16+(a+b)*16];},P=(x,y,c)=>pb.put(Math.round(x),Math.round(y),c);
+      pb.diamond(cx,cy,31.5,(u,v,x,y)=>{const[a,b]=R(u,v);return a+b>1.05?col('#d8c8a0',(hash(x,y,3)<.18?-.1:hash(x,y,4)<.08?.08:0)+(a+b>1.7?-.06:0)):null;});   // sandy shore
+      for(let k=0;k<26;k++){const u=.35+hash(k,1,7+e)*.62,v=.35+hash(k,2,7+e)*.62;if(u+v<1.15)continue;const[x,y]=A(u,v);P(x,y,col('#9a958a',hash(k,3,7)<.5?.1:-.1));}
+      for(let k=0;k<10;k++){const[x,y]=A(.05+hash(k,4,7)*.4,.05+hash(k,5,7)*.4);P(x,y,col('#4f8a3a'));P(x,y-1,col('#5f9a44',.1));}
+      // the pier from the middle out to the water corner: across-pieces drawn square to the pier on screen
+      const[p0x,p0y]=A(.5,.5),[p1x,p1y]=A(.9,.9),vert=Math.abs(p1y-p0y)>Math.abs(p1x-p0x);
+      for(let s=.46;s<=(e?1:.98);s+=e?.03:.055){const[x,y]=A(s,s);
+        if(vert){for(let i=-5;i<=5;i++){P(x+i,y-1,col(e?'#a37b4c':'#8a5a34',(e?((s*33|0)%2?-.08:.05):(i<-3?.1:i>3?-.15:0))+(hash(i,s*100|0,3)<.15?-.1:0)));P(x+i,y,col('#6a4428',-.05));}}
+        else{for(let j=-3;j<=3;j++){P(x,y+j-1,col(e?'#a37b4c':'#8a5a34',(e?((s*33|0)%2?-.08:.05):0)+(j<-1?.1:j>1?-.12:0)));P(x+1,y+j-1,col('#6a4428',-.05));}}}
+      for(const s of[.5,.72,.94]){const[x,y]=A(s,s);for(const d of[-6,6])for(let k=0;k<4;k++){if(vert)P(x+d,y+1+k,col('#5a3a22',k===0?.1:0));else P(x,y+d/2+1+k,col('#5a3a22',k===0?.1:0));}}
+      // boats: dugout canoes on the sand (stone age); a plank boat tied alongside (bronze age)
+      const along=(u0,v0)=>{const[ax,ay]=A(u0-.1,v0),[bx,by]=A(u0+.1,v0);return Math.sign((by-ay)/(bx-ax||1))||1;};
+      const boat=(x0,y0,dir,len,wd,plank)=>{for(let k=-len;k<=len;k++){const q=k/len,w=Math.max(0,wd*(1-q*q)),X=x0+k,Y=y0+k*dir*.5;
+          for(let j=-Math.ceil(w);j<=Math.ceil(w);j++){if(Math.abs(j)>w+.2)continue;const inner=Math.abs(j)<w-.85&&Math.abs(q)<.8;P(X,Y+j*.6,col(inner?(plank&&(k&3)===0?'#8a6238':'#3e2a18'):(plank?'#8a6238':'#7a5232'),(j<0?.12:-.1)+(Math.abs(q)>.85?.08:0)));}
+          P(X,Y+Math.ceil(w)*.6+1,col('#2a2018',0,110));}};
+      if(!e){{const[x,y]=A(.42,.92);boat(x,y,along(.42,.92),8,1.8,0);for(let k=0;k<7;k++)P(x-5+k,y+4-k*.5,col('#a37b4c'));}{const[x,y]=A(.92,.42);boat(x,y,along(.92,.42),7,1.8,0);}}
+      else{const[x,y]=A(.98,.72);boat(x,y,along(.98,.72),9,2.4,1);const[mx,my]=A(.96,.96);for(let k=0;k<4;k++)P(mx+4,my-2-k,col('#5a3a22'));P(mx+4,my-6,col('#7a5233'));}
+      // shelter: a hide lean-to and a fire (stone age), a thatched boathouse and jars (bronze age)
+      if(!e){const[x,y]=A(.18,.34);for(let k=0;k<10;k++){for(let j=0;j<=k*.8;j++)P(x-5+k,y-9+k*.4+j,col('#9a7448',(j<1?.12:0)-k*.015+(hash(k,j,6)<.15?-.1:0)));}
+        for(let k=0;k<11;k++)P(x-6,y-9+k,col('#5a3a22'));P(x-6,y-10,col('#5a3a22'));P(x+5,y-5,col('#5a3a22'));P(x-2,y-2,col('#2a1d14'));P(x-1,y-2,col('#2a1d14'));
+        const[fx,fy]=A(.4,.3);pb.ell(fx,fy,2.6,(dx,dy)=>col(dx*dx+dy*dy<.4?'#3a1e14':'#8a847a'));P(fx,fy-1,[col('#c9602a'),col('#ff9a3a')]);P(fx+1,fy-1,[col('#a8482a'),col('#ff7a2a')]);pb._fire=[fx,fy-1];}
+      else{const[x,y]=A(.24,.3);posts(pb,[[x-8,y],[x+8,y],[x,y+4],[x,y-4]],8,WOOD);for(let k=0;k<12;k++)P(x-6+k,y-2+((k*7)%3),col('#6a4428',-.05));cone(pb,x,y-8,11,9,STRAW[1]);P(x,y-17,col('#5a3a22'));pb._fire=[x-8,y-6];
+        const[jx,jy]=A(.12,.62);pots(pb,jx,jy,3,'#7a4a2a');}
+      // fish rack, hanging net, wicker traps
+      {const[x,y]=A(.12,.78);for(const[px,py]of[[x-5,y+2],[x+5,y-3]])for(let k=0;k<9;k++)P(px,py-k,col('#6a4428',k>6?.12:0));for(let i=0;i<=10;i++)P(x-5+i,y-7-i*.5,col('#7a5233'));
+        for(let i=1;i<10;i+=2){const yy=y-6-i*.5;P(x-5+i,yy,col('#c9d2dc'));P(x-5+i,yy+1,col('#9aa6b8'));P(x-5+i,yy+2,col('#7a8698'));}}
+      {const[x,y]=A(.66,.16);for(const[px,py]of[[x-6,y+3],[x+6,y-3]])for(let k=0;k<10;k++)P(px,py-k,col('#6a4428',k>7?.12:0));
+        for(let i=0;i<=12;i++)for(let j=0;j<6;j++){const knot=(i+j)%3===0||(i-j+30)%3===0;P(x-6+i,y-6-i*.5+j,col(knot?'#8a7350':'#b8a47a',(j===0?.1:0)+(j===5?-.1:0)));}}
+      for(const[u,v]of[[.62,.76],[.7,.84]]){const[x,y]=A(u,v);for(let k=0;k<5;k++)for(let j=-2+(k>>1);j<=2-(k>>1);j++)P(x+k,y-2+j*.5-k*.3,col('#b8944e',(k+j)%2?-.12:.05));}
+      return 0;},(cx,cy)=>({pfx:e,prot:r}));
     SP.port2=[
-      // 나루터 (stone age): a wide log pier with canoes and a lean-to
-      mk2(64,(pb,cx,cy)=>{deck(pb,cx+2,cy-1,24,1,'#9a7448',9);posts(pb,[[cx-20,cy],[cx+22,cy],[cx+2,cy+11],[cx+2,cy-12],[cx-8,cy+5],[cx+12,cy+5]],5,WOOD);
-        for(const[x,y]of[[cx-14,cy+9],[cx+16,cy+10]]){pb.ell(x,y,6,(dx,dy)=>col('#7a5232',dx*dx+dy*dy<.4?-.3:dy<0?.1:-.1));}
-        posts(pb,[[cx-6,cy-6],[cx+2,cy-10],[cx+8,cy-6]],9,WOOD);for(let k=0;k<12;k++){pb.line(cx-6+k,cy-15+(k>>2),cx-6+k,cy-14+(k>>2),col(STRAW[k%4]));}
-        pb.ell(cx+12,cy-2,3,()=>col('#a9a49a'));return 0;}),
-      // 나루터 (bronze age): plank jetty, a thatched shed, drying fish and jars
-      mk2(72,(pb,cx,cy)=>{deck(pb,cx+2,cy-1,25,1,'#a37b4c',10);posts(pb,[[cx-22,cy],[cx+24,cy],[cx+2,cy+12],[cx+2,cy-13]],6,WOOD);
-        posts(pb,[[cx-10,cy-4],[cx-2,cy],[cx-2,cy-8],[cx+6,cy-4]],8,WOOD);cone(pb,cx-2,cy-11,11,10,STRAW[1]);
-        for(let i=0;i<10;i++)pb.put(cx+10+i,cy-10+(i>>1),col('#5a3e22'));for(let i=0;i<5;i++){pb.put(cx+11+i*2,cy-9+i,col('#c9d2dc'));pb.put(cx+11+i*2,cy-8+i,col('#9aa6b8'));}
-        pots(pb,cx-16,cy+3,3,'#7a4a2a');pb.ell(cx+14,cy+11,6,(dx,dy)=>col('#8a6238',dx*dx+dy*dy<.4?-.3:0));return 0;}),
+      landing(0,0),landing(1,0),
       // 포구 (dynasty): a stone quay, a hanok warehouse with a tiled roof, lanterns, jars and a moored boat
       mk2(80,(pb,cx,cy)=>{pb.box({cx:cx+1,cy:cy-1,hw:27,h:3,L:(a,b)=>col(STONE,(((a|0)>>1)+(b|0))%2?-.08:0),R:()=>col(STONE,-.3),T:(u,v)=>col(STONE,((Math.floor(u*6)+Math.floor(v*6))&1)?.12:.04)});
         pb.box({cx:cx-5,cy:cy-5,hw:13,h:9,L:(a,b)=>(a|0)%4===0||b<1?col(WOOD):b>3&&b<7&&(a|0)%4===2?[col('#3a2a1e'),col('#ffb04a')]:col(HW),R:(a,b)=>(a|0)%4===0||b<1?col(WOOD,-.25):Math.abs(a-6.5)<2&&b<7?col('#3a2a1e'):col(HW,-.25)});
@@ -4283,6 +4311,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let k=0;k<12;k++){const x=cx+2+k,y=cy+6+(k>>1);for(let d=0;d<4;d++)pb.put(x,y-3-d,d===0||d===3?neon(PINK):[col('#3a4a6a'),col('#9ff4ff')]);}
         vent(pb,cx+3,cy-8);
         return 0;},(cx,cy)=>({lights:[[cx-7,cy-6],[cx-24,cy-18]],blink:[[cx-7,cy-34,'#5fe6f2'],[cx+14,cy-6,'#ffd25f']]}))];
+    SP.port2r=[0,1].map(e=>[0,1,2,3].map(r=>r?landing(e,r):SP.port2[e]));
   }
   ;yield;
   SP.icoPow=mk(bitmapPB(["..##",".##.","####",".##.","##..","#..."],{'#':'#ffd23f'},'#2a1d05'),-3,0,false);
@@ -6991,7 +7020,7 @@ function render(){scrQ.length=0;seasonGrass();
     else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);}
     else if(k===K.WIND){drawSpr(c,SP.wind,sx,sy);blades(c,sx,sy,i);}
     else if(k===K.TOWER){const sp=FL(civSprite(K.TOWER,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
-    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO){if(w.level[a]===10)clockAnim(c,asx,asy,a);else bigDecoAnim(c,asx,asy,a);}if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);}fronts(a,sz);}}
+    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=k===K.PORT&&w.te[a]<2&&SP.port2r?SP.port2r[w.te[a]][portRot(a)]:FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO){if(w.level[a]===10)clockAnim(c,asx,asy,a);else bigDecoAnim(c,asx,asy,a);}if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);if(k===K.PORT&&w.te[a]<2)portAnim(c,asx,asy,a);}fronts(a,sz);}}
     if(w.fire[i])flames(c,i,sx,sy);
     const cs=bucket.get(i);if(cs)for(const car of cs)drawCar(c,car);}
   c.globalAlpha=1;castSh=false;capA=0;
@@ -7545,6 +7574,18 @@ function benchSit(c,sp,X,Y,i){if(!(clockT>=7&&clockT<19.5))return;const t=now/10
     c.globalAlpha=ga;const by=Y+sp.oy+Math.round(sp.backTop[k]);if(sp.backNear){c.save();c.beginPath();c.rect(X+sp.ox+px-12,by-30,24,30);c.clip();}   // seen from behind: only what shows above the backrest
     drawPerson(c,{body:pal[seed%pal.length],pants:W.era<3?'#4a3a2a':['#34405e','#3e3530','#5a4a3a'][seed%3],pose,seed},X+sp.ox+px,Y+sp.oy+py+2,sp.faceL);if(sp.backNear)c.restore();}
   c.globalAlpha=ga;}
+// which corner of a 2x2 landing faces the water: 0 front, 1 right, 2 back, 3 left (the pier is drawn out to that corner)
+const PROT=[(u,v)=>[u,v],(u,v)=>[u,1-v],(u,v)=>[1-u,1-v],(u,v)=>[1-u,v]];
+function portRot(a){const x=a%N,y=a/N|0,wet=(i,j)=>inb(i,j)&&W.terrain[idx(i,j)]===1?1:0,
+    E={u1:wet(x+2,y)+wet(x+2,y+1),u0:wet(x-1,y)+wet(x-1,y+1),v1:wet(x,y+2)+wet(x+1,y+2),v0:wet(x,y-1)+wet(x+1,y-1)},
+    sc=[E.u1+E.v1+.1,E.u1+E.v0,E.u0+E.v0,E.u0+E.v1];let best=0;for(let r=1;r<4;r++)if(sc[r]>sc[best])best=r;return best;}
+// people at the stone-age and bronze-age landings, by day: a fisher mending the net, and someone carrying the catch (or a jar)
+// from the boats up to the rack and back
+function portAnim(c,ax,ay,a){const e=Math.min(5,W.te[a]),base=SP.port2[e];if(!base||base.pfx==null||!(clockT>=6.5&&clockT<19))return;const R=PROT[portRot(a)],t=now/1000+hash(a%N,a/N|0,81)*9,
+    LT=(u,v)=>{const[p,q]=R(u,v);return[ax+(p-q)*32,ay+(p+q)*16];},sd=(hash(a%N,a/N|0,82)*90)|0;
+  {const[x,y]=LT(.6,.22);drawPerson(c,{body:'#c9b896',pants:'#6a5236',pose:((t*.6)%1)<.3?'sit2':'sit',seed:sd},x-4,y+5,1);}
+  const q=(t*.07)%1,go=q<.5,s=go?q/.5:(1-q)/.5,[x0,y0]=LT(.86,.82),[x1,y1]=LT(.2,.72),x=x0+(x1-x0)*s,y=y0+(y1-y0)*s;
+  drawPerson(c,{body:'#a37b4c',pants:'#5a4a3a',pose:go?'carry':'stand',item:base.pfx?'#7a4a2a':'#c9d2dc',seed:sd+5},x,y,go?(x1<x0):(x0<x1));}
 function clockAnim(c,ax,ay,a){const L=W.level[a],base=SP.bigD[L]||SP.bigD[10],m=base&&base.clk;if(!m)return;const fl=W.flip[a],ox=ax+base.ox,oy=ay+base.oy,t=(W.tod%24+24)%24,nt=nightF;
   const hA=(t%12)/12*Math.PI*2,mA=(t%1)*Math.PI*2;
   for(const[fx,fy,isL0]of m.faces){const isL=fl?!isL0:isL0,cx=fl?base.w-fx:fx,FX=ox+cx,FY=oy+fy,sl=isL?.5:-.5;
