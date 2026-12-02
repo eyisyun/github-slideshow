@@ -2312,11 +2312,40 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         if(v!==1)for(let k=0;k<2;k++)pb.box({cx:cx+9+k*3,cy:cy+2-k,hw:1.2,h:1,L:()=>col('#8f8a80'),R:()=>col('#6f6a60'),T:()=>col('#a9a49a')});},
       (cx,cy)=>({em:[[cx-6,cy-10,'smoke']],lights:[[cx-6,cy-1]],work:{k:'forge',at:[cx+4,cy+5]}})));
     ;yield;
-    SP.well=mk1(42,(pb,cx,cy)=>{pb.cyl(cx,cy-1,4.5,3,side(STONE),(dx,dy)=>dx*dx+dy*dy>.55?col('#c9c4ba'):col(PAL.w1,-.2));posts(pb,[[cx-5,cy-1],[cx+5,cy-1]],9);
-      pb.line(cx-5,cy-9,cx+5,cy-9,col('#6a4428'));pb.roof(cx,cy-11,7,4,STRAW[0]);for(let i=0;i<3;i++)pb.put(cx+1,cy-8+i,col('#8a7a6a'));pb.put(cx+1,cy-5,col('#6a4428'));const TL=[];torch(pb,cx+9,cy+4,8,TL);pb.torches=TL;});
-    SP.parkE[1].push(mk1(52,(pb,cx,cy)=>{treeInto(pb,cx,cy+1,0,7,77);pb.box({cx:cx-6,cy:cy+3,hw:3,h:2,L:()=>col(STONE),R:()=>col(STONE,-.3),T:()=>col(STONE,.15)});
-      [['#e04a3a',-1],['#3a6fd0',0],['#f2c140',1]].forEach(([c2,dx])=>{pb.put(cx+dx,cy-3,col(c2));pb.put(cx+dx,cy-2,col(c2,-.2));});}));
+    SP.parkE[1].push(null);
     SP.parkE[1].push(mk1(48,(pb,cx,cy)=>{treeInto(pb,cx+5,cy-1,0,6,78);for(let k=0;k<4;k++)pb.ell(cx-6,cy+2-k*2,3.4-k*.7,dx=>col(STONE,dx>.2?-.25:.05));}));
+    // 우물 (bronze age): a curb of fitted stone blocks round dark water, on wet flagstones; two posts with a log windlass and coiled
+    // rope under a little thatch roof, a hollowed-log trough and two onggi jars; a torch at the back. The bucket going up and down
+    // and the woman drawing water are drawn by wellAnim.
+    SP.well=mk1(48,(pb,cx,cy)=>{pb.ell(cx,cy+1,12,(dx,dy,x,y)=>{const j=((x+(y>>1)*3)%5===0)||(y%3===0);return col(j?'#7a7468':'#a9a49a',(hash(x,y,3)<.25?-.12:0)+(dy<0?.03:-.04));});   // wet flagstones
+      pb.ell(cx,cy+2,6.4,()=>col('#2a2a28',0,90));
+      for(let b=0;b<5;b++)pb.ell(cx,cy-b,5.4,(dx,dy,x,y)=>{const blk=((x+(b%2)*2)>>1)%3===0;return col(blk?'#8f8a80':'#b4afa4',(dx<-.4?.1:dx>.35?-.26:0)+(b===4?.1:0)+(hash(x,b,5)<.15?-.08:0));});
+      pb.ell(cx,cy-5,5.4,(dx,dy)=>dx*dx+dy*dy>.5?col('#c9c4ba',dy<0?.06:-.04):[col('#2a4a6a',dx<-.2&&dy<0?.25:0),col('#3a6a9a')]);   // rim and water
+      posts(pb,[[cx-7,cy-2],[cx+7,cy-2]],15,'#6a4428');
+      for(let i=-6;i<=6;i++){pb.put(cx+i,cy-14,col('#8a6238',i<-4||i>4?-.1:.05));pb.put(cx+i,cy-13,col('#6a4428',-.05));}for(let i=-2;i<=2;i++)pb.put(cx+i,cy-14,col('#c9a45a',(i&1)?-.1:.05));   // windlass with coiled rope
+      pb.put(cx+7,cy-15,col('#5a3a22'));pb.put(cx+8,cy-15,col('#5a3a22'));pb.put(cx+9,cy-14,col('#5a3a22'));   // crank
+      pb.roof(cx,cy-17,9,5,STRAW[0]);
+      for(let k=-5;k<=5;k++){const y=cy+5+Math.round(k*.5);pb.put(cx-9+k*.0+k,y-0,col('#7a5232',k===-5||k===5?.1:0));pb.put(cx-9+k,y-1,col(k===-5||k===5?'#8a6238':'#3a6a9a'));}   // log trough with water
+      pots(pb,cx+7,cy+5,2,'#6a3e28');
+      const TL=[];torch(pb,cx-11,cy-1,9,TL);pb.torches=TL;},(cx,cy)=>({wellAt:[cx,cy-14],wellWater:[cx,cy-5]}));
+    // 당산나무: the old village zelkova - a thick gnarled trunk on spreading roots, three great limbs and a broad canopy of leaf clumps;
+    // a straw rope (금줄) with white paper strips round the trunk, a stone altar with a bowl of rice and fruit, a small cairn. The
+    // five-colour cloth strips flutter, villagers come to bow and a magpie visits (parkAnim 'dangsan').
+    {const canopy=(pb,blobs)=>{for(const[bx,by,r]of blobs)for(let y=Math.floor(by-r);y<=Math.ceil(by+r);y++)for(let x=Math.floor(bx-r);x<=Math.ceil(bx+r);x++){const dx=(x+.5-bx)/r,dy=(y+.5-by)/r,d=dx*dx+dy*dy;
+          const n=hash(x>>1,y>>1,17)*.35;if(d>1-n*.3)continue;const lt=-dx*.6-dy*.8,cl=hash(x>>1,y>>1,19)<.18;
+          pb.put(x,y,col(lt>.45?'#6fae4a':lt>0?'#4f8e3c':lt>-.5?'#3a7432':'#2a5a2a',(cl?.08:0)+(d>.8?-.08:0)+(hash(x,y,21)<.06?.12:0)));}};
+      SP.parkE[1][0]=mk1(68,(pb,cx,cy)=>{pb.ell(cx,cy+1,11,(dx,dy,x,y)=>col('#8a7350',0,(dx*dx+dy*dy<.5?110:hash(x,y,3)<.4?70:0)));
+        for(const[rx,len]of[[-1,6],[1,5],[-1,3]])for(let k=0;k<len;k++)pb.put(cx+rx*(2+k),cy+1-((k*2)%3===0?0:1)+(rx>0?1:0),col('#5a3e28',k>len-2?.1:0));   // roots
+        for(let r=0;r<16;r++){const half=3.4-r*.06+(r<2?1.2-r*.6:0);for(let dx=-Math.ceil(half);dx<=Math.ceil(half);dx++){if(Math.abs(dx)>half+.1)continue;const t=dx/half;
+            pb.put(cx+dx,cy-r,col(t<-.4?'#8a6a4a':t<.3?'#6a4a32':'#4a3222',((dx+r*3)%5===0?-.1:0)+(hash(dx,r,8)<.1?.08:0)));}}
+        const limb=(x0,y0,x1,y1,w)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n,ww=w*(1-i/n*.5);for(let d=-ww;d<=ww;d+=.5)pb.put(Math.round(x+d),Math.round(y),col(d<0?'#7a5a3e':'#4a3222'));}};
+        limb(cx-1,cy-14,cx-8,cy-27,1.6);limb(cx+1,cy-15,cx+7,cy-29,1.6);limb(cx,cy-15,cx,cy-33,1.4);
+        canopy(pb,[[cx,cy-42,9],[cx-8,cy-34,8.5],[cx+8,cy-35,8.5],[cx-3,cy-30,7],[cx+4,cy-29,7],[cx-11,cy-27,5],[cx+11,cy-28,5]]);
+        for(let dx=-4;dx<=4;dx++){pb.put(cx+dx,cy-7+(dx>2||dx<-2?1:0),col('#c9a45a',(dx&1)?-.12:.05));}for(const dx of[-3,0,3])for(let k=1;k<=2;k++)pb.put(cx+dx,cy-7+k+(dx!==0?1:0),col('#f6f2e4'));   // 금줄
+        pb.box({cx:cx-1,cy:cy+5,hw:3.4,h:2,L:()=>col('#8f8a80'),R:()=>col('#8f8a80',-.3),T:()=>col('#b4afa4')});pb.put(cx-2,cy+2,col('#f6f2e4'));pb.put(cx-1,cy+2,col('#e8e2d0'));pb.put(cx+1,cy+2,col('#d8303a'));pb.put(cx+2,cy+3,col('#f2a040'));   // altar
+        for(let k=0;k<4;k++)pb.ell(cx+10,cy+3-k*2,2.6-k*.55,dx=>col(STONE,dx>.2?-.25:.05+(k%2?.04:0)));},   // cairn
+        (cx,cy)=>({fx:'dangsan',cloth:[[cx-12,cy-26,'#e04a3a'],[cx-7,cy-23,'#3a6fd0'],[cx+6,cy-23,'#f2c140'],[cx+11,cy-25,'#ffffff'],[cx+2,cy-24,'#3fa04a']]}));}
+
     SP.mound=mk2(64,(pb,cx,cy)=>{dome(pb,cx,cy-2,24,14,PAL.g1,true);
       pb.box({cx:cx-10,cy:cy+5,hw:3,h:5,L:(a,b)=>a>1&&a<3.5&&b<3.6?col('#2a2420'):col(STONE),R:()=>col(STONE,-.3),T:()=>col(STONE,.15)});
       [[cx-19,cy+6],[cx-3,cy+12]].forEach(([x,y])=>pb.box({cx:x,cy:y,hw:1.5,h:5,L:()=>col('#b9b4aa'),R:()=>col('#b9b4aa',-.3),T:()=>col('#d9d4ca')}));treeInto(pb,cx+23,cy-2,1,4,911);
@@ -7012,7 +7041,7 @@ function render(){scrQ.length=0;seasonGrass();
       const tree=(j,back)=>{const[u0,v0,ts]=pt[j],u=fl?v0:u0,v=fl?u0:v0;if((u+v<.9)!==back)return;bendDX=Math.round(Math.sin(now/(stormy?420:1700)+x*.9+y*.45+j*1.7)*(stormy?2.6:.8)+(stormy?.9:0));drawSpr(c,treeLook(ts,x,y,j+7),sx+(u-v)*16,sy+(u+v)*8);bendDX=0;};
       if(pt)for(let j=0;j<pt.length;j++)tree(j,true);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);if(sp.fx)parkAnim(c,sp.fx,sx,sy,i,fl);if(pt)for(let j=0;j<pt.length;j++)tree(j,false);}
     else if(k===K.FIREPIT){drawSpr(c,FL(SP.firepit,i),sx,sy);campfire(c,sx,sy);emit(SP.firepit,sx,sy);}
-    else if(k===K.WELL){const sp=FL(SP.well,i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
+    else if(k===K.WELL){const sp=FL(SP.well,i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);wellAnim(c,sp,sx,sy,i);}
     else if(k===K.DISC){const a=w.anchor[i];if(a>=0&&i===a+N+1){const ax=a%N,ay=a/N|0;drawDisc(c,a,(ax-ay)*16-X0,(ax+ay)*8-Y0);fronts(a,2);}}
     else if(k===K.DECO){const sp=decoSprite(i),oy=sp.gp?8:0;drawSpr(c,sp,sx,sy+oy);if(sp.seats)benchSit(c,sp,sx,sy+oy,i);extras(c,sp,sx,sy+oy,blinkOn);emit(sp,sx,sy+oy);if(sp.fount)fountAnim(c,sp,sx,sy+oy,i);if(sp.xm)xmasAnim(c,sp,sx,sy+oy);}
     else if((k===K.DEPOT||k===K.PORT)&&w.anchor[i]<0){const e=Math.min(5,w.te[i]),sp=FL(k===K.DEPOT?SP.depot[Math.max(3,e)]:SP.port[e],i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
@@ -7347,6 +7376,14 @@ function crewAnim(c,w,X0,Y0,f,seed,i){if(clockT<6.5||clockT>=20)return;
 function parkAnim(c,fx,sx,sy,i,fl){const t=now/1000,seed=hash(i%N,i/N|0,61),A=(u,v)=>fl?[sx+(v-u)*16,sy+(u+v)*8]:[sx+(u-v)*16,sy+(u+v)*8],
     dot=(x,y,cl,a)=>{c.globalAlpha=a==null?1:a;c.fillStyle=nightF>.05?nightCss(cl,nightF*.8):cl;c.fillRect(Math.round(x),Math.round(y),1,1);c.globalAlpha=1;};
   const day=clockT>=6.5&&clockT<19.5;
+  if(fx==='dangsan'){const sp=SP.parkE[1][0],F=fl?-1:1,ox=sx,oy=sy+8,cx=16,cy=sp.h-8;
+    // five-colour cloth strips tied to the low branches, fluttering in the wind
+    for(const[x,y,cl]of sp.cloth||[]){const bx=ox+(x-cx)*F,by=oy+(y-cy);for(let k=1;k<=4;k++){const sw=Math.round(Math.sin(t*3+x+k*.7)*k*.35+k*.25)*F;dot(bx+sw,by+k,cl);}}
+    // a villager bowing at the altar, now and then
+    const vq=(t*.035+seed*3)%1;if(day&&vq<.4){const bow=((t*.5)%1)<.5;c.globalAlpha=1;drawPerson(c,{body:'#e8dcc0',pants:'#8a7a62',pose:bow?'bend':'stand',seed:(seed*70|0)},ox-5*F,oy+10,fl?0:1);}
+    // a magpie on the top of the tree
+    const mq=(t*.045+seed)%1;if(day&&mq<.35){const hop=((t*1.7)|0)%4===0?1:0,mx=ox+3*F,my=oy-(cy-(cy-50))-hop;dot(mx,my,'#1e1e24');dot(mx+F,my,'#f2f2f2');dot(mx+2*F,my+1,'#1e1e24');dot(mx-F,my,'#1e1e24');}
+    return;}
   if(fx==='menhir'){const[bx,by]=[sx,sy+8],F=fl?-1:1;
     // a crow lands on the top of the menhir now and then
     const cq=(t*.05+seed)%1;if(day&&cq<.4){const hop=((t*2)|0)%5===0?1:0;dot(bx-1*F,by-25-hop,'#1e1e24');dot(bx,by-25-hop,'#2a2a30');dot(bx+1*F,by-24-hop,'#2a2a30');dot(bx+2*F,by-24-hop,'#e8b030');}
@@ -7586,6 +7623,15 @@ function portAnim(c,ax,ay,a){const e=Math.min(5,W.te[a]),base=SP.port2[e];if(!ba
   {const[x,y]=LT(.6,.22);drawPerson(c,{body:'#c9b896',pants:'#6a5236',pose:((t*.6)%1)<.3?'sit2':'sit',seed:sd},x-4,y+5,1);}
   const q=(t*.07)%1,go=q<.5,s=go?q/.5:(1-q)/.5,[x0,y0]=LT(.86,.82),[x1,y1]=LT(.2,.72),x=x0+(x1-x0)*s,y=y0+(y1-y0)*s;
   drawPerson(c,{body:'#a37b4c',pants:'#5a4a3a',pose:go?'carry':'stand',item:base.pfx?'#7a4a2a':'#c9d2dc',seed:sd+5},x,y,go?(x1<x0):(x0<x1));}
+// the well at work by day: a woman winds the windlass, the bucket comes up out of the water and goes down again; another villager
+// carries a full jar away and comes back with it empty
+function wellAnim(c,sp,sx,sy,i){const base=SP.well;if(!base.wellAt)return;const fl=W.flip[anc(i)],F=fl?-1:1,X=sx,Y=sy+8,cx=16,cy=base.h-8,t=now/1000+hash(i%N,i/N|0,83)*9,day=clockT>=6.5&&clockT<19;
+  const[wx,wy]=base.wellAt,[qx,qy]=base.wellWater,px=X+(wx-cx)*F,top=Y+(wy-cy),bot=Y+(qy-cy),q=(t*.25)%1,lift=day?(q<.5?q/.5:1-(q-.5)/.5):0,by=Math.round(bot-lift*(bot-top-4));
+  c.fillStyle=nightCss('#c9a45a',nightF*.8);for(let y=top+1;y<by;y++)c.fillRect(Math.round(px),y,1,1);   // rope
+  c.fillStyle=nightCss('#7a5232',nightF*.8);c.fillRect(Math.round(px)-1,by,3,2);c.fillStyle=nightCss('#5a3a22',nightF*.8);c.fillRect(Math.round(px)-1,by+2,3,1);if(lift>.1){c.fillStyle=nightCss('#3a6a9a',nightF*.8);c.fillRect(Math.round(px),by,1,1);}
+  if(!day)return;
+  drawPerson(c,{body:'#e8dcc0',pants:'#8a7a62',pose:q<.5?'call':'stand',item:'#7a5232',seed:(hash(i,1,84)*90)|0},X+8*F,Y+1,!fl);
+  const g=(t*.06)%1,go=g<.5,s=go?g/.5:(1-g)/.5;drawPerson(c,{body:'#c0392b',pants:'#5a4a3a',pose:'carry',item:'#6a3e28',seed:(hash(i,2,84)*90)|0},X+(-6-s*10)*F,Y+5+s*4,go?!fl:fl);}
 function clockAnim(c,ax,ay,a){const L=W.level[a],base=SP.bigD[L]||SP.bigD[10],m=base&&base.clk;if(!m)return;const fl=W.flip[a],ox=ax+base.ox,oy=ay+base.oy,t=(W.tod%24+24)%24,nt=nightF;
   const hA=(t%12)/12*Math.PI*2,mA=(t%1)*Math.PI*2;
   for(const[fx,fy,isL0]of m.faces){const isL=fl?!isL0:isL0,cx=fl?base.w-fx:fx,FX=ox+cx,FY=oy+fy,sl=isL?.5:-.5;
