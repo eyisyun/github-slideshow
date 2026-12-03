@@ -5203,7 +5203,6 @@ function fireworksFx(c,lw,lh,dt,nt){
     else{c.globalCompositeOperation='source-over';m.r+=dt*2;m.x+=dt*3;c.globalAlpha=m.a*Math.min(1,m.life/2)*(nt>.3?.6:1);c.fillStyle=nightCss(m.c,nt*.5);c.beginPath();c.arc(X,Y,m.r,0,6.283);c.fill();c.globalCompositeOperation='lighter';}}
   if(S.launch&&S.launch[2]>0){S.launch[2]-=dt;softGlow(c,S.launch[0]-X0,S.launch[1]-Y0-2,5,'#ffd27a',S.launch[2]*2);}
   c.restore();
-  if(S.flash>0){S.flash-=dt;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=S.flash*.12*(.3+nt*.7);c.fillStyle=S.flashC;c.fillRect(0,0,lw,lh);c.restore();}   // the whole town lights up for a moment
   S.cheer=Math.max(0,S.cheer-dt);}
 // watchers in the streets and the crew at each launch rack, drawn with the town
 function fwItems(){const f=W.ev&&W.ev.fest;if(!f||f.done||f.k!=='firework'||!fwS)return[];const S=fwS,out=[],looks=['#f2ede0','#c0392b','#3a6fa0','#f2c140','#e86a8a','#4a8a4a'];
