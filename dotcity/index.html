@@ -3622,8 +3622,9 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
      {const H=100,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),WD='#8a4a2a',RD='#b03a2a',GW='#4a5058',STN='#b8b0a0';
       pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);
         const dp=Math.hypot((u-.8)/.17,(v-.62)/.2);if(dp<1)return[col('#3f7fb0',(dp>.85?-.15:0)+(Math.sin((u+v)*60)>.8?.12:0)),col('#4a90c0')];if(dp<1.12)return col('#8a8070',hash(x,y,5)<.3?.08:0);   // pond
-        return lawnC(u,v,x,y);});
-      for(let k=0;k<5;k++){const[x,y]=A(.55+k*.08,.95-k*.02);pb.ell(x,y,2,(dx,dy)=>col('#c8c0b0',dy<0?.06:-.12));}   // stepping stones
+        // the same paved square as the statue: a stone kerb, paving slabs and a ring of darker setts; the lawn round it is the map grass
+        if(e<.07)return lawnC(u,v,x,y);if(e<.085)return col('#a89c86',hash(x,y,2)<.2?-.06:.04);const d=Math.hypot(u-.5,v-.5);
+        if(Math.abs(d-.3)<.012)return col('#9a8e78');return col(((Math.floor(u*16)+Math.floor(v*16))%2)?'#d4ccbc':'#c6bdac',(hash(x,y,4)<.08?-.05:0)+(d<.3?.03:0));});
       for(const[u,v,s]of[[.76,.56,1],[.86,.66,0],[.8,.72,1],[.9,.58,0]]){const[x,y]=A(u,v);for(let i=-1;i<=1;i++)P(x+i,y,col('#3f8a3e',i?0:.1));if(s){P(x,y-1,col('#ff9ac0'));P(x,y-2,col('#ffd0e0'));}}   // lotus
       {const[x,y]=A(.17,.8);dkEll(pb,x+2,y+1,6,-.28);for(let k=0;k<5;k++){P(x,y-k,col('#5a3a22',k%2?0:-.1));P(x+1,y-k,col('#4a2e18'));}
         for(const[r,yb,h]of[[8,-3,7],[6.6,-8,6],[5.2,-12,5],[3.8,-16,4],[2.4,-19,3]])for(let k=0;k<=h;k++){const w=r*k/h+.4,yy=y+yb-h+k;
