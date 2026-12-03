@@ -3762,12 +3762,32 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     // hospitals, one look per era
     const plaque=(pb,x,y,red=[col('#e0302a'),col('#ff5a4a')],bg=col('#ffffff'))=>{for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const edge=Math.abs(dx)===3||Math.abs(dy)===3;pb.put(x+dx,y+dy,edge?col('#c9d2dc'):(Math.abs(dx)<=0||Math.abs(dy)<=0)&&Math.abs(dx)<=2&&Math.abs(dy)<=2?red:bg);}};
     SP.hosp=[
-      mk1(44,(pb,cx,cy)=>{pb.ell(cx,cy+2,11,(dx,dy,x,y)=>col('#8a6a44',hash(x,y,4)<.15?-.12:0));cone(pb,cx-3,cy+1,8,12,STRAW[2]);door(pb,cx-6,cy+2,2,4);
-        posts(pb,[[cx+6,cy+4],[cx+12,cy+1]],8,WOOD);pb.line(cx+6,cy-3,cx+12,cy-6,col(WOOD,-.1));
-        for(let k=0;k<5;k++){const x=cx+7+k,y=cy-3-(k>>1)+1;pb.put(x,y,col('#5f9a3e'));pb.put(x,y+1,col('#7ab84a'));if(k&1)pb.put(x,y+2,col('#a0c060'));}
-        pots(pb,cx+2,cy+6,2,'#7a4a2a');}),
-      mk1(48,(pb,cx,cy)=>{const wall='#e2d3b0';pb.box({cx,cy:cy-1,hw:9,h:6,L:(a,b)=>(a|0)%4===0?col(WOOD):a>=5&&a<7&&b<4?col('#2a1d14'):col(wall),R:(a,b)=>(a|0)%4===0?col(WOOD,-.25):(b>=2&&b<4&&(a|0)%4>=2)?col('#6aa84a',-.1):col(wall,-.25)});
-        pb.roof(cx,cy-7,11,7,'#c9a45a');pots(pb,cx+4,cy+5,3,'#6a3e28');pb.box({cx:cx-9,cy:cy+3,hw:2,h:3,L:()=>col('#f2ede0'),R:()=>col('#f2ede0',-.25),T:()=>col('#5f9a3e')});}),
+      // 약초 움막 (stone age): a thatched round hut with a smoke hole and a hide door flap, herb bundles drying on a pole rack
+      // (green, purple, yellow), a stone mortar, baskets of roots and mushrooms, a little herb patch in rows. A healer grinds herbs
+      // and a patient rests on a hide mat in front (herbAnim).
+      mk1(48,(pb,cx,cy)=>{pb.ell(cx,cy+1,13,(dx,dy,x,y)=>{const r=dx*dx+dy*dy;if(r>.86)return hash(x,y,9)<.5?col('#5f8a3e',hash(x,y,3)<.3?.1:0):null;return col('#8a7350',(dy<0?.03:-.05)+(hash(x,y,2)<.12?-.09:0));});
+        for(let r=0;r<3;r++)for(let k=0;k<6;k++){const x=cx-11+k*2+r,y=cy+4+r-(k>>1);pb.put(x,y,col(['#4f9a3e','#7ab84a','#5f8a3e'][(k+r)%3],.05));pb.put(x,y-1,col(r===1?'#b07ac0':'#6faa4a'));}   // herb patch
+        thatch(pb,cx+3,cy-1,7,13,'#9a7a52',91);pb.put(cx+3,cy-14,col('#3a2a1a'));pb.put(cx+2,cy-14,col('#3a2a1a'));   // smoke hole
+        for(let j=0;j<4;j++)for(let i=0;i<2;i++)pb.put(cx-1+i,cy-4+j,col(j===0?'#6a4428':'#8a6238',i?-.15:0));   // hide door flap
+        for(const[px,py]of[[cx-12,cy-1],[cx-4,cy-5]])for(let k=0;k<10;k++)pb.put(px,py-k,col('#6a4428',k>7?.12:0));for(let i=0;i<=8;i++)pb.put(cx-12+i,cy-11-Math.round(i/2),col('#7a5233'));
+        for(let i=1;i<8;i+=2){const yy=cy-10-Math.round(i/2),hc=['#4f9a3e','#9a5ab0','#d8b040','#6faa4a'][(i>>1)%4];for(let k=0;k<3;k++)pb.put(cx-12+i,yy+k,col(hc,k===2?-.15:0));}   // herb bundles
+        pb.cyl(cx+9,cy+5,2.2,3,(dx)=>col('#8f8a80',dx<-.3?.1:dx>.3?-.25:0),(dx,dy)=>dx*dx+dy*dy<.45?col('#4f6a3a'):col('#a9a49a'));   // stone mortar with green paste
+        for(const[x,y,f]of[[cx-6,cy+7,['#c9a070','#a37b4c']],[cx+12,cy+1,['#e8dcc0','#c0392b']]]){for(let b=0;b<3;b++)pb.ell(x,y-b,2.2,(dx,dy,X,Y)=>col('#a37b4c',(dx>.3?-.22:.04)+(((X+b)&1)?-.08:0)));pb.ell(x,y-3,1.9,(dx,dy,X,Y)=>col(f[(hash(X,Y,5)*2)|0]));}},   // root and mushroom baskets
+        (cx,cy)=>({herb:0,em:[[cx+3,cy-15,'smoke']],lights:[[cx,cy-2]]})),
+      // 약초방 (bronze age): a wattle-and-daub house under a thick thatch with a smoke hole, herb bundles hanging from the eaves, round
+      // drying trays of herbs on a stand, onggi jars of medicine, a bronze cauldron boiling over a fire and a herb bed. A healer stirs
+      // the cauldron (steam rises) and a patient sits on a bench to be seen (herbAnim).
+      mk1(52,(pb,cx,cy)=>{const wall='#d8c49a';pb.ell(cx,cy+1,13,(dx,dy,x,y)=>{const r=dx*dx+dy*dy;if(r>.86)return hash(x,y,9)<.5?col('#5f8a3e',hash(x,y,3)<.3?.1:0):null;return col('#9a8460',(dy<0?.03:-.05)+(hash(x,y,2)<.12?-.09:0));});
+        pb.box({cx:cx+2,cy:cy-2,hw:8,h:7,L:(a,b)=>(a|0)%4===0?col(WOOD):a>=4.5&&a<6.5&&b<5?col('#2a1d14'):col(wall,(hash(a*3|0,b*3|0,4)<.15?-.08:0)),R:(a,b)=>(a|0)%4===0?col(WOOD,-.25):b>=3&&b<5&&a>3&&a<6?[col('#3a2a1e'),col('#ffb04a')]:col(wall,-.25)});
+        pb.roof(cx+2,cy-9,10,8,'#b8944e');pb.put(cx+2,cy-17,col('#3a2a1a'));
+        for(let k=0;k<6;k++){const x=cx-7+k*1.6,y=cy-8+k*.8;pb.put(Math.round(x),Math.round(y),col('#5a3a22'));for(let j=1;j<3;j++)pb.put(Math.round(x),Math.round(y)+j,col(['#4f9a3e','#9a5ab0','#d8b040'][k%3],j===2?-.15:0));}   // bundles under the eaves
+        for(const[x,y]of[[cx-11,cy+1],[cx-8,cy-2]]){for(let k=0;k<4;k++)pb.put(x,y-k,col('#6a4428'));pb.ell(x,y-5,3,(dx,dy,X,Y)=>dx*dx+dy*dy>.6?col('#a37b4c',dy<0?.1:-.1):col(hash(X,Y,7)<.5?'#5f9a3e':'#8ab84a'));}   // round drying trays
+        pots(pb,cx+9,cy+5,2,'#6a3e28');
+        {const x=cx-4,y=cy+7;pb.ell(x,y+1,3.4,(dx,dy)=>col(dx*dx+dy*dy<.4?'#3a1e14':'#7a7268'));pb.put(x,y,[col('#c9602a'),col('#ff9a3a')]);pb.put(x+1,y,[col('#a8482a'),col('#ff7a2a')]);
+          for(let b=0;b<3;b++)pb.ell(x,y-1-b,2.6,(dx)=>col('#8a6a3a',dx<-.3?.15:dx>.3?-.25:0));pb.ell(x,y-4,2.2,()=>col('#4f6a3a',-.05));}   // bronze cauldron on a fire
+        for(let k=0;k<5;k++)pb.put(cx+5+k,cy+9-((k*3)%2),col(['#4f9a3e','#7ab84a'][k%2]));
+        {const x=cx+11,y=cy+1;for(let k=0;k<5;k++){pb.put(x+k-2,y-1,col('#8a6238'));}pb.put(x-2,y,col('#5a3a22'));pb.put(x+2,y,col('#5a3a22'));}},   // bench
+        (cx,cy)=>({herb:1,lights:[[cx-4,cy+5],[cx+6,cy-5]],em:[[cx+2,cy-18,'smoke']]})),
       mk1(52,(pb,cx,cy)=>{pb.box({cx,cy:cy,hw:12,h:2,L:()=>col(STONE),R:()=>col(STONE,-.3),T:()=>col(STONE,.15)});
         pb.box({cx,cy:cy-2,hw:9,h:7,L:(a,b)=>(a|0)%4===0||b<1?col(WOOD):b>=2&&b<5&&(a|0)%4>=1?col('#c9b38a',(((a*2)|0)+((b*2)|0))%2?0:-.12):col(HW),
           R:(a,b)=>(a|0)%4===0||b<1?col(WOOD,-.25):a>=3&&a<7&&b>=5&&b<6.5?col('#2a4a6a'):col(HW,-.25)});
@@ -7161,7 +7181,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
     else if(k===K.DECO){const sp=decoSprite(i),oy=sp.gp?8:0;drawSpr(c,sp,sx,sy+oy);if(sp.seats)benchSit(c,sp,sx,sy+oy,i);extras(c,sp,sx,sy+oy,blinkOn);emit(sp,sx,sy+oy);if(sp.fount)fountAnim(c,sp,sx,sy+oy,i);if(sp.xm)xmasAnim(c,sp,sx,sy+oy);}
     else if((k===K.DEPOT||k===K.PORT)&&w.anchor[i]<0){const e=Math.min(5,w.te[i]),sp=FL(k===K.DEPOT?SP.depot[Math.max(3,e)]:SP.port[e],i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
     else if((k===K.POLICE||k===K.FIRE||k===K.HOSP)&&w.anchor[i]>=0){const a=w.anchor[i];if(i===a+N+1){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,Math.max(3,w.te[a])),a);drawSpr(c,sp,asx,asy);extras(c,sp,asx,asy,blinkOn);sirenBlink(c,sp,k,asx,asy);fronts(a,2);}}
-    else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);}
+    else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);if(k===K.HOSP&&w.te[i]<2)herbAnim(c,sp,sx,sy,i);}
     else if(k===K.WIND){drawSpr(c,SP.wind,sx,sy);blades(c,sx,sy,i);}
     else if(k===K.TOWER){const sp=FL(civSprite(K.TOWER,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
     else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=k===K.PORT&&w.te[a]<2&&SP.port2r?SP.port2r[w.te[a]][portRot(a)]:FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO){if(w.level[a]===10)clockAnim(c,asx,asy,a);else bigDecoAnim(c,asx,asy,a);}if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);if(k===K.PORT&&w.te[a]<2)portAnim(c,asx,asy,a);}fronts(a,sz);}}
@@ -7747,6 +7767,15 @@ function wellAnim(c,sp,sx,sy,i){const base=SP.well;if(!base.wellAt)return;const 
   if(!day)return;
   drawPerson(c,{body:'#e8dcc0',pants:'#8a7a62',pose:q<.5?'call':'stand',item:'#7a5232',seed:(hash(i,1,84)*90)|0},X+8*F,Y+1,!fl);
   const g=(t*.06)%1,go=g<.5,s=go?g/.5:(1-g)/.5;drawPerson(c,{body:'#c0392b',pants:'#5a4a3a',pose:'carry',item:'#6a3e28',seed:(hash(i,2,84)*90)|0},X+(-6-s*10)*F,Y+5+s*4,go?!fl:fl);}
+// the healer at work, by day: grinding herbs in the mortar (stone age) or stirring the cauldron with steam rising (bronze age); a
+// patient rests on a mat or sits on the bench waiting. Mirrored huts mirror them.
+function herbAnim(c,sp,sx,sy,i){const e=Math.min(5,W.te[i]),base=SP.hosp[e];if(!base||base.herb==null)return;const F=W.flip[anc(i)]?-1:1,X=sx,Y=sy+8,t=now/1000+hash(i%N,i/N|0,85)*9,day=clockT>=6.5&&clockT<19.5,sd=(hash(i,1,86)*90)|0;
+  if(base.herb===1){for(let k=0;k<3;k++){const q=((t*.5+k/3)%1);c.globalAlpha=(1-q)*.6;c.fillStyle=nightCss('#f2f2ee',nightF*.6);c.fillRect(Math.round(X+(-4+Math.sin(t*2+k)*1.5)*F),Math.round(Y-12-q*9),1,1);}c.globalAlpha=1;}   // steam
+  if(!day)return;
+  if(base.herb===0){const q=(t*1.4)%1;drawPerson(c,{body:'#c9b896',pants:'#6a5236',pose:q<.5?'pesUp':'pesDn',seed:sd},X+6*F,Y+5,F<0);
+    drawPerson(c,{body:'#a37b4c',pants:'#5a4a3a',pose:((t*.3)%1)<.2?'sit2':'sit',seed:sd+7},X-4*F,Y+8,F>0);}
+  else{const st=((t*.8)%1)<.5;drawPerson(c,{body:'#e8dcc0',pants:'#8a7a62',pose:st?'call':'stand',item:'#8a6238',seed:sd},X-8*F,Y+6,F<0);
+    drawPerson(c,{body:'#3a6fa0',pants:'#4a3a2a',pose:'sit',seed:sd+7},X+11*F,Y+2,F>0);}}
 function clockAnim(c,ax,ay,a){const L=W.level[a],base=SP.bigD[L]||SP.bigD[10],m=base&&base.clk;if(!m)return;const fl=W.flip[a],ox=ax+base.ox,oy=ay+base.oy,t=(W.tod%24+24)%24,nt=nightF;
   const hA=(t%12)/12*Math.PI*2,mA=(t%1)*Math.PI*2;
   for(const[fx,fy,isL0]of m.faces){const isL=fl?!isL0:isL0,cx=fl?base.w-fx:fx,FX=ox+cx,FY=oy+fy,sl=isL?.5:-.5;
