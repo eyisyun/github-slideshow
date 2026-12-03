@@ -1,6 +1,6 @@
 // Short 9:16 promo videos for TikTok / Instagram Reels / YouTube Shorts, rendered from the built app (www/) with a manual clock and
 // encoded with ffmpeg (silent: pick a trending track in the app when posting).
-//   node scripts/make-social-promo.cjs <eras|festivals|life|watch|seasons|history> [ko|en]   ->   store/promo/dotcity-<video>-<lang>.mp4
+//   node scripts/make-social-promo.cjs <eras|festivals|life|watch|seasons|history|christmas> [ko|en]   ->   store/promo/dotcity-<video>-<lang>.mp4
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 // PREVIEW=iphone|ipad renders an App Store app preview instead: 886x1920 / 1200x1600 portrait, 30 fps, with a silent stereo track
@@ -63,6 +63,19 @@ const VIDEOS = {
     [2, 0, 't:discTest:81', ko ? '발견할 때마다<br>새 작업장이 열려요' : 'Every discovery<br>opens a new workshop', 2.8, 5, 4.2, [-30, 0], [30, -6]],
     [2, 1, 'b:landmarkTest', ko ? '횃불 밝힌 궁궐까지!' : 'All the way to a palace by torchlight!', 3.4, 6.4, 3.4, [0, -12], [0, -2]]],
     end: ko ? ['석기시대부터 왕조까지\n살아 숨 쉬는 픽셀 마을', 'App Store에서 무료'] : ['From the Stone Age to the Dynasty\na pixel town that lives', 'Free on the App Store'] },
+  // December: the Christmas lights that follow every roof, in each age, snow, the lights coming on at dusk, the tree and snowman
+  // December, age by age: Stone Age to the future, each town in its own Christmas lights, then the tree and snowman
+  christmas: { badge: ko ? '🎄 12월 한정' : '🎄 December only', scenes: [
+    [5, 1, 'xmas', ko ? '1만 년의 크리스마스 🎄' : '10,000 years of Christmas 🎄', 2.6, 3.4, 3, [0, -4], [0, -14]],
+    [0, 0, 'xdusk', ko ? '기원전 8000년,<br>눈 내리는 석기시대…' : '8000 BC.<br>Snow on the Stone Age…', 3.4, 5.6, 4.9, [0, 6], [0, -2]],
+    [0, 1, 'xmas', ko ? '움집엔 솔잎 화환과 등불' : 'Pine garlands and oil lamps', 2.6, 5.6, 5.1, [0, -2], [4, -8]],
+    [1, 1, 'xmas', ko ? '청동기시대,<br>초가지붕에 반짝반짝' : 'Bronze Age.<br>Twinkling thatched roofs', 2.8, 5.2, 4.6, [-6, 0], [6, -8]],
+    [2, 1, 'xmas', ko ? '왕조시대,<br>한옥 마을의 청사초롱' : 'The kingdom age.<br>Lanterns in the hanok village', 2.8, 5, 4.4, [8, 0], [-6, -10]],
+    [3, 1, 'xmas', ko ? '근대,<br>벽돌 거리의 꼬마전구' : 'Modern times.<br>Fairy lights on brick streets', 2.8, 4.6, 4.1, [0, 4], [0, -8]],
+    [4, 1, 'xmas', ko ? '현대,<br>빌딩마다 크리스마스 전구' : 'Today.<br>Lights on every tower', 2.8, 4, 3.5, [0, -6], [0, -16]],
+    [5, 1, 'xmas', ko ? '그리고 미래,<br>네온으로 빛나는 성탄절 ✨' : 'And the future.<br>A neon Christmas ✨', 3, 3.6, 3.1, [0, 0], [0, -14]],
+    [4, 1, 'xtree', ko ? '트리와 눈사람은<br>12월에만 지을 수 있어요 ⛄' : 'Trees and snowmen,<br>only in December ⛄', 3.4, 6.4, 5.4, [0, -14], [0, -26]]],
+    end: ko ? ['석기시대부터 미래까지,\n크리스마스로 물드는 픽셀 도시', '지금 무료로 시작해 보세요'] : ['From the Stone Age to the future\na pixel city in Christmas lights', 'Free to play now'] },
   preview: { badge: '', scenes: [   // App Store app preview: the most striking things first, quick cuts, no prices or store names
     [4, 0, 'dusk', ko ? '해가 지면<br>불이 하나씩 켜지는 도시' : 'A city where the lights<br>come on one by one', 3.4, 3.4, 3, [0, -6], [0, -18]],
     [0, 0, '', ko ? '움집 몇 채에서 시작해' : 'Start with a few huts', 1.7, 5, 4.6, [0, 10], [0, 2]],
@@ -129,10 +142,16 @@ const VIDEOS = {
       if (setup === 'spring') { W.cm = 3; W.ct = 10; }
       if (setup === 'rush' || setup === 'rain') for (let i = 0; i < N * N; i++) if (W.kind[i] >= K.RES && W.kind[i] <= K.IND && Math.hypot(i % N - 32, (i / N | 0) - 32) < 9) W.level[i] = Math.min(W.level[i], 2);   // low-rise so the street shows
       if (setup === 'winter') { xmasTest = true; W.cm = 11; W.ct = 10; W.snow = .8; W.wx = 2; }
+      if (setup === 'xmas' || setup === 'xdusk' || setup === 'xtree') { xmasTest = true; W.cm = 11; W.ct = 10; W.snow = 1; W.wx = 2;
+        for (let i = 0; i < N * N; i++) { const d = Math.hypot(i % N - 32, (i / N | 0) - 32); if (d >= 10.5 && d < 18 && !W.kind[i] && W.terrain[i] === 0) W.trees[i] = 1 + (i * 7) % 3; } }   // snowy woods round the town
+      if (setup === 'xtree') { const deco = (L, x, y) => { clearTile(x, y); placeRaw(K.DECO, x, y); W.level[idx(x, y)] = L; };
+        for (let y = 38; y <= 44; y++) for (let x = 38; x <= 44; x++) { W.trees[idx(x, y)] = 0; if (W.kind[idx(x, y)]) clearTile(x, y); }   /* a snowy clearing in the woods in front of the town */
+        for (const [x, y, L] of [[41, 41, 25], [40, 42, 26], [42, 40, 26], [39, 39, 25], [43, 43, 25], [39, 43, 25], [43, 39, 25], [40, 40, 26], [42, 42, 26], [41, 39, 25], [39, 41, 26], [43, 41, 26], [41, 43, 25]]) deco(L, x, y);
+        recompute(); W.powered.fill(1); W.grid.fill(1); W.road.fill(1); }
       if (setup === 'rain') { W.cm = 6; W.wx = 1; }
       cars = []; for (let k = 0; k < (setup === 'rush' || setup === 'rain' ? 240 : 140); k++) spawnCar(); buildTools(); setTool('inspect'); setSpeed(1);
       dayMode = night ? 'night' : 'day'; W.tod = night ? 22 : 11; document.querySelectorAll('.toast').forEach(t => t.remove());
-      if (setup === 'dusk' || setup === 'rush') { dayMode = 'auto'; W.tod = setup === 'dusk' ? 17.2 : 19.6; }
+      if (setup === 'dusk' || setup === 'rush' || setup === 'xdusk') { dayMode = 'auto'; W.tod = setup === 'rush' ? 19.6 : 17.2; }
       if (setup === 'autumn') { W.cm = 9; W.ct = 0; }
       for (let i = 0; i < 30; i++) frame(performance.now() + i * 40);
       if (setup.startsWith('b:')) { oxCarts = []; farmers = []; dolEv = null; naru = []; boats = []; window.__season = [W.cm, W.ct]; cam.s = 4; cam.x = 0; cam.y = 32 * 16 + 20; frame(performance.now()); if (setup === 'b:jangTest' || setup === 'b:dolTest') for (let i = 0; i < N * N; i++) { const x = i % N, y = i / N | 0, d = Math.max(Math.abs(x - 32), Math.abs(y - 32)); if (W.kind[i] === K.RES && d >= 2 && d <= 7 && hash(x, y, 13) < .3) clearTile(x, y); }
@@ -143,7 +162,7 @@ const VIDEOS = {
         return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(bl); }); });
       await p.evaluate(url => { const d = document.createElement('div'); d.id = 'pcard'; d.innerHTML = `<img src="${url}">`; document.body.append(d); }, url);
     }
-    let F = Math.round(sec * FPS), cx0 = 0, cy0 = 32 * 16 + 20;
+    let F = Math.round(sec * FPS), cx0 = 0, cy0 = setup === 'xtree' ? 41 * 16 + 4 : 32 * 16 + 20;
     if (setup.startsWith('t:') || setup.startsWith('b:')) { [cx0, cy0] = await p.evaluate(() => [cam.x, cam.y]); t = await p.evaluate(() => performance.now() + 9000); }   // keep the scene's clock running forward from its warm-up
     if (process.env.DBG) console.log(setup, await p.evaluate(() => JSON.stringify({ ox: oxCarts.length, farm: farmers.length, dol: !!dolEv, cm: W.cm, ct: W.ct, snow: W.snow, wx: W.wx, month: W.month, jang: jang ? jang.stalls.length : -1, cam: [cam.x | 0, cam.y | 0] })));
     if (setup === 'scout' || setup === 'squid' || setup === 'whale') {   // start the sky / sea visitor part-way through, and centre the camera on it
@@ -161,7 +180,7 @@ const VIDEOS = {
     for (let f = 0; f < F; f++) { const u = f / (F - 1), e = u * u * (3 - 2 * u); t += 1000 / FPS;
       if (setup === 'fest:firework' && f % 5 === 0) await p.evaluate(() => { const cols = ['#ff5f7a', '#ffd84a', '#5fe0ff', '#9aff6a', '#ffffff', '#c28bff'], lw = view.width / cam.s, lh = view.height / cam.s, c = cols[(Math.random() * 6) | 0];
         const x = X0 + lw * (.15 + .7 * Math.random()), y = Y0 + lh * (.3 + .3 * Math.random()); for (let k = 0; k < 32; k++) { const a = k / 32 * Math.PI * 2, sp = 20 + (k % 4) * 4; parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .8, life: 0, max: 1.6, sz: 1, kind: 'fw', c, g: 14 }); } });
-      if (setup === 'dusk') await p.evaluate(u => { W.tod = 17.2 + 5.4 * u; }, u);   // time-lapse from late afternoon to night
+      if (setup === 'dusk' || setup === 'xdusk') await p.evaluate(u => { W.tod = 17.2 + 5.4 * u; }, u);   // time-lapse from late afternoon to night
       if (setup === 'rush') await p.evaluate(() => { W.tod = 19.6; });
       if (setup === 'autumn') await p.evaluate(u => { const m = 9 + 1.5 * u; W.cm = Math.floor(m); W.ct = Math.round((m % 1) * CAL_T); }, u);   // September into October: the trees turn one by one
       if (setup === 'quake' && f === Math.round(F * .3)) await p.evaluate(() => { const ev = W.ev; ev.dis = { k: 'quake', ph: 'hit', t: 0, tiles: [], n: 0 }; disTick(ev.dis, ev); shakeT = 2.2; W.powered.fill(1); W.road.fill(1); });

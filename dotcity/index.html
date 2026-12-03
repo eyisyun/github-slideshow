@@ -7451,7 +7451,7 @@ function workAnim(c,sp,sx,sy,i){if(sp.work.k==='gather'){gatherAnim(c,sp,sx,sy,i
 // pesUp, pesDn, sit, sit2, carry, bend, kid; o.bare draws a bare-chested wrestler with white shorts and a coloured belt.
 const PS_HAIR=['#2a1d14','#4a2e1a','#151318','#3a2a1a','#2a1d14','#5a3a22'],PS_SKIN=['#f0c49a','#e0aa7e','#c98e62','#f6d2b0'],psCache=new Map();
 function personSpr(o){const key=JSON.stringify(o);let sp=psCache.get(key);if(sp)return sp;
-  const hs=o.seed|0,hairC=o.hair||PS_HAIR[hs%PS_HAIR.length],skinC=PS_SKIN[(hs>>2)%PS_SKIN.length],body=o.bare?skinC:o.body,pants=o.bare?'#f2ede0':(o.pants||'#3e3530');
+  const hs=Math.abs(o.seed|0),hairC=o.hair||PS_HAIR[hs%PS_HAIR.length],skinC=PS_SKIN[(hs>>2)%PS_SKIN.length],body=o.bare?skinC:o.body,pants=o.bare?'#f2ede0':(o.pants||'#3e3530');
   const hair=col(hairC),skin=col(skinC),skinD=col(skinC,-.18),sh=col(body),shD=col(body,-.22),shL=col(body,.14),pa=col(pants),paD=col(pants,-.25),shoe=col('#1e1a1a'),
     wood=col('#7a5233'),iron=col('#6a6a72'),ironL=col('#9a9aa4');
   const pb=new PB(12,14),Y=2,X=3,P=(x,y,c)=>pb.put(X+x,Y+y,c),pose=o.pose||'stand',kid=pose==='kid',dn=pose==='sit'||pose==='sit2'?2:pose==='bend'?1:0,bx=pose==='bend'?1:0;
