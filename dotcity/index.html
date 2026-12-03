@@ -5169,7 +5169,50 @@ function kiteItems(){const f=W.ev&&W.ev.fest;if(!f||f.done||f.k!=='kite'||!f.kit
   return f.kites.map((q,j)=>({k:'dolm',fx:q.fx,fy:q.fy,draw:c=>{const X=Math.round((q.fx-q.fy)*16-X0),Y=Math.round((q.fx+q.fy)*8-Y0),up=!q.cut&&((now/600+j)%3)<2.2;
     drawPerson(c,{body:looks[j%looks.length],pants:'#5a4a3a',pose:j%4===3?'kid':up?'call':'stand',item:'#a37b4c',seed:q.seed},X,Y,0);
     c.fillStyle=nightCss('#a37b4c',nightF*.6);c.fillRect(X+3,Y-8,2,2);}}));}   // the reel
-function festFx(c,lw,lh){const f=W.ev&&W.ev.fest;if(!f||f.done){if(festFxs.length)festFxs=[];return;}const k=f.k,dt=Math.min(.1,frameDt),nt=nightF;
+// 불꽃 축제: shells go up from a few launch sites on open ground (a rack of mortar tubes with a crew), leaving a spark trail, and
+// burst in several kinds - peony (a full sphere), willow (gold with long drooping trails), ring, palm (thick comets) and crossette
+// (stars that split) - with a flash that lights the town, crackling at the end and a puff of smoke that drifts away. Stars are
+// drawn as one bright pixel with a short trail behind, never a square. Watchers stand in the streets (fwItems) and cheer.
+let fwS=null;
+function fwSites(){const[gx,gy]=toGrid(innerWidth/2,innerHeight/2),c=[];for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const x=Math.round(gx)+dx,y=Math.round(gy)+dy;if(!inb(x,y))continue;const i=idx(x,y);if(!W.kind[i]&&W.terrain[i]!==1&&!W.trees[i])c.push([x,y]);}
+  const out=[];for(let k=0;k<3&&c.length;k++)out.push(c.splice((Math.random()*c.length)|0,1)[0]);if(!out.length)out.push([Math.round(gx),Math.round(gy)]);return out;}
+function fireworksFx(c,lw,lh,dt,nt){
+  if(!fwS){const sites=fwSites(),[gx,gy]=toGrid(innerWidth/2,innerHeight/2),watch=[];for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++){const x=Math.round(gx)+dx,y=Math.round(gy)+dy;if(isRoad(x,y)&&hash(x,y,93)<.35)watch.push([x+.2+hash(x,y,94)*.6,y+.2+hash(x,y,95)*.6,(hash(x,y,96)*200)|0]);}
+    fwS={sites,shells:[],stars:[],smoke:[],flash:0,flashC:'#ffffff',acc:0,cheer:0,watch:watch.slice(0,12)};}
+  const S=fwS,COL=['#ff5f7a','#ffd84a','#5fe0ff','#9aff6a','#ffffff','#c28bff','#ff9a3a'];
+  S.acc+=dt*1.5;while(S.acc>=1){S.acc--;const[sx,sy]=S.sites[(Math.random()*S.sites.length)|0],wx=(sx-sy)*16,wy=(sx+sy)*8+8;
+    S.shells.push({x:wx,y:wy-3,vx:(Math.random()-.5)*10,vy:-82-Math.random()*14,t:0,m:.85+Math.random()*.25,kind:['peony','peony','willow','ring','palm','cross'][(Math.random()*6)|0],c:COL[(Math.random()*COL.length)|0],c2:COL[(Math.random()*COL.length)|0]});S.launch=[wx,wy,.25];}
+  const star=(x,y,vx,vy,col,life,o={})=>S.stars.push({x,y,vx,vy,c:col,life,max:life,px:x,py:y,trail:o.trail||2,g:o.g??14,drag:o.drag??1.6,split:o.split,crackle:o.crackle,hx:[]});
+  for(let n=S.shells.length-1;n>=0;n--){const q=S.shells[n];q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=40*dt;
+    if(Math.random()<.8)S.smoke.push({x:q.x,y:q.y,r:.6,a:.25,life:.6,trail:1,c:'#ffd8a0'});   // spark trail behind the rising shell
+    if(q.t<q.m)continue;S.shells.splice(n,1);S.flash=.55;S.flashC=q.c;S.cheer=1.2;S.smoke.push({x:q.x,y:q.y,r:6,a:.18,life:4,c:'#9a9aa8'});
+    if(q.kind==='peony')for(let j=0;j<44;j++){const a=j/44*Math.PI*2,sp=50+Math.random()*8;star(q.x,q.y,Math.cos(a)*sp,Math.sin(a)*sp*.85,j%5?q.c:q.c2,1.4+Math.random()*.3,{crackle:Math.random()<.3});}
+    if(q.kind==='willow')for(let j=0;j<34;j++){const a=j/34*Math.PI*2,sp=40+Math.random()*8;star(q.x,q.y,Math.cos(a)*sp,Math.sin(a)*sp*.8,'#ffd070',2.6,{trail:7,g:22,drag:2.4});}
+    if(q.kind==='ring'){const tl=Math.random()*1.2;for(let j=0;j<36;j++){const a=j/36*Math.PI*2,sp=52;star(q.x,q.y,Math.cos(a)*sp,Math.sin(a)*sp*Math.cos(tl)*.6,q.c,1.3);}for(let j=0;j<10;j++){const a=j/10*Math.PI*2;star(q.x,q.y,Math.cos(a)*9,Math.sin(a)*9,'#ffffff',.9);}}
+    if(q.kind==='palm')for(let j=0;j<9;j++){const a=-Math.PI/2+(j-4)*.38,sp=54+Math.random()*6;star(q.x,q.y,Math.cos(a)*sp,Math.sin(a)*sp,q.c,1.8,{trail:5,g:26});}
+    if(q.kind==='cross')for(let j=0;j<8;j++){const a=j/8*Math.PI*2;star(q.x,q.y,Math.cos(a)*40,Math.sin(a)*34,q.c,.7,{split:q.c2});}}
+  c.save();c.globalCompositeOperation='lighter';
+  for(let n=S.stars.length-1;n>=0;n--){const p=S.stars[n];p.life-=dt;if(p.life<=0){if(p.split)for(let j=0;j<4;j++){const a=j/4*Math.PI*2+.4;star(p.x,p.y,p.vx*.3+Math.cos(a)*26,p.vy*.3+Math.sin(a)*26,p.split,.8);}
+      if(p.crackle)for(let j=0;j<3;j++)S.smoke.push({x:p.x+(Math.random()-.5)*4,y:p.y+(Math.random()-.5)*4,r:.6,a:.9,life:.15,c:'#ffffff',spark:1});S.stars.splice(n,1);continue;}
+    p.hx.unshift([p.x,p.y]);if(p.hx.length>p.trail)p.hx.length=p.trail;const k=Math.exp(-p.drag*dt);p.vx*=k;p.vy=p.vy*k+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    const f=p.life/p.max,tw=f<.25?(Math.random()<.5?.3:1):1,X=Math.round(p.x-X0),Y=Math.round(p.y-Y0);if(X<-10||Y<-10||X>lw+10||Y>lh+10)continue;
+    c.fillStyle=p.c;p.hx.forEach(([hx,hy],j)=>{c.globalAlpha=Math.min(1,f*1.4)*(1-(j+1)/(p.trail+1))*.55;c.fillRect(Math.round(hx-X0),Math.round(hy-Y0),1,1);});
+    c.globalAlpha=Math.min(1,f*1.6)*tw;c.fillRect(X,Y,1,1);c.globalAlpha=Math.min(1,f*1.6)*tw*.35;c.fillRect(X-1,Y,3,1);c.fillRect(X,Y-1,1,3);/* a small plus-shaped halo */if(f>.6){c.globalAlpha=(f-.6)*.6;c.fillStyle='#ffffff';c.fillRect(X,Y,1,1);}}
+  for(let n=S.smoke.length-1;n>=0;n--){const m=S.smoke[n];m.life-=dt;if(m.life<=0){S.smoke.splice(n,1);continue;}const X=m.x-X0,Y=m.y-Y0;
+    if(m.r<1){c.globalAlpha=m.a*(m.life/(m.spark?.15:.6));c.fillStyle=m.c;c.fillRect(Math.round(X),Math.round(Y),1,1);}
+    else{c.globalCompositeOperation='source-over';m.r+=dt*2;m.x+=dt*3;c.globalAlpha=m.a*Math.min(1,m.life/2)*(nt>.3?.6:1);c.fillStyle=nightCss(m.c,nt*.5);c.beginPath();c.arc(X,Y,m.r,0,6.283);c.fill();c.globalCompositeOperation='lighter';}}
+  if(S.launch&&S.launch[2]>0){S.launch[2]-=dt;softGlow(c,S.launch[0]-X0,S.launch[1]-Y0-2,5,'#ffd27a',S.launch[2]*2);}
+  c.restore();
+  if(S.flash>0){S.flash-=dt;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=S.flash*.12*(.3+nt*.7);c.fillStyle=S.flashC;c.fillRect(0,0,lw,lh);c.restore();}   // the whole town lights up for a moment
+  S.cheer=Math.max(0,S.cheer-dt);}
+// watchers in the streets and the crew at each launch rack, drawn with the town
+function fwItems(){const f=W.ev&&W.ev.fest;if(!f||f.done||f.k!=='firework'||!fwS)return[];const S=fwS,out=[],looks=['#f2ede0','#c0392b','#3a6fa0','#f2c140','#e86a8a','#4a8a4a'];
+  for(const[x,y,sd]of S.watch)out.push({k:'dolm',fx:x,fy:y,draw:c=>{const X=Math.round((x-y)*16-X0),Y=Math.round((x+y)*8-Y0),up=S.cheer>0&&(sd%3!==0);drawPerson(c,{body:looks[sd%looks.length],pants:'#3e3530',pose:sd%5===4?'kid':up?(((now/180)|0)%2?'call':'point'):'stand',item:'#ffd84a',seed:sd},X,Y,sd%2);}});
+  for(const[x,y]of S.sites)out.push({k:'dolm',fx:x+.5,fy:y+.5,draw:c=>{const X=Math.round((x-y)*16-X0),Y=Math.round((x+y)*8+8-Y0),nt=nightF;
+    for(let k=0;k<3;k++){c.fillStyle=nightCss('#3a3a44',nt*.5);c.fillRect(X-4+k*3,Y-6,2,6);c.fillStyle=nightCss('#1a1a20',nt*.5);c.fillRect(X-4+k*3,Y-7,2,1);}c.fillStyle=nightCss('#7a5232',nt*.5);c.fillRect(X-6,Y,13,1);   // the rack of tubes
+    drawPerson(c,{body:'#2a3a5a',pants:'#1e1e24',pose:'point',seed:(x*7+y)|0},X+8,Y+1,1);}});
+  return out;}
+function festFx(c,lw,lh){const f=W.ev&&W.ev.fest;if(!f||f.done){if(festFxs.length)festFxs=[];fwS=null;return;}const k=f.k,dt=Math.min(.1,frameDt),nt=nightF;
   if(!festSrc){festSrc=[];for(let i=0;i<N*N;i++)if(isBld(i))festSrc.push(i);if(!festSrc.length)return;}
   const vis=[];for(let n=0;n<visN;n+=3){const i=visBuf[n];if(isBld(i)&&visBuf[n+2]>-40&&visBuf[n+2]<lh+40)vis.push(i);}if(!vis.length)return;
   const top=i=>{const x=i%N,y=i/N|0;return[(x-y)*16,(x+y)*8+objTop(i)];},pick=()=>vis[(Math.random()*vis.length)|0];
@@ -5178,7 +5221,7 @@ function festFx(c,lw,lh){const f=W.ev&&W.ev.fest;if(!f||f.done){if(festFxs.lengt
   const glow=(x,y,col2,r)=>{if(nt<.15)return;c.globalCompositeOperation='lighter';c.globalAlpha=.22*nt;c.fillStyle=col2;c.fillRect(x-r,y-r,r*2+1,r*2+1);c.globalAlpha=.12*nt;c.fillRect(x-r-1,y-r+1,r*2+3,r*2-1);c.globalCompositeOperation='source-over';};
   if(k==='lantern')spawn(5,()=>{const[x,y]=top(pick());return{x,y:y+2,vx:(Math.random()-.5)*3,vy:-7-Math.random()*5,t:0,m:8,p:Math.random()*6,c:['#ff5a3a','#ff8a3a','#ff6aa0','#ffb03a'][(Math.random()*4)|0]};});
   if(k==='expo')spawn(4,()=>{const[x,y]=top(pick());return{x,y:y+2,vx:(Math.random()-.5)*4,vy:-11-Math.random()*6,t:0,m:7,p:Math.random()*6,c:['#ff5f5f','#ffd84a','#5fa8ff','#5fd068','#c28bff','#ff9ad0'][(Math.random()*6)|0]};});
-  if(k==='firework')spawn(1.4,()=>{const[x,y]=top(pick());return{x,y,vx:(Math.random()-.5)*6,vy:-70-Math.random()*20,t:0,m:.9+Math.random()*.4,rk:1,c:['#ff5f7a','#ffd84a','#5fe0ff','#9aff6a','#ffffff','#c28bff'][(Math.random()*6)|0]};});
+  if(k==='firework')fireworksFx(c,lw,lh,dt,nt);else fwS=null;
   for(let n=festFxs.length-1;n>=0;n--){const q=festFxs[n];q.t+=dt;if(q.t>=q.m){if(q.rk)for(let j=0;j<30;j++){const a=j/30*Math.PI*2,sp=20+Math.random()*14;parts.push({x:q.x,y:q.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.8,life:0,max:1.3,sz:1,kind:'fw',c:q.c,g:16});}festFxs.splice(n,1);continue;}
     q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.p!=null)q.x+=Math.sin(now/600+q.p)*(k==='lantern'?4:3)*dt;
     const x=Math.round(q.x-X0),y=Math.round(q.y-Y0),fa=Math.min(1,(q.m-q.t)/.8,q.t/.3);if(x<-8||y<-12||x>lw+8||y>lh+8)continue;
@@ -7081,7 +7124,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
   // objects, back to front
   const tbk=new Map();for(const tr of trains)for(const tc of trainCars(tr)){const k=idx(Math.floor(tc.gx),Math.floor(tc.gy));let a=tbk.get(k);if(!a)tbk.set(k,a=[]);a.push(tc);}
   const bbk=new Map();for(const b of boats){if(b.fx==null)continue;const k=idx(Math.floor(b.fx),Math.floor(b.fy));let a=bbk.get(k);if(!a)bbk.set(k,a=[]);a.push(b);}
-  const fbk=new Map();for(const o of fauna)put2(fbk,o);for(const o of hunters)if(o.st!=='home')put2(fbk,o);for(const o of oxCarts)if(o.fx!=null)put2(fbk,o);for(const o of couriers)if(o.fx!=null&&!o.rest)put2(fbk,o);if(jang&&!jangNight()){for(const o of jang.stalls)put2(fbk,o);for(const o of jang.people)put2(fbk,o);}for(const o of farmers)put2(fbk,o);if(naru.length)for(const o of naruObjs())put2(fbk,o);if(jc&&jc.ok)put2(fbk,jc.proxy);if(dn&&dn.ok)put2(fbk,dn.proxy);if(dolEv)for(const m of dolItems(dolEv))put2(fbk,m);if(paradeEv)for(const m of paradeItems())put2(fbk,m);for(const m of kiteItems())put2(fbk,m);if(scoutEv&&scoutEv.gp){const g=scoutEv.gp;put2(fbk,{k:'dolm',fx:g.fx,fy:g.fy,draw:c=>scoutGround(c,g)});}
+  const fbk=new Map();for(const o of fauna)put2(fbk,o);for(const o of hunters)if(o.st!=='home')put2(fbk,o);for(const o of oxCarts)if(o.fx!=null)put2(fbk,o);for(const o of couriers)if(o.fx!=null&&!o.rest)put2(fbk,o);if(jang&&!jangNight()){for(const o of jang.stalls)put2(fbk,o);for(const o of jang.people)put2(fbk,o);}for(const o of farmers)put2(fbk,o);if(naru.length)for(const o of naruObjs())put2(fbk,o);if(jc&&jc.ok)put2(fbk,jc.proxy);if(dn&&dn.ok)put2(fbk,dn.proxy);if(dolEv)for(const m of dolItems(dolEv))put2(fbk,m);if(paradeEv)for(const m of paradeItems())put2(fbk,m);for(const m of kiteItems())put2(fbk,m);for(const m of fwItems())put2(fbk,m);if(scoutEv&&scoutEv.gp){const g=scoutEv.gp;put2(fbk,{k:'dolm',fx:g.fx,fy:g.fy,draw:c=>scoutGround(c,g)});}
   const bucket=new Map();for(const car of cars){const gx=car.x+.5+DIRS[car.d][0]*car.t,gy=car.y+.5+DIRS[car.d][1]*car.t;const k=idx(Math.floor(gx),Math.floor(gy));let a=bucket.get(k);if(!a)bucket.set(k,a=[]);a.push(car);}
   const oa=overlay?.28:1;c.globalAlpha=oa;{const t=Math.max(0,Math.min(1,((W.snow||0)-.25)/.5));capA=overlay?0:t*t*(3-2*t)*(1-nightF*.45);}const blinkOn=(now/520|0)%2===0;castSh=!overlay;shA=.28*(1-nightF)*(1-.4*duskF);sunB=sunOf(clockT);
   if(castSh&&shA>.01&&shRec.length){const key=shHash+'|'+X0+'|'+Y0+'|'+lw+'|'+lh+'|'+sunB;
