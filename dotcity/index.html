@@ -424,7 +424,7 @@ body.photo>*:not(#view):not(#vig):not(#photobar):not(#shotView){display:none!imp
     <h3 class="msub">시대 골라 시작 <small>그 시대 마을이 지어진 채로 시작해요</small></h3>
     <div class="eras" id="mEras"><button class="btn" data-era="0" data-warn="한 번 더">석기</button><button class="btn" data-era="1" data-warn="한 번 더">청동기</button><button class="btn" data-era="2" data-warn="한 번 더">왕조</button><button class="btn" data-era="3" data-warn="한 번 더">근대</button><button class="btn" data-era="4" data-warn="한 번 더">현대</button><button class="btn" data-era="5" data-warn="한 번 더">미래</button><button class="btn devonly" data-test="police" data-warn="한 번 더">🚓 경찰 출동 테스트</button><button class="btn devonly" data-test="med" data-warn="한 번 더">🚑 구급차 출동 테스트</button><button class="btn devonly" data-test="fire" data-warn="한 번 더">🔥 화재 출동 테스트</button></div>
     <h3 class="msub devonly">재미 요소 미리보기 <small>테스트 페이지에만 보여요</small></h3>
-    <div class="eras devonly" id="mFun"><button class="btn" id="freeBtn">자유 건설: 끔</button><button class="btn" data-fun="hunt">사냥 테스트</button><button class="btn" data-fun="ox">소달구지·논 테스트</button><button class="btn" data-fun="yeok">역참 테스트</button><button class="btn" data-fun="jang">장날 테스트</button><button class="btn" data-fun="lmk">랜드마크 테스트</button><button class="btn" data-fun="discb">발견 시설 테스트</button><button class="btn" data-fun="b3">청동기 3단계 테스트</button><button class="btn" data-fun="dol">고인돌 행렬 테스트</button><button class="btn" data-fun="jc">제천 축제 테스트</button><button class="btn" data-fun="d3">왕조 공방 3단계 테스트</button><button class="btn" data-fun="dano">단오 축제 테스트</button><button class="btn" data-fun="naru">나루·돛단배 테스트</button><button class="btn" data-fun="bpark">큰 공원 테스트</button><button class="btn" data-fun="sup">서포터 켜기/끄기</button><button class="btn" data-fun="xmas">크리스마스 켜기/끄기</button><button class="btn" data-fun="scout">외계 비행선 납치 테스트</button><button class="btn" data-fun="scoutR">비행선 귀환 테스트</button></div>
+    <div class="eras devonly" id="mFun"><button class="btn" id="freeBtn">자유 건설: 끔</button><button class="btn" data-fun="b3">청동기 3단계 테스트</button><button class="btn" data-fun="dol">고인돌 행렬 테스트</button><button class="btn" data-fun="jc">제천 축제 테스트</button><button class="btn" data-fun="d3">왕조 공방 3단계 테스트</button><button class="btn" data-fun="dano">단오 축제 테스트</button><button class="btn" data-fun="naru">나루·돛단배 테스트</button><button class="btn" data-fun="scout">외계 비행선 납치 테스트</button><button class="btn" data-fun="scoutR">비행선 귀환 테스트</button></div>
     <h3 class="msub devonly">축제·재난 미리보기 <small>바로 열어 볼 수 있어요 · 보상 없음</small></h3>
     <div class="eras devonly" id="mFest"><button class="btn" data-fest="lantern">연등회</button><button class="btn" data-fest="expo">풍선 축제</button><button class="btn" data-fest="firework">불꽃 축제</button><button class="btn" data-fest="kite">설날 연날리기</button><button class="btn" data-fest="xmas">크리스마스</button><button class="btn" data-dis="quake">지진</button><button class="btn" data-dis="typhoon">태풍</button></div>
     <h3 class="msub">언어 · Language</h3>
@@ -3471,13 +3471,14 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
      {const H=124,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),G='#e8b830',GD='#b8861a',GL='#ffe27a',MB='#ece6da',MS='#c9c0ae';
       pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v),d=Math.hypot(u-.5,v-.5),a=Math.atan2(v-.5,u-.5);
         if(u+v>1.02&&Math.abs(u-v)<.055)return col(Math.abs(Math.abs(u-v)-.05)<.01?'#d9a43a':'#b8302a',(hash(x,y,5)<.1?-.06:0)+(((x+y)>>1)%2?.03:0));   // red carpet with gold edging
-        if(d<.43){if(Math.abs(d-.4)<.012)return col(G,.1);if(Math.abs(d-.385)<.008)return col(GD);
-          const ring=Math.floor(d*28),ray=Math.floor((a+Math.PI)/(Math.PI*2)*16);return col((ring+ray)%2?MB:'#ddd5c4',(hash(x,y,4)<.08?-.06:0)+(d<.2?.04:0));}   // paved rings and rays
-        return col('#5aa046',(Math.floor((u-v)*14)%2?.05:-.03)+(hash(x,y,9)<.06?.1:0));});
+        // the same paved square as the statue (stone kerb, slabs, a ring of darker setts); the lawn round it is the map grass
+        if(e<.07)return col('#5aa046',(Math.floor((u-v)*14)%2?.05:-.03)+(hash(x,y,9)<.06?.1:0));if(e<.085)return col('#a89c86',hash(x,y,2)<.2?-.06:.04);const dq=Math.hypot(u-.5,v-.5);
+        if(Math.abs(dq-.3)<.012)return col('#9a8e78');return col(((Math.floor(u*16)+Math.floor(v*16))%2)?'#d4ccbc':'#c6bdac',(hash(x,y,4)<.08?-.05:0)+(dq<.3?.03:0));});
       // clipped hedges along the two back edges, flower beds in the side corners
-      for(let k=0;k<=40;k++){for(const[u,v]of[[k/40,.03],[.03,k/40]]){if(u>.92||v>.92)continue;const[x,y]=A(u,v);for(let h=0;h<4;h++)P(x,y-h,col('#2f7a32',(h===3?.15:0)+(hash(x,h,7)<.25?.08:0)));}}
-      for(const[u,v,cs]of[[.14,.86,['#e04a6a','#f2c140','#ffffff','#8a5ac0']],[.86,.14,['#f2c140','#ff8a3a','#ffffff','#e04a6a']]]){const[x,y]=A(u,v);
-        pb.ell(x,y,7,(dx,dy,X,Y)=>dx*dx+dy*dy>.75?col('#2f6a2a',dy>0?-.12:.08):hash(X,Y,3)<.6?col(cs[(hash(X,Y,4)*4)|0],hash(X,Y,5)<.3?.2:0):col('#3d7f35'));}
+      // square marble planters with clipped box hedges and flowers in the four corners
+      for(const[u,v,cs]of[[.11,.11,['#ffffff','#f2c140']],[.11,.89,['#e04a6a','#f2c140','#ffffff','#8a5ac0']],[.89,.11,['#f2c140','#ff8a3a','#ffffff','#e04a6a']]]){const[x,y]=A(u,v);
+        pb.box({cx:x,cy:y,hw:6,h:2,L:()=>col(MB,-.04),R:()=>col(MS,-.2),T:(uu,vv,X,Y)=>Math.min(uu,vv,1-uu,1-vv)<.2?col(MB,.06):hash(X,Y,3)<.5?col(cs[(hash(X,Y,4)*cs.length)|0],.15):col('#2f7a32',hash(X,Y,5)<.3?.1:0)});
+        for(let h=0;h<3;h++)pb.ell(x,y-3-h,3-h*.6,(dx,dy,X,Y)=>col('#2f7a32',(dy<-.3?.14:dx>.3?-.15:0)+(hash(X,Y,6)<.2?.08:0)));}
       // two purple supporter banners on gold poles
       for(const[u,v,s]of[[.16,.66,-1],[.66,.16,1]]){const[x,y]=A(u,v);dkEll(pb,x+1,y+1,3,-.25);for(let h=0;h<22;h++)P(x,y-h,col(h>20?GL:GD,h%5===0?.1:0));P(x,y-22,col(GL,.2));
         for(let j=0;j<11;j++)for(let i=1;i<=5;i++){const yy=y-20+j+(s>0?Math.floor(i/2):-Math.floor(i/2))+(j===10&&i%2?1:0);P(x+i*s,yy,col(j===0||j===10?G:'#6a3aa8',(i===5?-.12:0)+(j===0?.1:0)));}
@@ -3617,8 +3618,9 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
      {const H=100,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c),WD='#8a4a2a',RD='#b03a2a',GW='#4a5058',STN='#b8b0a0';
       pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);
         const dp=Math.hypot((u-.8)/.17,(v-.62)/.2);if(dp<1)return[col('#3f7fb0',(dp>.85?-.15:0)+(Math.sin((u+v)*60)>.8?.12:0)),col('#4a90c0')];if(dp<1.12)return col('#8a8070',hash(x,y,5)<.3?.08:0);   // pond
-        return lawnC(u,v,x,y);});
-      for(let k=0;k<5;k++){const[x,y]=A(.55+k*.08,.95-k*.02);pb.ell(x,y,2,(dx,dy)=>col('#c8c0b0',dy<0?.06:-.12));}   // stepping stones
+        // the same paved square as the statue: a stone kerb, paving slabs and a ring of darker setts; the lawn round it is the map grass
+        if(e<.07)return lawnC(u,v,x,y);if(e<.085)return col('#a89c86',hash(x,y,2)<.2?-.06:.04);const dq=Math.hypot(u-.5,v-.5);
+        if(Math.abs(dq-.3)<.012)return col('#9a8e78');return col(((Math.floor(u*16)+Math.floor(v*16))%2)?'#d4ccbc':'#c6bdac',(hash(x,y,4)<.08?-.05:0)+(dq<.3?.03:0));});
       for(const[u,v,s]of[[.76,.56,1],[.86,.66,0],[.8,.72,1],[.9,.58,0]]){const[x,y]=A(u,v);for(let i=-1;i<=1;i++)P(x+i,y,col('#3f8a3e',i?0:.1));if(s){P(x,y-1,col('#ff9ac0'));P(x,y-2,col('#ffd0e0'));}}   // lotus
       {const[x,y]=A(.17,.8);dkEll(pb,x+2,y+1,6,-.28);for(let k=0;k<5;k++){P(x,y-k,col('#5a3a22',k%2?0:-.1));P(x+1,y-k,col('#4a2e18'));}
         for(const[r,yb,h]of[[8,-3,7],[6.6,-8,6],[5.2,-12,5],[3.8,-16,4],[2.4,-19,3]])for(let k=0;k<=h;k++){const w=r*k/h+.4,yy=y+yb-h+k;
@@ -3676,17 +3678,22 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
      // ---- balloon field ----
      {const H=70,pb=new PB(64,H),A=A2(H),L=[],P=(x,y,c)=>pb.put(x,y,c);
       pb.diamond(32,H-16,31.5,(u,v,x,y)=>{const e=Math.min(u,v,1-u,1-v);
-        if(Math.abs(u-.62)<.03&&v>.62||Math.abs(v-.62)<.03&&u>.62)return col('#d8c8a0',hash(x,y,3)<.25?-.1:.04);   // gravel paths
-        return col('#5aa046',(Math.floor((u+v)*16)%2?.06:-.03)+(hash(x,y,9)<.06?.1:0));});
-      // a low picket fence round the front, flower patches
-      for(let k=0;k<=44;k++){for(const[u,v]of[[k/44,.975],[.975,k/44]]){if(Math.abs(u-.62)<.05||Math.abs(v-.62)<.05)continue;const[x,y]=A(u,v);P(x,y-1,col('#f2ede0',-.05));if(k%2===0){P(x,y-2,col('#f2ede0'));P(x,y-3,col('#ffffff'));}}}
-      for(const[u,v,cs]of[[.15,.6,['#e04a6a','#ffffff','#f2c140']],[.6,.12,['#8a5ac0','#ffffff','#f6a0c0']],[.9,.8,['#ff8a3a','#f2c140','#ffffff']]]){const[x,y]=A(u,v);for(let k=0;k<14;k++){const xx=x+Math.round((hash(k,1,u*99)-.5)*12),yy=y+Math.round((hash(k,2,v*99)-.5)*5);P(xx,yy,col('#3d7f35'));P(xx,yy-1,col(cs[k%3]));}}
+        // the same paved square as the statue (stone kerb, slabs, a ring of darker setts); the lawn round it is the map grass
+        if(e<.07)return lawnC(u,v,x,y);if(e<.085)return col('#a89c86',hash(x,y,2)<.2?-.06:.04);const dq=Math.hypot(u-.5,v-.5);
+        if(Math.abs(dq-.3)<.012)return col('#9a8e78');return col(((Math.floor(u*16)+Math.floor(v*16))%2)?'#d4ccbc':'#c6bdac',(hash(x,y,4)<.08?-.05:0)+(dq<.3?.03:0));});
+      for(const[u,v,cs]of[[.11,.11,['#ffffff','#f2c140']],[.89,.11,['#8a5ac0','#ffffff','#f6a0c0']],[.89,.89,['#ff8a3a','#f2c140','#ffffff']]]){const[x,y]=A(u,v);   // marble planters
+        pb.box({cx:x,cy:y,hw:6,h:2,L:()=>col('#ece6da',-.04),R:()=>col('#c9c0ae',-.2),T:(uu,vv,X,Y)=>Math.min(uu,vv,1-uu,1-vv)<.2?col('#ece6da',.06):hash(X,Y,3)<.5?col(cs[(hash(X,Y,4)*cs.length)|0],.15):col('#2f7a32',hash(X,Y,5)<.3?.1:0)});
+        for(let h=0;h<3;h++)pb.ell(x,y-3-h,3-h*.6,(dx,dy,X,Y)=>col('#2f7a32',(dy<-.3?.14:dx>.3?-.15:0)+(hash(X,Y,6)<.2?.08:0)));}
+      {const[x,y]=A(.62,.08);for(let k=0;k<14;k++)P(x,y-k,col('#6a6a70',k>12?.2:0));for(let i=0;i<6;i++)for(let j=0;j<2;j++)P(x+1+i,y-13+j+Math.round(i*.4),col(i%2?'#ffffff':'#ff7a2a',j?-.15:0));}   // windsock
       // ticket booth with a striped awning and a sign
       {const[x,y]=A(.08,.9);ao(pb,x,y,7,6,1);ibox(pb,x,y,7,6,8,(s2,z)=>z>=6?col('#f6f0e0'):z>=2&&z<5&&s2>.2&&s2<.8?[col('#5a7ab8',.1),col('#ffe6a0')]:col('#e8d8b8',z<1?-.15:0),(s2,z)=>z>=6?col('#f6f0e0',-.2):col('#e8d8b8',-.25),col('#c9b896'));
         for(let a=0;a<=8;a+=.5)for(let b=0;b<=3;b++)P(Math.floor(x-1+a+b),Math.floor(y-7+a/2-b/2),col(((a*2)|0)%4<2?'#e04a3a':'#f6f0e0',b===3?-.1:0));
         for(let k=0;k<8;k++)P(x+9,y-k+2,col('#7a4a2a'));for(let j=0;j<4;j++)for(let i=0;i<6;i++)P(x+10+i,y-8+j+(i>>1),col(j===0||j===3?'#7a4a2a':'#f2c140'));}
       // plank launch deck with a rim and four anchor pegs
-      {const[x,y]=A(.55,.55);dkEll(pb,x,y+2,15,-.25);pb.ell(x,y,13,(dx,dy,X,Y)=>{const r=dx*dx+dy*dy;return r>.82?col('#6a4a2c',dy>0?-.1:.1):col('#a8865a',((((X-Y)>>1)&3)===0?-.1:.02)+(hash(X,Y,4)<.08?-.08:0));});
+      {const[x,y]=A(.55,.55);dkEll(pb,x,y+2,15,-.25);pb.ell(x,y,13,(dx,dy,X,Y)=>{const r=dx*dx+dy*dy,an=Math.atan2(dy,dx);if(r>.82)return col('#6a4a2c',dy>0?-.1:.1);
+          if(r>.6&&r<.7)return col('#6a3aa8',.05);if(r>.52&&r<.6)return col('#f2c140',.05);if(r<.06)return col('#f2c140',.15);
+          if(r<.3&&Math.pow(Math.abs(Math.cos(an*2)),6)>r*3)return col('#f2c140',-.02);                                                        // painted rings and a compass star
+          return col('#a8865a',((((X-Y)>>1)&3)===0?-.1:.02)+(hash(X,Y,4)<.08?-.08:0));});
         for(let i=-13;i<=13;i++)P(x+i,y+Math.round(Math.sqrt(Math.max(0,1-(i/13)**2))*6.5)+1,col('#5a3a22'));
         for(const[dx,dy]of[[-11,0],[11,0],[0,-5],[0,6]]){P(x+dx,y+dy,col('#3a2a1a'));P(x+dx,y+dy-1,col('#7a7a80'));}}
       SP.supB.push(mk(pb,-32,32-H,true,{lights:L,supfx:1,deck:A(.55,.55),lawn:1}));
@@ -3755,12 +3762,32 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     // hospitals, one look per era
     const plaque=(pb,x,y,red=[col('#e0302a'),col('#ff5a4a')],bg=col('#ffffff'))=>{for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const edge=Math.abs(dx)===3||Math.abs(dy)===3;pb.put(x+dx,y+dy,edge?col('#c9d2dc'):(Math.abs(dx)<=0||Math.abs(dy)<=0)&&Math.abs(dx)<=2&&Math.abs(dy)<=2?red:bg);}};
     SP.hosp=[
-      mk1(44,(pb,cx,cy)=>{pb.ell(cx,cy+2,11,(dx,dy,x,y)=>col('#8a6a44',hash(x,y,4)<.15?-.12:0));cone(pb,cx-3,cy+1,8,12,STRAW[2]);door(pb,cx-6,cy+2,2,4);
-        posts(pb,[[cx+6,cy+4],[cx+12,cy+1]],8,WOOD);pb.line(cx+6,cy-3,cx+12,cy-6,col(WOOD,-.1));
-        for(let k=0;k<5;k++){const x=cx+7+k,y=cy-3-(k>>1)+1;pb.put(x,y,col('#5f9a3e'));pb.put(x,y+1,col('#7ab84a'));if(k&1)pb.put(x,y+2,col('#a0c060'));}
-        pots(pb,cx+2,cy+6,2,'#7a4a2a');}),
-      mk1(48,(pb,cx,cy)=>{const wall='#e2d3b0';pb.box({cx,cy:cy-1,hw:9,h:6,L:(a,b)=>(a|0)%4===0?col(WOOD):a>=5&&a<7&&b<4?col('#2a1d14'):col(wall),R:(a,b)=>(a|0)%4===0?col(WOOD,-.25):(b>=2&&b<4&&(a|0)%4>=2)?col('#6aa84a',-.1):col(wall,-.25)});
-        pb.roof(cx,cy-7,11,7,'#c9a45a');pots(pb,cx+4,cy+5,3,'#6a3e28');pb.box({cx:cx-9,cy:cy+3,hw:2,h:3,L:()=>col('#f2ede0'),R:()=>col('#f2ede0',-.25),T:()=>col('#5f9a3e')});}),
+      // 약초 움막 (stone age): a thatched round hut with a smoke hole and a hide door flap, herb bundles drying on a pole rack
+      // (green, purple, yellow), a stone mortar, baskets of roots and mushrooms, a little herb patch in rows. A healer grinds herbs
+      // and a patient rests on a hide mat in front (herbAnim).
+      mk1(48,(pb,cx,cy)=>{pb.ell(cx,cy+1,13,(dx,dy,x,y)=>{const r=dx*dx+dy*dy;if(r>.86)return hash(x,y,9)<.5?col('#5f8a3e',hash(x,y,3)<.3?.1:0):null;return col('#8a7350',(dy<0?.03:-.05)+(hash(x,y,2)<.12?-.09:0));});
+        for(let r=0;r<3;r++)for(let k=0;k<6;k++){const x=cx-11+k*2+r,y=cy+4+r-(k>>1);pb.put(x,y,col(['#4f9a3e','#7ab84a','#5f8a3e'][(k+r)%3],.05));pb.put(x,y-1,col(r===1?'#b07ac0':'#6faa4a'));}   // herb patch
+        thatch(pb,cx+3,cy-1,7,13,'#9a7a52',91);pb.put(cx+3,cy-14,col('#3a2a1a'));pb.put(cx+2,cy-14,col('#3a2a1a'));   // smoke hole
+        for(let j=0;j<4;j++)for(let i=0;i<2;i++)pb.put(cx-1+i,cy-4+j,col(j===0?'#6a4428':'#8a6238',i?-.15:0));   // hide door flap
+        for(const[px,py]of[[cx-12,cy-1],[cx-4,cy-5]])for(let k=0;k<10;k++)pb.put(px,py-k,col('#6a4428',k>7?.12:0));for(let i=0;i<=8;i++)pb.put(cx-12+i,cy-11-Math.round(i/2),col('#7a5233'));
+        for(let i=1;i<8;i+=2){const yy=cy-10-Math.round(i/2),hc=['#4f9a3e','#9a5ab0','#d8b040','#6faa4a'][(i>>1)%4];for(let k=0;k<3;k++)pb.put(cx-12+i,yy+k,col(hc,k===2?-.15:0));}   // herb bundles
+        pb.cyl(cx+9,cy+5,2.2,3,(dx)=>col('#8f8a80',dx<-.3?.1:dx>.3?-.25:0),(dx,dy)=>dx*dx+dy*dy<.45?col('#4f6a3a'):col('#a9a49a'));   // stone mortar with green paste
+        for(const[x,y,f]of[[cx-6,cy+7,['#c9a070','#a37b4c']],[cx+12,cy+1,['#e8dcc0','#c0392b']]]){for(let b=0;b<3;b++)pb.ell(x,y-b,2.2,(dx,dy,X,Y)=>col('#a37b4c',(dx>.3?-.22:.04)+(((X+b)&1)?-.08:0)));pb.ell(x,y-3,1.9,(dx,dy,X,Y)=>col(f[(hash(X,Y,5)*2)|0]));}},   // root and mushroom baskets
+        (cx,cy)=>({herb:0,em:[[cx+3,cy-15,'smoke']],lights:[[cx,cy-2]]})),
+      // 약초방 (bronze age): a wattle-and-daub house under a thick thatch with a smoke hole, herb bundles hanging from the eaves, round
+      // drying trays of herbs on a stand, onggi jars of medicine, a bronze cauldron boiling over a fire and a herb bed. A healer stirs
+      // the cauldron (steam rises) and a patient sits on a bench to be seen (herbAnim).
+      mk1(52,(pb,cx,cy)=>{const wall='#d8c49a';pb.ell(cx,cy+1,13,(dx,dy,x,y)=>{const r=dx*dx+dy*dy;if(r>.86)return hash(x,y,9)<.5?col('#5f8a3e',hash(x,y,3)<.3?.1:0):null;return col('#9a8460',(dy<0?.03:-.05)+(hash(x,y,2)<.12?-.09:0));});
+        pb.box({cx:cx+2,cy:cy-2,hw:8,h:7,L:(a,b)=>(a|0)%4===0?col(WOOD):a>=4.5&&a<6.5&&b<5?col('#2a1d14'):col(wall,(hash(a*3|0,b*3|0,4)<.15?-.08:0)),R:(a,b)=>(a|0)%4===0?col(WOOD,-.25):b>=3&&b<5&&a>3&&a<6?[col('#3a2a1e'),col('#ffb04a')]:col(wall,-.25)});
+        pb.roof(cx+2,cy-9,10,8,'#b8944e');pb.put(cx+2,cy-17,col('#3a2a1a'));
+        for(let k=0;k<6;k++){const x=cx-7+k*1.6,y=cy-8+k*.8;pb.put(Math.round(x),Math.round(y),col('#5a3a22'));for(let j=1;j<3;j++)pb.put(Math.round(x),Math.round(y)+j,col(['#4f9a3e','#9a5ab0','#d8b040'][k%3],j===2?-.15:0));}   // bundles under the eaves
+        for(const[x,y]of[[cx-11,cy+1],[cx-8,cy-2]]){for(let k=0;k<4;k++)pb.put(x,y-k,col('#6a4428'));pb.ell(x,y-5,3,(dx,dy,X,Y)=>dx*dx+dy*dy>.6?col('#a37b4c',dy<0?.1:-.1):col(hash(X,Y,7)<.5?'#5f9a3e':'#8ab84a'));}   // round drying trays
+        pots(pb,cx+9,cy+5,2,'#6a3e28');
+        {const x=cx-4,y=cy+7;pb.ell(x,y+1,3.4,(dx,dy)=>col(dx*dx+dy*dy<.4?'#3a1e14':'#7a7268'));pb.put(x,y,[col('#c9602a'),col('#ff9a3a')]);pb.put(x+1,y,[col('#a8482a'),col('#ff7a2a')]);
+          for(let b=0;b<3;b++)pb.ell(x,y-1-b,2.6,(dx)=>col('#8a6a3a',dx<-.3?.15:dx>.3?-.25:0));pb.ell(x,y-4,2.2,()=>col('#4f6a3a',-.05));}   // bronze cauldron on a fire
+        for(let k=0;k<5;k++)pb.put(cx+5+k,cy+9-((k*3)%2),col(['#4f9a3e','#7ab84a'][k%2]));
+        {const x=cx+11,y=cy+1;for(let k=0;k<5;k++){pb.put(x+k-2,y-1,col('#8a6238'));}pb.put(x-2,y,col('#5a3a22'));pb.put(x+2,y,col('#5a3a22'));}},   // bench
+        (cx,cy)=>({herb:1,lights:[[cx-4,cy+5],[cx+6,cy-5]],em:[[cx+2,cy-18,'smoke']]})),
       mk1(52,(pb,cx,cy)=>{pb.box({cx,cy:cy,hw:12,h:2,L:()=>col(STONE),R:()=>col(STONE,-.3),T:()=>col(STONE,.15)});
         pb.box({cx,cy:cy-2,hw:9,h:7,L:(a,b)=>(a|0)%4===0||b<1?col(WOOD):b>=2&&b<5&&(a|0)%4>=1?col('#c9b38a',(((a*2)|0)+((b*2)|0))%2?0:-.12):col(HW),
           R:(a,b)=>(a|0)%4===0||b<1?col(WOOD,-.25):a>=3&&a<7&&b>=5&&b<6.5?col('#2a4a6a'):col(HW,-.25)});
@@ -4750,6 +4777,8 @@ const FLEET={t:[{n:'증기 기관차',c:800,era:3},{n:'디젤 기관차',c:1500,
 const fleetPrice=it=>Math.max(1,Math.round(it.c*PRICE[W.era]));
 const fleetAt=i=>{const m=W.fsel&&W.fsel[i];return m==null?null:m;};
 const fleetPrem=i=>{const m=fleetAt(i);return m!=null&&!!(FLEET[W.kind[i]===K.DEPOT?'t':'b'][m]||{}).prem;};
+// up to SUP_MAX of each supporter piece; counted from the map, so knocking one down frees its place
+const SUP_MAX=3,supCount=n=>{let c=0;for(let i=0;i<N*N;i++)if(W.kind[i]===K.SUP&&W.anchor[i]===i&&W.level[i]===n)c++;return c;};
 const SUPI=[{n:'황금 기념탑',en:'Golden Monument',c:0},{n:'서포터 열기구',en:'Supporter Balloon',c:0}];   // supporter pack decorations (2×2)
 const ITEMS={deco:DECO,land:LAND,theme:THEMES,sup:SUPI},subSel={deco:0,land:0,theme:0,sup:0};
 /* ---------------- discoveries, requests, rare buildings and wandering visitors ----------------
@@ -4970,7 +4999,7 @@ function validAt(t,x,y){if(!inb(x,y))return false;const i=idx(x,y),k=W.kind[i],t
     case'rail':{railWhy='';if(!toolOn(t))return false;if(W.rail[i])return true;if(ter===1){if(k||railBridgeBad(x,y)){railWhy='water';return false;}return true;}
       if(railWouldPave(x,y)){railWhy='pave';return false;}if(k===0)return true;
       if(k===K.ROAD){if(W.level[i]||!crossOk(x,y,true)){railWhy='cross';return false;}return true;}railWhy='busy';return false;}
-    case'sup':{if(!supporter&&!freeBuild)return false;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){if(!inb(x+dx,y+dy))return false;const j=idx(x+dx,y+dy);if(W.kind[j]!==0||W.terrain[j]===1)return false;}return true;}
+    case'sup':{if(!supporter&&!freeBuild)return false;if(!freeBuild&&supCount(subSel.sup)>=SUP_MAX)return false;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){if(!inb(x+dx,y+dy))return false;const j=idx(x+dx,y+dy);if(W.kind[j]!==0||W.terrain[j]===1)return false;}return true;}
     case'theme':if(!toolOn(t)||(!freeBuild&&(W.st.pop<t.popReq||themeBuilt(subSel.theme))))return false;{const sz=t.size;for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++){if(!inb(x+dx,y+dy))return false;const j=idx(x+dx,y+dy);if(W.kind[j]!==0||W.terrain[j]===1)return false;}}return true;
     case'bulldoze':return k!==0||W.trees[i]>0;
     case'road':{const nk=k===0||(k===K.RAIL&&crossOk(x,y,false));mixBlocked=nk&&mixBad(x,y,false);roadBlocked=nk&&!mixBlocked&&roadWouldPave(x,y);bridgeBlocked=k===0&&!mixBlocked&&!roadBlocked&&bridgeBad(x,y);return k===K.ROAD||(nk&&!mixBlocked&&!roadBlocked&&!bridgeBlocked);}
@@ -4981,7 +5010,7 @@ function validAt(t,x,y){if(!inb(x,y))return false;const i=idx(x,y),k=W.kind[i],t
       const edge=sz>1?(()=>{const out=[];for(let d=0;d<sz;d++)out.push([x+d,y-1],[x+d,y+sz],[x-1,y+d],[x+sz,y+d]);return out;})():DIRS.map(([dx,dy])=>[x+dx,y+dy]);
       portDry=t.kind===K.PORT&&!edge.some(([ex,ey])=>inb(ex,ey)&&W.terrain[idx(ex,ey)]===1);if(portDry)return false;if(t.kind===K.DEPOT&&!edge.some(([ex,ey])=>isRail(ex,ey))){railWhy='depot';return false;}if(t.kind===K.YEOK&&!edge.some(([ex,ey])=>isRoad(ex,ey))){railWhy='yeok';return false;}return true;}}}
 function builtCount(k){return W.st.cnt[k]||0;}
-function whyNot(t){if(festWhy)return L2('축제가 열리고 있는 마당이라 지을 수 없어요. 축제가 끝나면 지을 수 있어요.','A festival is being held on this ground. You can build here once it is over.');if(!freeBuild&&t.popReq&&W.st.pop<t.popReq)return`${tn(t)}은(는) 인구 ${fmt(t.popReq)}명부터 지을 수 있어요 (지금 ${fmt(W.st.pop)}명).`;if(t.id==='theme')return themeBuilt(subSel.theme)?`${tr(curItem(t).n)}은(는) 이미 지었어요. 나라마다 하나씩 지을 수 있어요.`:'3×3 빈 땅이 필요해요(물 위는 안 돼요).';if(t.items&&(target||hover)&&inb(...(target?target.g:hover))){const[x,y]=target?target.g:hover,i=idx(x,y),it=curItem(t);
+function whyNot(t){if(t.id==='sup'&&supporter&&!freeBuild&&supCount(subSel.sup)>=SUP_MAX)return L2(`${SUPI[subSel.sup].n}은(는) ${SUP_MAX}개까지 지을 수 있어요. 하나를 철거하면 다시 지을 수 있어요.`,`You can build up to ${SUP_MAX} ${SUPI[subSel.sup].en}s. Bulldoze one to build another.`);if(festWhy)return L2('축제가 열리고 있는 마당이라 지을 수 없어요. 축제가 끝나면 지을 수 있어요.','A festival is being held on this ground. You can build here once it is over.');if(!freeBuild&&t.popReq&&W.st.pop<t.popReq)return`${tn(t)}은(는) 인구 ${fmt(t.popReq)}명부터 지을 수 있어요 (지금 ${fmt(W.st.pop)}명).`;if(t.id==='theme')return themeBuilt(subSel.theme)?`${tr(curItem(t).n)}은(는) 이미 지었어요. 나라마다 하나씩 지을 수 있어요.`:'3×3 빈 땅이 필요해요(물 위는 안 돼요).';if(t.items&&(target||hover)&&inb(...(target?target.g:hover))){const[x,y]=target?target.g:hover,i=idx(x,y),it=curItem(t);
     if(t.id==='disc')return!discHas(it.k)?`${it.n}은(는) 인구 ${fmt(it.p)}명이 되면 '${it.d}'을(를) 발견해서 지을 수 있어요.`:'물이 아닌 2×2 빈 땅이 필요해요.';
     if(t.id==='deco')return(it.era||0)>W.era?`${it.n}은(는) 근대부터 놓을 수 있어요.`:it.big?'물이 아닌 2×2 빈 땅이 필요해요.':(it.era||0)>W.era?`${it.n}은(는) 근대부터 놓을 수 있어요.`:W.terrain[i]===1?'물 위에는 소품을 놓을 수 없어요.':'빈 땅에만 놓을 수 있어요.';
     if(t.id==='land')return W.kind[i]?'빈 땅에서만 바꿀 수 있어요. 건물이나 길은 먼저 철거하세요.':['이미 물이에요.','물이 아니에요.','풀밭에서만 모래로 바꿀 수 있어요.','모래에서만 풀밭으로 바꿀 수 있어요.','물에는 나무를 심을 수 없어요(나무는 한 칸에 5그루까지).'][subSel.land];}if((t.id==='rail'||t.kind===K.DEPOT)&&railWhy)return{water:'철교는 물가나 놓인 철교에 이어서, 곧게만 놓을 수 있어요. 물 위에서는 철길을 꺾거나 갈라지게 할 수 없어요.',pave:'철길을 나란히 붙여 깔 수는 없어요.',cross:'건널목은 곧게 뻗은 보통 도로를 똑바로 가로질러야 만들 수 있어요(대로·교차로·굽은 길은 안 돼요).',busy:'건물이 있는 곳에는 철길을 깔 수 없어요.',depot:'역은 철길 바로 옆에 지어야 해요.',yeok:'역참은 길 바로 옆에 지어야 해요.'}[railWhy];if(t.kind===K.PORT&&portDry)return`${tn(t)} 같은 배터는 물가에만 지을 수 있어요. 물과 맞닿은 땅을 골라 주세요.`;if(t.id==='road'&&mixBlocked)return'도로는 대로에 이어 붙일 수 없어요. 도로는 도로끼리, 대로는 대로끼리만 이어져요.';
@@ -5017,7 +5046,7 @@ function applyTool(t,tiles){const{c,n}=planCost(t,tiles);if(!n){const why=whyNot
     else if(t.id==='land'){const i=idx(x,y),s=subSel.land;if(s===0){W.terrain[i]=1;W.trees[i]=0;}else if(s===1)W.terrain[i]=0;else if(s===2)W.terrain[i]=2;else if(s===3)W.terrain[i]=0;else W.trees[i]=Math.min(5,W.trees[i]+2);
       derive(W);if(puffs++<12)dust(x,y,s===0?'#4a8ccb':'#9a8a74');}
     else if(t.id==='rail'){const i=idx(x,y);if(!W.rail[i]){if(W.kind[i]===0)placeRaw(K.RAIL,x,y);W.rail[i]=1;}}
-    else if(t.id==='sup'){placeRaw(K.SUP,x,y);W.level[idx(x,y)]=subSel.sup;dust(x+.5,y+.5,'#f2c140');sfx('win');}
+    else if(t.id==='sup'){placeRaw(K.SUP,x,y);W.level[idx(x,y)]=subSel.sup;dust(x+.5,y+.5,'#f2c140');sfx('win');setTimeout(renderSub,0);}   // refresh the n/3 count
     else if(t.id==='theme'){placeRaw(K.THEME,x,y);W.level[idx(x,y)]=subSel.theme;dust(x+1,y+1,'#d8cfc0');askReview(3000);}
     else if(t.id==='avenue'){if(W.kind[idx(x,y)]!==K.ROAD)placeRaw(K.ROAD,x,y);W.level[idx(x,y)]=1;}
     else{placeRaw(t.kind,x,y);if(t.landmark)askReview(3500);if(canTurn(t))W.flip[idx(x,y)]=buildFlip;if(puffs++<12&&!t.drag)dust(x+((t.size||1)-1)/2,y+((t.size||1)-1)/2,'#d8cfc0');}}
@@ -5136,7 +5165,67 @@ function paintEv(){const el=$('#evCard');if(!el)return;const ev=W.ev,f=ev&&ev.fe
   else{const left=d.tiles.filter(i=>W.build[i]>0).length,c=fixCost();s=`<span class="ev-ic">🏗️</span><div class="ev-t"><b>${DIS[d.k][0]} 복구 중</b><small>${d.n-left}/${d.n}채 복구됨</small></div><div class="ev-m"><i style="width:${Math.round((d.n-left)/Math.max(1,d.n)*100)}%"></i></div>`+(c?`<button class="ev-b" data-ev="rush">긴급 복구 ${money(c)}</button>`:'');}
   el.hidden=false;if(el.dataset.s!==s){el.dataset.s=s;el.innerHTML=s;}}
 // festival dressing, drawn over the town (world coordinates; only what is on screen)
-function festFx(c,lw,lh){const f=W.ev&&W.ev.fest;if(!f||f.done){if(festFxs.length)festFxs=[];return;}const k=f.k,dt=Math.min(.1,frameDt),nt=nightF;
+// a lotus lantern (연꽃등), 5 wide: rows of petals with pale tips round a glowing core, a darker base and a little tassel
+function lotusLantern(c,x,y,cl,a,nt){const tip=mixHex(cl,'#ffffff',.65),dark=mixHex(cl,'#3a1020',.35),core=nt>.3?'#fff6d0':mixHex(cl,'#ffffff',.5),R=[[' t t ','tPCPt','PCWCP',' DDD ','  q  '],[0]][0];
+  const ga=c.globalAlpha;for(let r=0;r<5;r++)for(let i=0;i<5;i++){const ch=R[r][i];if(ch===' ')continue;c.globalAlpha=ga*a;c.fillStyle=ch==='t'?tip:ch==='P'?cl:ch==='C'?mixHex(cl,'#fff0c0',.35):ch==='W'?core:ch==='D'?dark:'#c0392b';c.fillRect(x-2+i,y-2+r,1,1);}
+  if(nt>.15){c.globalCompositeOperation='lighter';softGlow(c,x+.5,y+.5,6,cl,.3*nt*a);softGlow(c,x+.5,y+.5,2.5,'#fff2c0',.35*nt*a);c.globalCompositeOperation='source-over';}c.globalAlpha=ga;}
+// strings of lanterns across the streets during the lantern festival: two thin poles at the kerbs, a sagging cord, round and lotus
+// lanterns hanging from it in five colours; drawn with the road tile so houses in front still cover them
+function lanternStreet(c,x,y,sx,sy,i){if(hash(x,y,91)>.55)return;const alongX=isRoad(x-1,y)||isRoad(x+1,y),alongY=isRoad(x,y-1)||isRoad(x,y+1);if(alongX&&alongY)return;
+  const P=(u,v)=>[sx+(u-v)*16,sy+(u+v)*8],[ax,ay]=alongX?P(.5,.02):P(.02,.5),[bx,by]=alongX?P(.5,.98):P(.98,.5),H=19,nt=nightF,cols=['#e8405a','#f28a3a','#f2c140','#5fb04a','#4a8ad8','#f06aa0'];
+  for(const[px,py]of[[ax,ay],[bx,by]]){c.fillStyle=nightCss('#6a4a2a',nt*.6);c.fillRect(Math.round(px),Math.round(py)-H,1,H);c.fillStyle=nightCss('#3a2a1a',nt*.6);c.fillRect(Math.round(px)+1,Math.round(py)-H+1,1,H-1);c.fillStyle=nightCss('#f2c140',nt*.4);c.fillRect(Math.round(px),Math.round(py)-H-1,2,1);}   // poles with gilt tops
+  const n=24;for(let k=0;k<=n;k++){const t=k/n,px=ax+(bx-ax)*t,py=ay+(by-ay)*t-H+Math.sin(t*Math.PI)*3;c.fillStyle=nightCss('#5a3a2a',nt*.4);c.fillRect(Math.round(px),Math.round(py),1,1);}   // the cord
+  for(let k=1;k<=3;k++){const t=k/4,px=Math.round(ax+(bx-ax)*t),py=Math.round(ay+(by-ay)*t-H+Math.sin(t*Math.PI)*3)+3,cl=cols[(i+k*2)%cols.length],sw=Math.round(Math.sin(now/700+k+i)*.6);
+    if((i+k)%2)lotusLantern(c,px+sw,py,cl,1,nt);else{c.fillStyle=nightCss('#2a2420',nt*.4);c.fillRect(px,py-3,1,1);c.fillStyle=nt>.3?mixHex(cl,'#fff0c0',.35):cl;c.fillRect(px-1+sw,py-2,3,3);c.fillStyle=mixHex(cl,'#ffffff',.6);c.fillRect(px-1+sw,py-2,1,1);c.fillStyle='#c0392b';c.fillRect(px+sw,py+1,1,1);
+      if(nt>.15){c.globalCompositeOperation='lighter';softGlow(c,px+sw+.5,py-.5,5,cl,.3*nt);c.globalCompositeOperation='source-over';}}}}
+// the kite flyers stand on their tiles, arm up with the reel; drawn with the town so houses in front hide them
+function kiteItems(){const f=W.ev&&W.ev.fest;if(!f||f.done||f.k!=='kite'||!f.kites)return[];const looks=['#f2ede0','#c0392b','#3a6fa0','#f2c140','#e86a8a'];
+  return f.kites.map((q,j)=>({k:'dolm',fx:q.fx,fy:q.fy,draw:c=>{const X=Math.round((q.fx-q.fy)*16-X0),Y=Math.round((q.fx+q.fy)*8-Y0),up=!q.cut&&((now/600+j)%3)<2.2;
+    drawPerson(c,{body:looks[j%looks.length],pants:'#5a4a3a',pose:j%4===3?'kid':up?'call':'stand',item:'#a37b4c',seed:q.seed},X,Y,0);
+    c.fillStyle=nightCss('#a37b4c',nightF*.6);c.fillRect(X+3,Y-8,2,2);}}));}   // the reel
+// 불꽃 축제: shells go up from a few launch sites on open ground (a rack of mortar tubes with a crew), leaving a spark trail, and
+// burst in several kinds - peony (a full sphere), willow (gold with long drooping trails), ring, palm (thick comets) and crossette
+// (stars that split) - with a flash that lights the town, crackling at the end and a puff of smoke that drifts away. Stars are
+// drawn as one bright pixel with a short trail behind, never a square. Watchers stand in the streets (fwItems) and cheer.
+let fwS=null;
+function fwSites(){const[gx,gy]=toGrid(innerWidth/2,innerHeight/2),c=[];for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const x=Math.round(gx)+dx,y=Math.round(gy)+dy;if(!inb(x,y))continue;const i=idx(x,y);if(!W.kind[i]&&W.terrain[i]!==1&&!W.trees[i])c.push([x,y]);}
+  const out=[];for(let k=0;k<3&&c.length;k++)out.push(c.splice((Math.random()*c.length)|0,1)[0]);if(!out.length)out.push([Math.round(gx),Math.round(gy)]);return out;}
+function fireworksFx(c,lw,lh,dt,nt){
+  if(!fwS){const sites=fwSites(),[gx,gy]=toGrid(innerWidth/2,innerHeight/2),watch=[];for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++){const x=Math.round(gx)+dx,y=Math.round(gy)+dy;if(isRoad(x,y)&&hash(x,y,93)<.35)watch.push([x+.2+hash(x,y,94)*.6,y+.2+hash(x,y,95)*.6,(hash(x,y,96)*200)|0]);}
+    fwS={sites,shells:[],stars:[],smoke:[],flash:0,flashC:'#ffffff',acc:0,cheer:0,watch:watch.slice(0,12)};}
+  const S=fwS,COL=['#ff5f7a','#ffd84a','#5fe0ff','#9aff6a','#ffffff','#c28bff','#ff9a3a'];
+  S.acc+=dt*1.5;while(S.acc>=1){S.acc--;const[sx,sy]=S.sites[(Math.random()*S.sites.length)|0],wx=(sx-sy)*16,wy=(sx+sy)*8+8;
+    S.shells.push({x:wx,y:wy-3,vx:(Math.random()-.5)*10,vy:-82-Math.random()*14,t:0,m:.85+Math.random()*.25,kind:['peony','peony','willow','ring','palm','cross'][(Math.random()*6)|0],c:COL[(Math.random()*COL.length)|0],c2:COL[(Math.random()*COL.length)|0]});S.launch=[wx,wy,.25];}
+  const star=(x,y,vx,vy,col,life,o={})=>S.stars.push({x,y,vx,vy,c:col,life,max:life,px:x,py:y,trail:o.trail||2,g:o.g??14,drag:o.drag??1.6,split:o.split,crackle:o.crackle,hx:[]});
+  for(let n=S.shells.length-1;n>=0;n--){const q=S.shells[n];q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=40*dt;
+    if(Math.random()<.8)S.smoke.push({x:q.x,y:q.y,r:.6,a:.25,life:.6,trail:1,c:'#ffd8a0'});   // spark trail behind the rising shell
+    if(q.t<q.m)continue;S.shells.splice(n,1);S.flash=.55;S.flashC=q.c;S.cheer=1.2;S.smoke.push({x:q.x,y:q.y,r:6,a:.18,life:4,c:'#9a9aa8'});
+    if(q.kind==='peony')for(let j=0;j<44;j++){const a=j/44*Math.PI*2,sp=50+Math.random()*8;star(q.x,q.y,Math.cos(a)*sp,Math.sin(a)*sp*.85,j%5?q.c:q.c2,1.4+Math.random()*.3,{crackle:Math.random()<.3});}
+    if(q.kind==='willow')for(let j=0;j<34;j++){const a=j/34*Math.PI*2,sp=40+Math.random()*8;star(q.x,q.y,Math.cos(a)*sp,Math.sin(a)*sp*.8,'#ffd070',2.6,{trail:7,g:22,drag:2.4});}
+    if(q.kind==='ring'){const tl=Math.random()*1.2;for(let j=0;j<36;j++){const a=j/36*Math.PI*2,sp=52;star(q.x,q.y,Math.cos(a)*sp,Math.sin(a)*sp*Math.cos(tl)*.6,q.c,1.3);}for(let j=0;j<10;j++){const a=j/10*Math.PI*2;star(q.x,q.y,Math.cos(a)*9,Math.sin(a)*9,'#ffffff',.9);}}
+    if(q.kind==='palm')for(let j=0;j<9;j++){const a=-Math.PI/2+(j-4)*.38,sp=54+Math.random()*6;star(q.x,q.y,Math.cos(a)*sp,Math.sin(a)*sp,q.c,1.8,{trail:5,g:26});}
+    if(q.kind==='cross')for(let j=0;j<8;j++){const a=j/8*Math.PI*2;star(q.x,q.y,Math.cos(a)*40,Math.sin(a)*34,q.c,.7,{split:q.c2});}}
+  c.save();c.globalCompositeOperation='lighter';
+  for(let n=S.stars.length-1;n>=0;n--){const p=S.stars[n];p.life-=dt;if(p.life<=0){if(p.split)for(let j=0;j<4;j++){const a=j/4*Math.PI*2+.4;star(p.x,p.y,p.vx*.3+Math.cos(a)*26,p.vy*.3+Math.sin(a)*26,p.split,.8);}
+      if(p.crackle)for(let j=0;j<3;j++)S.smoke.push({x:p.x+(Math.random()-.5)*4,y:p.y+(Math.random()-.5)*4,r:.6,a:.9,life:.15,c:'#ffffff',spark:1});S.stars.splice(n,1);continue;}
+    p.hx.unshift([p.x,p.y]);if(p.hx.length>p.trail)p.hx.length=p.trail;const k=Math.exp(-p.drag*dt);p.vx*=k;p.vy=p.vy*k+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    const f=p.life/p.max,tw=f<.25?(Math.random()<.5?.3:1):1,X=Math.round(p.x-X0),Y=Math.round(p.y-Y0);if(X<-10||Y<-10||X>lw+10||Y>lh+10)continue;
+    c.fillStyle=p.c;p.hx.forEach(([hx,hy],j)=>{c.globalAlpha=Math.min(1,f*1.4)*(1-(j+1)/(p.trail+1))*.55;c.fillRect(Math.round(hx-X0),Math.round(hy-Y0),1,1);});
+    c.globalAlpha=Math.min(1,f*1.6)*tw;c.fillRect(X,Y,1,1);c.globalAlpha=Math.min(1,f*1.6)*tw*.35;c.fillRect(X-1,Y,3,1);c.fillRect(X,Y-1,1,3);/* a small plus-shaped halo */if(f>.6){c.globalAlpha=(f-.6)*.6;c.fillStyle='#ffffff';c.fillRect(X,Y,1,1);}}
+  for(let n=S.smoke.length-1;n>=0;n--){const m=S.smoke[n];m.life-=dt;if(m.life<=0){S.smoke.splice(n,1);continue;}const X=m.x-X0,Y=m.y-Y0;
+    if(m.r<1){c.globalAlpha=m.a*(m.life/(m.spark?.15:.6));c.fillStyle=m.c;c.fillRect(Math.round(X),Math.round(Y),1,1);}
+    else{c.globalCompositeOperation='source-over';m.r+=dt*2;m.x+=dt*3;c.globalAlpha=m.a*Math.min(1,m.life/2)*(nt>.3?.6:1);c.fillStyle=nightCss(m.c,nt*.5);c.beginPath();c.arc(X,Y,m.r,0,6.283);c.fill();c.globalCompositeOperation='lighter';}}
+  if(S.launch&&S.launch[2]>0){S.launch[2]-=dt;softGlow(c,S.launch[0]-X0,S.launch[1]-Y0-2,5,'#ffd27a',S.launch[2]*2);}
+  c.restore();
+  S.cheer=Math.max(0,S.cheer-dt);}
+// watchers in the streets and the crew at each launch rack, drawn with the town
+function fwItems(){const f=W.ev&&W.ev.fest;if(!f||f.done||f.k!=='firework'||!fwS)return[];const S=fwS,out=[],looks=['#f2ede0','#c0392b','#3a6fa0','#f2c140','#e86a8a','#4a8a4a'];
+  for(const[x,y,sd]of S.watch)out.push({k:'dolm',fx:x,fy:y,draw:c=>{const X=Math.round((x-y)*16-X0),Y=Math.round((x+y)*8-Y0),up=S.cheer>0&&(sd%3!==0);drawPerson(c,{body:looks[sd%looks.length],pants:'#3e3530',pose:sd%5===4?'kid':up?(((now/180)|0)%2?'call':'point'):'stand',item:'#ffd84a',seed:sd},X,Y,sd%2);}});
+  for(const[x,y]of S.sites)out.push({k:'dolm',fx:x+.5,fy:y+.5,draw:c=>{const X=Math.round((x-y)*16-X0),Y=Math.round((x+y)*8+8-Y0),nt=nightF;
+    for(let k=0;k<3;k++){c.fillStyle=nightCss('#3a3a44',nt*.5);c.fillRect(X-4+k*3,Y-6,2,6);c.fillStyle=nightCss('#1a1a20',nt*.5);c.fillRect(X-4+k*3,Y-7,2,1);}c.fillStyle=nightCss('#7a5232',nt*.5);c.fillRect(X-6,Y,13,1);   // the rack of tubes
+    drawPerson(c,{body:'#2a3a5a',pants:'#1e1e24',pose:'point',seed:(x*7+y)|0},X+8,Y+1,1);}});
+  return out;}
+function festFx(c,lw,lh){const f=W.ev&&W.ev.fest;if(!f||f.done){if(festFxs.length)festFxs=[];fwS=null;return;}const k=f.k,dt=Math.min(.1,frameDt),nt=nightF;
   if(!festSrc){festSrc=[];for(let i=0;i<N*N;i++)if(isBld(i))festSrc.push(i);if(!festSrc.length)return;}
   const vis=[];for(let n=0;n<visN;n+=3){const i=visBuf[n];if(isBld(i)&&visBuf[n+2]>-40&&visBuf[n+2]<lh+40)vis.push(i);}if(!vis.length)return;
   const top=i=>{const x=i%N,y=i/N|0;return[(x-y)*16,(x+y)*8+objTop(i)];},pick=()=>vis[(Math.random()*vis.length)|0];
@@ -5145,19 +5234,34 @@ function festFx(c,lw,lh){const f=W.ev&&W.ev.fest;if(!f||f.done){if(festFxs.lengt
   const glow=(x,y,col2,r)=>{if(nt<.15)return;c.globalCompositeOperation='lighter';c.globalAlpha=.22*nt;c.fillStyle=col2;c.fillRect(x-r,y-r,r*2+1,r*2+1);c.globalAlpha=.12*nt;c.fillRect(x-r-1,y-r+1,r*2+3,r*2-1);c.globalCompositeOperation='source-over';};
   if(k==='lantern')spawn(5,()=>{const[x,y]=top(pick());return{x,y:y+2,vx:(Math.random()-.5)*3,vy:-7-Math.random()*5,t:0,m:8,p:Math.random()*6,c:['#ff5a3a','#ff8a3a','#ff6aa0','#ffb03a'][(Math.random()*4)|0]};});
   if(k==='expo')spawn(4,()=>{const[x,y]=top(pick());return{x,y:y+2,vx:(Math.random()-.5)*4,vy:-11-Math.random()*6,t:0,m:7,p:Math.random()*6,c:['#ff5f5f','#ffd84a','#5fa8ff','#5fd068','#c28bff','#ff9ad0'][(Math.random()*6)|0]};});
-  if(k==='firework')spawn(1.4,()=>{const[x,y]=top(pick());return{x,y,vx:(Math.random()-.5)*6,vy:-70-Math.random()*20,t:0,m:.9+Math.random()*.4,rk:1,c:['#ff5f7a','#ffd84a','#5fe0ff','#9aff6a','#ffffff','#c28bff'][(Math.random()*6)|0]};});
+  if(k==='firework')fireworksFx(c,lw,lh,dt,nt);else fwS=null;
   for(let n=festFxs.length-1;n>=0;n--){const q=festFxs[n];q.t+=dt;if(q.t>=q.m){if(q.rk)for(let j=0;j<30;j++){const a=j/30*Math.PI*2,sp=20+Math.random()*14;parts.push({x:q.x,y:q.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.8,life:0,max:1.3,sz:1,kind:'fw',c:q.c,g:16});}festFxs.splice(n,1);continue;}
     q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.p!=null)q.x+=Math.sin(now/600+q.p)*(k==='lantern'?4:3)*dt;
     const x=Math.round(q.x-X0),y=Math.round(q.y-Y0),fa=Math.min(1,(q.m-q.t)/.8,q.t/.3);if(x<-8||y<-12||x>lw+8||y>lh+8)continue;
-    if(k==='lantern'){const body=nightCss(q.c,nt*.15);c.globalAlpha=fa;c.fillStyle=body;c.fillRect(x-1,y-1,3,3);c.fillStyle=nt>.3?'#fff2c0':mixHex(q.c,'#ffffff',.4);c.fillRect(x,y,1,1);c.fillStyle='#3a2418';c.fillRect(x,y-2,1,1);glow(x,y,'#ffb04a',2);}
+    if(k==='lantern'){lotusLantern(c,x,y,q.c,fa,nt);}
     else if(k==='expo'){c.globalAlpha=fa;c.fillStyle=nightCss(q.c,nt*.6);c.fillRect(x-1,y-3,3,3);c.fillRect(x,y-4,1,1);c.fillRect(x,y,1,1);c.fillStyle=nightCss('#ffffff',nt*.6,.7*fa);c.fillRect(x-1,y-3,1,1);c.fillStyle=nightCss('#e8e4dc',nt*.6,.6*fa);c.fillRect(x,y+1,1,2);}
     else if(q.rk){P(x,y,'#fff2c0',1);P(x,y+1,q.c,.6);P(x,y+2,q.c,.3);}}
   c.globalAlpha=1;
-  if(k==='kite'){if(!f.kites){f.kites=[];for(let j=0;j<14;j++)f.kites.push({i:(j<9?vis:festSrc)[(Math.random()*(j<9?vis:festSrc).length)|0],dx:-30+Math.random()*60,dy:-60-Math.random()*40,p:Math.random()*6,c:[['#e04a3a','#ffffff'],['#3a6fd0','#f2c140'],['#5fd068','#ffffff'],['#f2c140','#e04a3a'],['#c28bff','#ffffff']][j%5]});}
-    for(const q of f.kites){const[ax,ay]=top(q.i),bx=Math.round(ax+q.dx+Math.sin(now/1300+q.p)*5-X0),by=Math.round(ay+q.dy+Math.sin(now/900+q.p)*3-Y0);if(bx<-20||by<-20||bx>lw+20||by>lh+20)continue;
-      const sx=ax-X0,sy=ay-Y0,n2=Math.max(Math.abs(bx-sx),Math.abs(by-sy));c.fillStyle=nightCss('#f4f1ea',nt*.5,.45);for(let s=0;s<n2;s+=2){const u=s/n2;c.fillRect(Math.round(sx+(bx-sx)*u+Math.sin(u*Math.PI)*4),Math.round(sy+(by-sy)*u+Math.sin(u*Math.PI)*6),1,1);}
-      for(let r=-5;r<=5;r++){const w2=Math.round((5-Math.abs(r))*.8);for(let s=-w2;s<=w2;s++){c.fillStyle=nightCss(s===0||r===0?'#5a3a22':(s<0)!==(r<0)?q.c[0]:q.c[1],nt*.6);c.fillRect(bx+s,by+r,1,1);}}
-      for(let t=1;t<12;t++){const tx=bx+Math.round(Math.sin(now/220+t*.7+q.p)*2*t/11);c.fillStyle=nightCss('#f4f1ea',nt*.6,.8);c.fillRect(tx,by+5+t,1,1);if(t%3===0){c.fillStyle=nightCss(q.c[t%2],nt*.6);c.fillRect(tx-1,by+5+t,3,1);}}}}
+  if(k==='kite'){
+    // 설날 연날리기: people stand in the streets and open ground holding a reel (얼레), flying traditional kites - shield kites (방패연:
+    // white paper, a coloured top band, side bands and the round hole in the middle) and stingray kites (가오리연: a diamond with two
+    // long tails). Kites sway and dip on the wind; now and then one is cut loose in a kite fight and drifts away, and its flyer
+    // sends up a new one. The flyers are drawn with the town (kiteItems); the kites and strings here, in the sky.
+    if(!f.kites){f.kites=[];const spots=[];const[gx,gy]=toGrid(innerWidth/2,innerHeight/2);for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++){const x=Math.round(gx)+dx,y=Math.round(gy)+dy;if(!inb(x,y))continue;const kk=W.kind[idx(x,y)];if(W.terrain[idx(x,y)]!==1&&(kk===K.ROAD||(!kk&&!W.trees[idx(x,y)])))spots.push([x,y]);}
+      for(let j=0;j<10&&spots.length;j++){const[x,y]=spots.splice((Math.random()*spots.length)|0,1)[0];f.kites.push({fx:x+.3+Math.random()*.4,fy:y+.3+Math.random()*.4,dx:-22+Math.random()*44,dy:-30-Math.random()*20,p:Math.random()*6,
+        type:j%3===2?1:0,c:[['#e04a3a','#3a6fd0'],['#3a6fd0','#f2c140'],['#2f8a4a','#e04a3a'],['#f2c140','#e04a3a'],['#8a5ac0','#f2c140']][j%5],cut:0,seed:(Math.random()*200)|0});}}
+    for(const q of f.kites){if(q.cut){q.cut+=dt;if(q.cut>6){q.cut=0;q.dy=-12;}}else if(q.dy>-30)q.dy-=dt*8;else if(Math.random()<dt*.004)q.cut=.01;   // cut loose now and then; a new kite climbs
+      const hx=(q.fx-q.fy)*16-X0+3,hy=(q.fx+q.fy)*8-Y0-7,drift=q.cut?q.cut*14:0,bx=Math.round(hx+q.dx+Math.sin(now/1300+q.p)*5+drift),by=Math.round(hy+q.dy+Math.sin(now/900+q.p)*3-drift*.4);
+      if(bx<-30||by<-30||bx>lw+30||by>lh+30)continue;
+      if(!q.cut){const n2=Math.max(Math.abs(bx-hx),Math.abs(by-hy));c.fillStyle=nightCss('#6a5a48',nt*.3,.7);for(let s=0;s<n2;s+=1.2){const u=s/n2;c.fillRect(Math.round(hx+(bx-hx)*u),Math.round(hy+(by-hy)*u+Math.sin(u*Math.PI)*5),1,1);}}   // the string, sagging
+      const tilt=Math.round(Math.sin(now/700+q.p)*1),P=(x,y,cl)=>{c.fillStyle=nightCss(cl,nt*.6);c.fillRect(bx+x+Math.round(y*tilt*.15),by+y,1,1);};
+      if(q.type===0){for(let r=-5;r<=5;r++)for(let s=-4;s<=4;s++){const hole=r*r+s*s*1.4<5,edge=Math.abs(s)===4||Math.abs(r)===5;if(hole)continue;   // 방패연
+          P(s,r,r<=-3?q.c[0]:Math.abs(s)>=3?q.c[1]:edge?'#c9c0ae':'#f6f2e6');}
+        for(let s=-1;s<=1;s++)P(s,-4,'#f6f2e6');P(0,-4,q.c[1]);                                                                  // the round 꼭지 on the band
+        for(const s of[-4,4])for(let t=1;t<=6;t++)P(s+Math.round(Math.sin(now/240+t+s)*t*.15),5+t,q.c[t%2]);}                // short side tails
+      else{for(let r=-4;r<=4;r++){const w2=4-Math.abs(r);for(let s=-w2;s<=w2;s++)P(s,r,s===0||r===0?'#5a3a22':(r<0)?q.c[0]:q.c[1]);}   // 가오리연
+        for(const s of[-1,1])for(let t=1;t<=14;t++)P(s*2+Math.round(Math.sin(now/220+t*.6+q.p+s)*2*t/14),4+t,t%4<2?q.c[0]:'#f6f2e6');}}}
+
   // the Christmas festival lights every house with the outline strings (xmasDeco), drawn with the buildings
   }
 // postcard: the current view framed as an airmail card with the town's name, era, date and population
@@ -5272,14 +5376,24 @@ setInterval(musicTick,120);
 // Coming back to the app: the phone can leave the audio context 'interrupted' (iOS) or dead after another app used the speaker,
 // not just 'suspended'. So any state but 'running' is woken up; if it will not run again, the context is thrown away and a fresh
 // one is made on the next touch (music, rain and the reverb are rebuilt on it by musicTick).
+// iOS can also report the context as 'running' after the app comes back while nothing reaches the speaker, so leaving the app
+// marks the context stale, and the first touch after coming back always rebuilds it.
 function audioReset(){try{if(AC&&AC.state!=='closed')AC.close();}catch(e){}AC=null;mBus=mLP=mRev=mNoise=null;wxSrc=wxG=wxF=null;mNext=0;}
-function audioWake(gesture){try{if(document.hidden)return;if(!AC){if(gesture)audioCtx();return;}if(AC.state==='running')return;
+// a safety net for iOS: after a call or another app took the speaker, the web view's audio session can stay shut even for a new
+// context. Playing a tiny silent sound through an <audio> element in the same touch wakes the session up again.
+let silentEl=null;
+function silentPing(){try{if(!silentEl){const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);
+      v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);   // 0.1 s of 8-bit silence
+      silentEl=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));silentEl.setAttribute('playsinline','');silentEl.preload='auto';}
+    silentEl.currentTime=0;const p=silentEl.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+function audioWake(gesture){try{if(document.hidden)return;if(!AC){if(gesture){audioStale=false;silentPing();audioCtx();}return;}if(audioStale&&gesture){audioStale=false;silentPing();audioReset();audioCtx().resume();return;}if(AC.state==='running')return;if(gesture)silentPing();
   const a=AC,check=()=>{if(AC!==a||a.state==='running')return;if(gesture){audioReset();try{audioCtx().resume();}catch(e){}}else audioStale=true;};
-  if(audioStale&&gesture){audioStale=false;audioReset();audioCtx().resume();return;}
   const p=a.resume();if(p&&p.then)p.then(()=>setTimeout(check,300),check);else setTimeout(check,300);}catch(e){}}
-let audioStale=false;window.dotAudioWake=()=>audioWake(false);
+let audioStale=false;window.dotAudioWake=()=>audioWake(false);window.dotAudioSleep=()=>{audioStale=true;try{AC&&AC.suspend();}catch(e){}};
 ['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>audioWake(true),{passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!AC)return;try{if(document.hidden)AC.suspend();else audioWake(false);}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;try{if(document.hidden){audioStale=true;AC.suspend();}else audioWake(false);}catch(e){}});
+window.addEventListener('pagehide',()=>{if(AC)audioStale=true;});
 window.addEventListener('pageshow',()=>audioWake(false));
 let disArm=false,disArmT=0;
 function paintSndMenu(){$('#mMusic').innerHTML=`배경 음악 <small>${SND.music?'켜짐':'꺼짐'}</small>`;$('#mSfx').innerHTML=`효과음 <small>${SND.sfx?'켜짐':'꺼짐'}</small>`;
@@ -6125,6 +6239,23 @@ function dolFinish(o){const[x,y]=o.end,i=idx(x,y);if(!dolFree(x,y)){dolEv=null;r
   const g=Math.max(5,Math.round(funGift()*(.35+Math.min(10,o.taps)*.08)));W.funds+=g;huntFx.push({fx:x+.5,fy:y+.5,t:0,txt:'+'+money(g)});sfx('win');updateHud(true);
   toast(L2(`고인돌을 세웠어요! 마을 사람들이 기뻐해요. 주변 땅값이 올라요. +${money(g)}${o.taps?` (힘 보탠 횟수 ${o.taps}번)`:''}`,`The dolmen stands! The village cheers and the land around it rises in value. +${money(g)}${o.taps?` (you helped ${o.taps} times)`:''}`),'good');
   o.done=4;save();}
+// 제등행렬: during the lantern festival a procession walks the streets, each person holding a lotus lantern up on a pole, the
+// leader with a taller one and a streamer. They follow a road path near the view and start a new one when they reach its end.
+// Every walker is its own object on its own tile, so houses in front cover them.
+let paradeEv=null,paradeLooks=null;
+function stepParade(dt){if(!lanternOn){paradeEv=null;return;}if(!dt)return;
+  if(!paradeEv){const rd=[],[gx,gy]=toGrid(innerWidth/2,innerHeight/2);for(let dy=-12;dy<=12;dy++)for(let dx=-12;dx<=12;dx++){const x=Math.round(gx)+dx,y=Math.round(gy)+dy;if(isRoad(x,y)&&W.terrain[idx(x,y)]!==1)rd.push(idx(x,y));}
+    if(rd.length<8)return;for(let n=0;n<40;n++){const a=rd[(Math.random()*rd.length)|0],b=rd[(Math.random()*rd.length)|0],pth=roadPath(a,b);if(pth&&pth.length>=8){paradeEv={path:pth,head:0,n:9,gap:.38};break;}}return;}
+  const e=paradeEv;e.head+=dt*.55;if(e.head-(e.n-1)*e.gap>e.path.length-1)paradeEv=null;}
+function paradeItems(){const e=paradeEv,L=e.path.length,out=[];if(!paradeLooks)paradeLooks=[['#f2ede0','#c0392b'],['#e8dcc0','#3a6fa0'],['#f2c140','#8a5a3a'],['#c0392b','#3e3530'],['#3a6fa0','#e8dcc0'],['#e86a8a','#5a4a3a'],['#f2ede0','#2f6a3a']].map(([b,p])=>SP.walker(b,p));
+  const cols=['#e8405a','#f28a3a','#f2c140','#5fb04a','#4a8ad8','#f06aa0'];
+  for(let k=0;k<e.n;k++){const s=e.head-k*e.gap;if(s<0||s>L-1)continue;const i0=Math.floor(s),f=s-i0,a=e.path[i0],b=e.path[Math.min(i0+1,L-1)],ax=a%N,ay=a/N|0,bx=b%N,by=b/N|0,dx=bx-ax,dy=by-ay,
+      d=dx>0?0:dy>0?1:dx<0?2:3,side=k%2?1:-1,fx=ax+.5+dx*f+(-dy)*side*.14,fy=ay+.5+dy*f+dx*side*.14,set=paradeLooks[k%paradeLooks.length],cl=cols[k%cols.length];
+    out.push({k:'dolm',fx,fy,draw:c=>{const X=Math.round((fx-fy)*16-X0),Y=Math.round((fx+fy)*8-Y0),step=((now/260+k)|0)%2,f2=set[d];drawSpr(c,step&&f2.alt?f2.alt:f2,X,Y);
+      const hx=X+(d===1||d===2?-2:2),top=k===0?Y-21:Y-15,nt=nightF;c.fillStyle=nightCss('#6a4a2a',nt*.5);c.fillRect(hx,top+2,1,Y-4-top-2);   // the pole from the hand
+      if(k===0){c.fillStyle=nightCss('#c0392b',nt*.4);for(let q=0;q<4;q++)c.fillRect(hx+1+Math.round(Math.sin(now/300+q)*.6),top+3+q,1,1);}   // the leader's streamer
+      lotusLantern(c,hx+Math.round(Math.sin(now/600+k)*.5),top,cl,1,nt);}});}
+  return out;}
 function stepDolmen(dt){if(W.era!==1){dolEv=null;return;}if(!dt)return;
   if(!dolEv){dolAcc+=dt;if(dolAcc>dolGap&&clockT>=8&&clockT<16){dolAcc=0;dolGap=960+Math.random()*360;dolEv=dolStart(false);if(dolEv)toast(L2('🪨 마을 사람들이 고인돌 덮개돌을 옮기기 시작했어요! 눌러서 힘을 보태 주세요.','🪨 The villagers are hauling a dolmen capstone! Tap it to lend a hand.'),'info');}return;}
   const o=dolEv;o.ph+=dt;o.shout=Math.max(0,o.shout-dt);if(o.done!=null){if((o.done-=dt)<=0)dolEv=null;return;}
@@ -6866,7 +6997,7 @@ function seaFx(c){if(!W.wcv)return;
 // a visitor from the stars (rare, for looking at only): a dark angular scout craft shimmers out of nowhere over the town, hovers,
 // sweeps a red scanning fan back and forth across the houses (marking rooftops as the line passes), then fades into a shimmer and
 // streaks off. An original design: a flat arrowhead hull of overlapping plates, three red sensor eyes, amber vents underneath.
-let scoutEv=null,scoutNext=0,scoutSp=null,scoutRet=null;   // scoutRet: the resident taken last time, waiting to be brought back
+let lanternOn=false,scoutEv=null,scoutNext=0,scoutSp=null,scoutRet=null;   // scoutRet: the resident taken last time, waiting to be brought back
 function scoutSprite(){if(scoutSp)return scoutSp;const pb=new PB(64,30),cx=32,cy=14;
   const inPoly=(x,y,pts)=>{let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)ins=!ins;}return ins;};
   // an arrowhead hull pointing at the viewer, wings swept back to hooked tips, a notch at the rear
@@ -6880,10 +7011,14 @@ function scoutSprite(){if(scoutSp)return scoutSp;const pb=new PB(64,30),cx=32,cy
   for(let k=0;k<4;k++)for(const s of[-1,1])pb.put(cx+s*(9+k*2),cy-1-k,col('#5a606e',.05));                                       // raised armour ridges
   scoutSp=mk(pb,-32,-18,true,{lights:[[cx,cy+6],[cx-4,cy-5],[cx+4,cy-5]]});return scoutSp;}
 function scoutSpawn(force,retOnly){const bl=[];for(let i=0;i<N*N;i++)if(isBld(i))bl.push(i);if(bl.length<6&&!force)return false;
-  const[gx,gy]=toGrid(innerWidth/2,innerHeight/2);let cx=0,cy=0,n=0;for(const i of bl){const x=i%N,y=i/N|0;if(Math.abs(x-gx)<10&&Math.abs(y-gy)<10){cx+=x;cy+=y;n++;}}
-  if(!n){if(!force)return false;cx=gx;cy=gy;n=1;}cx=cx/n+.5;cy=cy/n+.5;
-  // it hovers over a street, where a resident can be standing
-  let rb=1e9;for(let dy=-7;dy<=7;dy++)for(let dx=-7;dx<=7;dx++){const x=Math.floor(cx)+dx,y=Math.floor(cy)+dy;if(!inb(x,y)||W.kind[idx(x,y)]!==K.ROAD||W.rail[idx(x,y)])continue;const d=dx*dx+dy*dy;if(d<rb){rb=d;cx=x+.5;cy=y+.5;}}
+  // it comes to a random building in view (not the middle of the town every time), and hovers over a street next to it, where a
+  // resident can be standing; bringing someone back, it returns to the street they were taken from
+  const[gx,gy]=toGrid(innerWidth/2,innerHeight/2),near=bl.filter(i=>Math.abs(i%N-gx)<12&&Math.abs((i/N|0)-gy)<12);
+  if(!near.length&&!force)return false;const pickB=near.length?near[(Math.random()*near.length)|0]:null;let cx=pickB!=null?pickB%N+.5:gx+.5,cy=pickB!=null?(pickB/N|0)+.5:gy+.5;
+  const isSt=(x,y)=>inb(x,y)&&W.kind[idx(x,y)]===K.ROAD&&!W.rail[idx(x,y)];let rb=1e9;
+  if(retOnly&&scoutRet&&scoutRet.spot&&isSt(Math.floor(scoutRet.spot[0]),Math.floor(scoutRet.spot[1]))){[cx,cy]=scoutRet.spot;rb=0;}
+  else{const st=[];for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const x=Math.floor(cx)+dx,y=Math.floor(cy)+dy;if(isSt(x,y))st.push([dx*dx+dy*dy,x,y]);}
+    if(st.length){st.sort((p,q)=>p[0]-q[0]);const close=st.filter(q=>q[0]<=st[0][0]+4),[d0,x,y]=close[(Math.random()*close.length)|0];rb=d0;cx=x+.5;cy=y+.5;}}
   const ret=!!(retOnly&&scoutRet),road=rb<1e9,taker=!ret&&road;
   if(retOnly&&!ret)return false;
   scoutEv={x:cx,y:cy,t0:now,last:now,leave:ret?9.5:taker?18:12,from:Math.random()<.5?-1:1,ph:Math.random()*6,marks:[],ret,taker,
@@ -6910,7 +7045,7 @@ function scoutBeam(c,e,t,sx,sy,gx,gy){e.gp=null;if(!e.taker&&!e.ret)return;
     else if(t<P.s){pose=(t>11.6)?((now/220|0)%2?'up':'stand'):'stand';fl=(now/400|0)%2;}   // looks up, startled
     else{const q=Math.min(1,(t-P.s)/(P.e-P.s)),ez=q*q*(3-2*q);py=gyF+(topY+8-gyF)*ez;px=gx+(sx-gx)*ez+Math.sin(t*5)*1.5*(1-q);pose=(now/150|0)%2?'up':'up2';fl=(now/300|0)%2;a=q>.85?1-(q-.85)/.15:1;}
     if(!e.toldUp&&t>P.s){e.toldUp=1;toast(L2('빛기둥이 주민 한 명을 비행체 안으로 끌어올렸어요!','A beam of light pulled a resident up into the craft!'),'info');}
-    if(!e.done&&t>P.e){e.done=1;scoutRet={at:now+60000+Math.random()*40000,who:w};scoutNext=Math.max(scoutNext,scoutRet.at+120000);}}
+    if(!e.done&&t>P.e){e.done=1;scoutRet={at:now+60000+Math.random()*40000,who:w,spot:[e.x,e.y]};scoutNext=Math.max(scoutNext,scoutRet.at+120000);}}
   else{if(t<P.s)return;const st=e.leave+5.5;if(t>st)return;
     if(t<P.e){const q=(t-P.s)/(P.e-P.s),ez=q*q*(3-2*q);py=topY+8+(gyF-topY-8)*ez;px=sx+(gx-sx)*ez;pose=(now/150|0)%2?'up':'up2';fl=(now/300|0)%2;a=q<.12?q/.12:1;}
     else{const d=t-P.e;fl=(now/700|0)%2;pose='stand';if(d<.25)py=gyF-1;   // a little bump on landing
@@ -6955,7 +7090,7 @@ function scoutFx(c){
   for(const m of e.marks){const x=m.i%N,y=m.i/N|0,bx=(x-y)*16-X0,by=(x+y)*8-Y0+objTop(m.i)-2,a=1-(now-m.t)/900;c.globalAlpha=a;c.fillStyle='#ff3a3a';
     c.fillRect(bx-3,by,2,1);c.fillRect(bx+2,by,2,1);c.fillRect(bx-3,by-4,2,1);c.fillRect(bx+2,by-4,2,1);c.fillRect(bx-3,by-3,1,2);c.fillRect(bx+3,by-3,1,2);c.fillRect(bx,by-2,1,1);}
   c.globalAlpha=1;}
-function render(){scrQ.length=0;seasonGrass();
+function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.ev.fest.done&&W.ev.fest.k==='lantern');
   const c=wctx,s=cam.s,lw=Math.ceil(view.width/s)+2,lh=Math.ceil(view.height/s)+2;
   HD=s>=2&&!hdOff?2:1;if(wc.width!==lw*HD||wc.height!==lh*HD){wc.width=lw*HD;wc.height=lh*HD;}
   const ox=cam.x-view.width/s/2,oy=cam.y-view.height/s/2;X0=Math.floor(ox);Y0=Math.floor(oy);const fx=ox-X0,fy=oy-Y0;
@@ -7002,7 +7137,7 @@ function render(){scrQ.length=0;seasonGrass();
   // objects, back to front
   const tbk=new Map();for(const tr of trains)for(const tc of trainCars(tr)){const k=idx(Math.floor(tc.gx),Math.floor(tc.gy));let a=tbk.get(k);if(!a)tbk.set(k,a=[]);a.push(tc);}
   const bbk=new Map();for(const b of boats){if(b.fx==null)continue;const k=idx(Math.floor(b.fx),Math.floor(b.fy));let a=bbk.get(k);if(!a)bbk.set(k,a=[]);a.push(b);}
-  const fbk=new Map();for(const o of fauna)put2(fbk,o);for(const o of hunters)if(o.st!=='home')put2(fbk,o);for(const o of oxCarts)if(o.fx!=null)put2(fbk,o);for(const o of couriers)if(o.fx!=null&&!o.rest)put2(fbk,o);if(jang&&!jangNight()){for(const o of jang.stalls)put2(fbk,o);for(const o of jang.people)put2(fbk,o);}for(const o of farmers)put2(fbk,o);if(naru.length)for(const o of naruObjs())put2(fbk,o);if(jc&&jc.ok)put2(fbk,jc.proxy);if(dn&&dn.ok)put2(fbk,dn.proxy);if(dolEv)for(const m of dolItems(dolEv))put2(fbk,m);if(scoutEv&&scoutEv.gp){const g=scoutEv.gp;put2(fbk,{k:'dolm',fx:g.fx,fy:g.fy,draw:c=>scoutGround(c,g)});}
+  const fbk=new Map();for(const o of fauna)put2(fbk,o);for(const o of hunters)if(o.st!=='home')put2(fbk,o);for(const o of oxCarts)if(o.fx!=null)put2(fbk,o);for(const o of couriers)if(o.fx!=null&&!o.rest)put2(fbk,o);if(jang&&!jangNight()){for(const o of jang.stalls)put2(fbk,o);for(const o of jang.people)put2(fbk,o);}for(const o of farmers)put2(fbk,o);if(naru.length)for(const o of naruObjs())put2(fbk,o);if(jc&&jc.ok)put2(fbk,jc.proxy);if(dn&&dn.ok)put2(fbk,dn.proxy);if(dolEv)for(const m of dolItems(dolEv))put2(fbk,m);if(paradeEv)for(const m of paradeItems())put2(fbk,m);for(const m of kiteItems())put2(fbk,m);for(const m of fwItems())put2(fbk,m);if(scoutEv&&scoutEv.gp){const g=scoutEv.gp;put2(fbk,{k:'dolm',fx:g.fx,fy:g.fy,draw:c=>scoutGround(c,g)});}
   const bucket=new Map();for(const car of cars){const gx=car.x+.5+DIRS[car.d][0]*car.t,gy=car.y+.5+DIRS[car.d][1]*car.t;const k=idx(Math.floor(gx),Math.floor(gy));let a=bucket.get(k);if(!a)bucket.set(k,a=[]);a.push(car);}
   const oa=overlay?.28:1;c.globalAlpha=oa;{const t=Math.max(0,Math.min(1,((W.snow||0)-.25)/.5));capA=overlay?0:t*t*(3-2*t)*(1-nightF*.45);}const blinkOn=(now/520|0)%2===0;castSh=!overlay;shA=.28*(1-nightF)*(1-.4*duskF);sunB=sunOf(clockT);
   if(castSh&&shA>.01&&shRec.length){const key=shHash+'|'+X0+'|'+Y0+'|'+lw+'|'+lh+'|'+sunB;
@@ -7029,7 +7164,7 @@ function render(){scrQ.length=0;seasonGrass();
         for(const[dx,dy]of[[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!isRoad(xx,yy))continue;const j=idx(xx,yy),cb=bucket.get(j),fb=fbk.get(j),all=[];
           if(cb)for(const car of cb)all.push([carDepth(car),car,0]);if(fb)for(const o of fb)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}}
       const cs=bucket.get(i);if(fs){const all=[];if(cs)for(const car of cs)all.push([carDepth(car),car,0]);for(const o of fs)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}
-      else if(cs)for(const car of cs)drawCar(c,car);if(hasSignal(x,y))drawSignals(c,x,y,sx,sy);if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);continue;}
+      else if(cs)for(const car of cs)drawCar(c,car);if(hasSignal(x,y))drawSignals(c,x,y,sx,sy);if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);if(lanternOn&&w.terrain[i]!==1)lanternStreet(c,x,y,sx,sy,i);continue;}
     if(k===K.NONE){const t=w.trees[i];if(t){const pts=[];for(let j=0;j<t;j++)pts.push([.2+.6*hash(x,y,j*3+1),.2+.6*hash(x,y,j*3+2),(hash(x,y,j+40)*SP.tree.length)|0]);
         pts.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);const ph=now/(stormy?420:1700)+x*.9+y*.45;for(let j=0;j<pts.length;j++){const[u,v,s]=pts[j];bendDX=Math.round(Math.sin(ph+j*1.7)*(stormy?2.6:.8)+(stormy?.9:0));drawSpr(c,treeLook(s,x,y,j),sx+(u-v)*16,sy+(u+v)*8);}bendDX=0;}}
     else if(k>=K.RES&&k<=K.IND){const L=w.level[i];let sp=null;const ba=L>=2&&!w.build[i]?bigAt(x,y):-1;
@@ -7046,7 +7181,7 @@ function render(){scrQ.length=0;seasonGrass();
     else if(k===K.DECO){const sp=decoSprite(i),oy=sp.gp?8:0;drawSpr(c,sp,sx,sy+oy);if(sp.seats)benchSit(c,sp,sx,sy+oy,i);extras(c,sp,sx,sy+oy,blinkOn);emit(sp,sx,sy+oy);if(sp.fount)fountAnim(c,sp,sx,sy+oy,i);if(sp.xm)xmasAnim(c,sp,sx,sy+oy);}
     else if((k===K.DEPOT||k===K.PORT)&&w.anchor[i]<0){const e=Math.min(5,w.te[i]),sp=FL(k===K.DEPOT?SP.depot[Math.max(3,e)]:SP.port[e],i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
     else if((k===K.POLICE||k===K.FIRE||k===K.HOSP)&&w.anchor[i]>=0){const a=w.anchor[i];if(i===a+N+1){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,Math.max(3,w.te[a])),a);drawSpr(c,sp,asx,asy);extras(c,sp,asx,asy,blinkOn);sirenBlink(c,sp,k,asx,asy);fronts(a,2);}}
-    else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);}
+    else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);if(k===K.HOSP&&w.te[i]<2)herbAnim(c,sp,sx,sy,i);}
     else if(k===K.WIND){drawSpr(c,SP.wind,sx,sy);blades(c,sx,sy,i);}
     else if(k===K.TOWER){const sp=FL(civSprite(K.TOWER,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
     else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=k===K.PORT&&w.te[a]<2&&SP.port2r?SP.port2r[w.te[a]][portRot(a)]:FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO){if(w.level[a]===10)clockAnim(c,asx,asy,a);else bigDecoAnim(c,asx,asy,a);}if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);if(k===K.PORT&&w.te[a]<2)portAnim(c,asx,asy,a);}fronts(a,sz);}}
@@ -7632,6 +7767,15 @@ function wellAnim(c,sp,sx,sy,i){const base=SP.well;if(!base.wellAt)return;const 
   if(!day)return;
   drawPerson(c,{body:'#e8dcc0',pants:'#8a7a62',pose:q<.5?'call':'stand',item:'#7a5232',seed:(hash(i,1,84)*90)|0},X+8*F,Y+1,!fl);
   const g=(t*.06)%1,go=g<.5,s=go?g/.5:(1-g)/.5;drawPerson(c,{body:'#c0392b',pants:'#5a4a3a',pose:'carry',item:'#6a3e28',seed:(hash(i,2,84)*90)|0},X+(-6-s*10)*F,Y+5+s*4,go?!fl:fl);}
+// the healer at work, by day: grinding herbs in the mortar (stone age) or stirring the cauldron with steam rising (bronze age); a
+// patient rests on a mat or sits on the bench waiting. Mirrored huts mirror them.
+function herbAnim(c,sp,sx,sy,i){const e=Math.min(5,W.te[i]),base=SP.hosp[e];if(!base||base.herb==null)return;const F=W.flip[anc(i)]?-1:1,X=sx,Y=sy+8,t=now/1000+hash(i%N,i/N|0,85)*9,day=clockT>=6.5&&clockT<19.5,sd=(hash(i,1,86)*90)|0;
+  if(base.herb===1){for(let k=0;k<3;k++){const q=((t*.5+k/3)%1);c.globalAlpha=(1-q)*.6;c.fillStyle=nightCss('#f2f2ee',nightF*.6);c.fillRect(Math.round(X+(-4+Math.sin(t*2+k)*1.5)*F),Math.round(Y-12-q*9),1,1);}c.globalAlpha=1;}   // steam
+  if(!day)return;
+  if(base.herb===0){const q=(t*1.4)%1;drawPerson(c,{body:'#c9b896',pants:'#6a5236',pose:q<.5?'pesUp':'pesDn',seed:sd},X+6*F,Y+5,F<0);
+    drawPerson(c,{body:'#a37b4c',pants:'#5a4a3a',pose:((t*.3)%1)<.2?'sit2':'sit',seed:sd+7},X-4*F,Y+8,F>0);}
+  else{const st=((t*.8)%1)<.5;drawPerson(c,{body:'#e8dcc0',pants:'#8a7a62',pose:st?'call':'stand',item:'#8a6238',seed:sd},X-8*F,Y+6,F<0);
+    drawPerson(c,{body:'#3a6fa0',pants:'#4a3a2a',pose:'sit',seed:sd+7},X+11*F,Y+2,F>0);}}
 function clockAnim(c,ax,ay,a){const L=W.level[a],base=SP.bigD[L]||SP.bigD[10],m=base&&base.clk;if(!m)return;const fl=W.flip[a],ox=ax+base.ox,oy=ay+base.oy,t=(W.tod%24+24)%24,nt=nightF;
   const hA=(t%12)/12*Math.PI*2,mA=(t%1)*Math.PI*2;
   for(const[fx,fy,isL0]of m.faces){const isL=fl?!isL0:isL0,cx=fl?base.w-fx:fx,FX=ox+cx,FY=oy+fy,sl=isL?.5:-.5;
@@ -7989,7 +8133,7 @@ function renderSub(){const t=T(tool),bar=$('#subbar');if(!t||!t.items){bar.hidde
     let ic;if(t.items==='deco')ic=spriteIcon(it.big&&SP.bigD&&SP.bigD[n]?SP.bigD[n]:decoView(n,n===subSel.deco?decoRot:0),30);else if(t.items==='disc')ic=spriteIcon(SP.deco[it.L],30);else if(t.items==='theme')ic=spriteIcon(SP.theme[n].icon,34);else if(t.items==='sup')ic=spriteIcon(n===1?SP.supBal[0]:SP.supB[n],34);else if(t.items==='land')ic=spriteIcon([SP.water[0][0],SP.grass[0],SP.sand[0],SP.grass[2],SP.tree[0]][n],n===4?30:26);
     b.append(ic);if(lock){b.insertAdjacentHTML('beforeend',`<span>???</span><small>인구 ${fmt(it.p)}명</small>`);b.addEventListener('click',()=>{toast(`인구가 ${fmt(it.p)}명이 되면 새 기술을 발견해요.`,'info');sfx('click');});bar.append(b);return;}
     if(t.items==='sup'&&!supporter&&!freeBuild){b.classList.add('suplock');b.insertAdjacentHTML('beforeend',`<span>${tr(it.n)}</span><small>👑 ${L2('서포터 전용','Supporters')}</small>`);b.addEventListener('click',()=>{sfx('click');toast(L2('서포터 팩 전용 소품이에요. 상점에서 서포터 팩을 만나 보세요.','A Supporter Pack decoration. Take a look in the shop.'),'info');openShop();});bar.append(b);return;}
-    b.insertAdjacentHTML('beforeend',`<span>${it.n}</span>${it.c?`<small>${money(Math.max(1,Math.round(it.c*PRICE[W.era])))}</small>`:''}${t.items==='sup'?'<small>👑 '+L2('서포터','Supporter')+'</small>':''}${it.prem?'<span class="star">★</span>':''}${it.xmas?'<small>🎄 12월 한정</small>':''}${t.items==='theme'&&themeBuilt(n)?'<small>✓ 지음</small>':''}`);
+    b.insertAdjacentHTML('beforeend',`<span>${it.n}</span>${it.c?`<small>${money(Math.max(1,Math.round(it.c*PRICE[W.era])))}</small>`:''}${t.items==='sup'?'<small>👑 '+supCount(n)+'/'+SUP_MAX+'</small>':''}${it.prem?'<span class="star">★</span>':''}${it.xmas?'<small>🎄 12월 한정</small>':''}${t.items==='theme'&&themeBuilt(n)?'<small>✓ 지음</small>':''}`);
     b.addEventListener('click',()=>{subSel[t.items]=n;sfx('click');renderSub();showTarget();});bar.append(b);});}
 function setTool(id){if(moving&&id!=='inspect')moveEnd();tool=id;if(id==='disc'){const b=document.querySelector('#tools .tb[data-id="disc"]');if(b)b.classList.remove('new');}clearTarget();setTimeout(renderSub);if(id!=='inspect')goalsOpen=false;document.querySelectorAll('#tools .tb').forEach(b=>{if(TOOLS.some(t=>t.id===b.dataset.id))b.setAttribute('aria-pressed',b.dataset.id===id);});
   view.classList.toggle('pan',id==='inspect');if(id!=='inspect'){selected=null;$('#info').hidden=true;}}
@@ -8216,7 +8360,7 @@ function frame(t){frameDt=Math.min(.1,(t-(last||t))/1000);last=t;now=t;if(!docum
   clockT=dayMode==='day'?14.5:dayMode==='night'?21.5:td;
   duskF=dayMode!=='auto'&&dayMode!=='dusk'?0:Math.max(0,1-Math.abs(td-18.4)/1.5)+Math.max(0,1-Math.abs(td-6.2)/1.2);
   const pan=600*dt*DPR/cam.s*2;if(keys.has('w')||keys.has('arrowup'))cam.y-=pan;if(keys.has('s')||keys.has('arrowdown'))cam.y+=pan;if(keys.has('a')||keys.has('arrowleft'))cam.x-=pan;if(keys.has('d')||keys.has('arrowright'))cam.x+=pan;if(keys.size)clampCam();
-  stepCars(dt*mul*1.1);stepBoats(dt*mul*1.1);stepHunt(dt*mul*1.1);stepOx(dt*mul*1.1);stepPabal(dt*mul*1.1);stepJang(dt*mul*1.1);stepMatch(dt*mul);stepDolmen(dt*mul*1.1);stepJecheon(dt*mul*1.1);stepDano(dt*mul*1.1);stepNaru(dt*mul*1.1);stepTrains(dt*mul*1.1);stepPlanes(dt*Math.min(mul,2));stepParts(dt);{const t0=performance.now();render();hdCost(performance.now()-t0);}placeTarget();updateHud(false);evTick(dt);
+  stepCars(dt*mul*1.1);stepBoats(dt*mul*1.1);stepHunt(dt*mul*1.1);stepOx(dt*mul*1.1);stepPabal(dt*mul*1.1);stepJang(dt*mul*1.1);stepMatch(dt*mul);stepDolmen(dt*mul*1.1);stepParade(dt*mul*1.1);stepJecheon(dt*mul*1.1);stepDano(dt*mul*1.1);stepNaru(dt*mul*1.1);stepTrains(dt*mul*1.1);stepPlanes(dt*Math.min(mul,2));stepParts(dt);{const t0=performance.now();render();hdCost(performance.now()-t0);}placeTarget();updateHud(false);evTick(dt);
   if(t-miniT>300){miniT=t;drawMini();const a=mixHex('#2b3a66','#0d1226',nightF),b=mixHex('#141a30','#070a16',nightF);document.body.style.setProperty('--sky-a',a);document.body.style.setProperty('--sky-b',b);}
   requestAnimationFrame(frame);}
 
