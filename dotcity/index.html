@@ -5151,6 +5151,19 @@ function paintEv(){const el=$('#evCard');if(!el)return;const ev=W.ev,f=ev&&ev.fe
   else{const left=d.tiles.filter(i=>W.build[i]>0).length,c=fixCost();s=`<span class="ev-ic">🏗️</span><div class="ev-t"><b>${DIS[d.k][0]} 복구 중</b><small>${d.n-left}/${d.n}채 복구됨</small></div><div class="ev-m"><i style="width:${Math.round((d.n-left)/Math.max(1,d.n)*100)}%"></i></div>`+(c?`<button class="ev-b" data-ev="rush">긴급 복구 ${money(c)}</button>`:'');}
   el.hidden=false;if(el.dataset.s!==s){el.dataset.s=s;el.innerHTML=s;}}
 // festival dressing, drawn over the town (world coordinates; only what is on screen)
+// a lotus lantern (연꽃등), 5 wide: rows of petals with pale tips round a glowing core, a darker base and a little tassel
+function lotusLantern(c,x,y,cl,a,nt){const tip=mixHex(cl,'#ffffff',.65),dark=mixHex(cl,'#3a1020',.35),core=nt>.3?'#fff6d0':mixHex(cl,'#ffffff',.5),R=[[' t t ','tPCPt','PCWCP',' DDD ','  q  '],[0]][0];
+  const ga=c.globalAlpha;for(let r=0;r<5;r++)for(let i=0;i<5;i++){const ch=R[r][i];if(ch===' ')continue;c.globalAlpha=ga*a;c.fillStyle=ch==='t'?tip:ch==='P'?cl:ch==='C'?mixHex(cl,'#fff0c0',.35):ch==='W'?core:ch==='D'?dark:'#c0392b';c.fillRect(x-2+i,y-2+r,1,1);}
+  if(nt>.15){c.globalCompositeOperation='lighter';softGlow(c,x+.5,y+.5,6,cl,.3*nt*a);softGlow(c,x+.5,y+.5,2.5,'#fff2c0',.35*nt*a);c.globalCompositeOperation='source-over';}c.globalAlpha=ga;}
+// strings of lanterns across the streets during the lantern festival: two thin poles at the kerbs, a sagging cord, round and lotus
+// lanterns hanging from it in five colours; drawn with the road tile so houses in front still cover them
+function lanternStreet(c,x,y,sx,sy,i){if(hash(x,y,91)>.55)return;const alongX=isRoad(x-1,y)||isRoad(x+1,y),alongY=isRoad(x,y-1)||isRoad(x,y+1);if(alongX&&alongY)return;
+  const P=(u,v)=>[sx+(u-v)*16,sy+(u+v)*8],[ax,ay]=alongX?P(.5,.02):P(.02,.5),[bx,by]=alongX?P(.5,.98):P(.98,.5),H=19,nt=nightF,cols=['#e8405a','#f28a3a','#f2c140','#5fb04a','#4a8ad8','#f06aa0'];
+  for(const[px,py]of[[ax,ay],[bx,by]]){c.fillStyle=nightCss('#6a4a2a',nt*.6);c.fillRect(Math.round(px),Math.round(py)-H,1,H);c.fillStyle=nightCss('#3a2a1a',nt*.6);c.fillRect(Math.round(px)+1,Math.round(py)-H+1,1,H-1);c.fillStyle=nightCss('#f2c140',nt*.4);c.fillRect(Math.round(px),Math.round(py)-H-1,2,1);}   // poles with gilt tops
+  const n=24;for(let k=0;k<=n;k++){const t=k/n,px=ax+(bx-ax)*t,py=ay+(by-ay)*t-H+Math.sin(t*Math.PI)*3;c.fillStyle=nightCss('#5a3a2a',nt*.4);c.fillRect(Math.round(px),Math.round(py),1,1);}   // the cord
+  for(let k=1;k<=3;k++){const t=k/4,px=Math.round(ax+(bx-ax)*t),py=Math.round(ay+(by-ay)*t-H+Math.sin(t*Math.PI)*3)+3,cl=cols[(i+k*2)%cols.length],sw=Math.round(Math.sin(now/700+k+i)*.6);
+    if((i+k)%2)lotusLantern(c,px+sw,py,cl,1,nt);else{c.fillStyle=nightCss('#2a2420',nt*.4);c.fillRect(px,py-3,1,1);c.fillStyle=nt>.3?mixHex(cl,'#fff0c0',.35):cl;c.fillRect(px-1+sw,py-2,3,3);c.fillStyle=mixHex(cl,'#ffffff',.6);c.fillRect(px-1+sw,py-2,1,1);c.fillStyle='#c0392b';c.fillRect(px+sw,py+1,1,1);
+      if(nt>.15){c.globalCompositeOperation='lighter';softGlow(c,px+sw+.5,py-.5,5,cl,.3*nt);c.globalCompositeOperation='source-over';}}}}
 function festFx(c,lw,lh){const f=W.ev&&W.ev.fest;if(!f||f.done){if(festFxs.length)festFxs=[];return;}const k=f.k,dt=Math.min(.1,frameDt),nt=nightF;
   if(!festSrc){festSrc=[];for(let i=0;i<N*N;i++)if(isBld(i))festSrc.push(i);if(!festSrc.length)return;}
   const vis=[];for(let n=0;n<visN;n+=3){const i=visBuf[n];if(isBld(i)&&visBuf[n+2]>-40&&visBuf[n+2]<lh+40)vis.push(i);}if(!vis.length)return;
@@ -5164,7 +5177,7 @@ function festFx(c,lw,lh){const f=W.ev&&W.ev.fest;if(!f||f.done){if(festFxs.lengt
   for(let n=festFxs.length-1;n>=0;n--){const q=festFxs[n];q.t+=dt;if(q.t>=q.m){if(q.rk)for(let j=0;j<30;j++){const a=j/30*Math.PI*2,sp=20+Math.random()*14;parts.push({x:q.x,y:q.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.8,life:0,max:1.3,sz:1,kind:'fw',c:q.c,g:16});}festFxs.splice(n,1);continue;}
     q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.p!=null)q.x+=Math.sin(now/600+q.p)*(k==='lantern'?4:3)*dt;
     const x=Math.round(q.x-X0),y=Math.round(q.y-Y0),fa=Math.min(1,(q.m-q.t)/.8,q.t/.3);if(x<-8||y<-12||x>lw+8||y>lh+8)continue;
-    if(k==='lantern'){const body=nightCss(q.c,nt*.15);c.globalAlpha=fa;c.fillStyle=body;c.fillRect(x-1,y-1,3,3);c.fillStyle=nt>.3?'#fff2c0':mixHex(q.c,'#ffffff',.4);c.fillRect(x,y,1,1);c.fillStyle='#3a2418';c.fillRect(x,y-2,1,1);glow(x,y,'#ffb04a',2);}
+    if(k==='lantern'){lotusLantern(c,x,y,q.c,fa,nt);}
     else if(k==='expo'){c.globalAlpha=fa;c.fillStyle=nightCss(q.c,nt*.6);c.fillRect(x-1,y-3,3,3);c.fillRect(x,y-4,1,1);c.fillRect(x,y,1,1);c.fillStyle=nightCss('#ffffff',nt*.6,.7*fa);c.fillRect(x-1,y-3,1,1);c.fillStyle=nightCss('#e8e4dc',nt*.6,.6*fa);c.fillRect(x,y+1,1,2);}
     else if(q.rk){P(x,y,'#fff2c0',1);P(x,y+1,q.c,.6);P(x,y+2,q.c,.3);}}
   c.globalAlpha=1;
@@ -6891,7 +6904,7 @@ function seaFx(c){if(!W.wcv)return;
 // a visitor from the stars (rare, for looking at only): a dark angular scout craft shimmers out of nowhere over the town, hovers,
 // sweeps a red scanning fan back and forth across the houses (marking rooftops as the line passes), then fades into a shimmer and
 // streaks off. An original design: a flat arrowhead hull of overlapping plates, three red sensor eyes, amber vents underneath.
-let scoutEv=null,scoutNext=0,scoutSp=null,scoutRet=null;   // scoutRet: the resident taken last time, waiting to be brought back
+let lanternOn=false,scoutEv=null,scoutNext=0,scoutSp=null,scoutRet=null;   // scoutRet: the resident taken last time, waiting to be brought back
 function scoutSprite(){if(scoutSp)return scoutSp;const pb=new PB(64,30),cx=32,cy=14;
   const inPoly=(x,y,pts)=>{let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)ins=!ins;}return ins;};
   // an arrowhead hull pointing at the viewer, wings swept back to hooked tips, a notch at the rear
@@ -6984,7 +6997,7 @@ function scoutFx(c){
   for(const m of e.marks){const x=m.i%N,y=m.i/N|0,bx=(x-y)*16-X0,by=(x+y)*8-Y0+objTop(m.i)-2,a=1-(now-m.t)/900;c.globalAlpha=a;c.fillStyle='#ff3a3a';
     c.fillRect(bx-3,by,2,1);c.fillRect(bx+2,by,2,1);c.fillRect(bx-3,by-4,2,1);c.fillRect(bx+2,by-4,2,1);c.fillRect(bx-3,by-3,1,2);c.fillRect(bx+3,by-3,1,2);c.fillRect(bx,by-2,1,1);}
   c.globalAlpha=1;}
-function render(){scrQ.length=0;seasonGrass();
+function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.ev.fest.done&&W.ev.fest.k==='lantern');
   const c=wctx,s=cam.s,lw=Math.ceil(view.width/s)+2,lh=Math.ceil(view.height/s)+2;
   HD=s>=2&&!hdOff?2:1;if(wc.width!==lw*HD||wc.height!==lh*HD){wc.width=lw*HD;wc.height=lh*HD;}
   const ox=cam.x-view.width/s/2,oy=cam.y-view.height/s/2;X0=Math.floor(ox);Y0=Math.floor(oy);const fx=ox-X0,fy=oy-Y0;
@@ -7058,7 +7071,7 @@ function render(){scrQ.length=0;seasonGrass();
         for(const[dx,dy]of[[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!isRoad(xx,yy))continue;const j=idx(xx,yy),cb=bucket.get(j),fb=fbk.get(j),all=[];
           if(cb)for(const car of cb)all.push([carDepth(car),car,0]);if(fb)for(const o of fb)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}}
       const cs=bucket.get(i);if(fs){const all=[];if(cs)for(const car of cs)all.push([carDepth(car),car,0]);for(const o of fs)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}
-      else if(cs)for(const car of cs)drawCar(c,car);if(hasSignal(x,y))drawSignals(c,x,y,sx,sy);if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);continue;}
+      else if(cs)for(const car of cs)drawCar(c,car);if(hasSignal(x,y))drawSignals(c,x,y,sx,sy);if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);if(lanternOn&&w.terrain[i]!==1)lanternStreet(c,x,y,sx,sy,i);continue;}
     if(k===K.NONE){const t=w.trees[i];if(t){const pts=[];for(let j=0;j<t;j++)pts.push([.2+.6*hash(x,y,j*3+1),.2+.6*hash(x,y,j*3+2),(hash(x,y,j+40)*SP.tree.length)|0]);
         pts.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);const ph=now/(stormy?420:1700)+x*.9+y*.45;for(let j=0;j<pts.length;j++){const[u,v,s]=pts[j];bendDX=Math.round(Math.sin(ph+j*1.7)*(stormy?2.6:.8)+(stormy?.9:0));drawSpr(c,treeLook(s,x,y,j),sx+(u-v)*16,sy+(u+v)*8);}bendDX=0;}}
     else if(k>=K.RES&&k<=K.IND){const L=w.level[i];let sp=null;const ba=L>=2&&!w.build[i]?bigAt(x,y):-1;
