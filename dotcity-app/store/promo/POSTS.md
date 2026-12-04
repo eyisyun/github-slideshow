@@ -341,3 +341,65 @@ A pixel city game set in Korean history, made solo. Which age would you play fir
 Free on the App Store · search "Dot City"
 #DotCity #pixelart #koreanhistory #indiegame #citybuilder #cozygames #isometric #gamedev
 ```
+
+---
+
+# 크리스마스 편 (12월)
+
+`dotcity-christmas-ko.mp4` / `-en.mp4`: 1080×1920, 29초, 무음. 만들기: `node scripts/make-social-promo.cjs christmas ko|en`
+캐럴풍 칩튠이나 잔잔한 오르골 음악을 골라 올리면 잘 어울립니다.
+
+## 인스타그램 릴스 · 유튜브 쇼츠
+```
+1만 년의 크리스마스 🎄✨
+
+기원전 8000년 움집의 솔잎 화환부터
+청동기 초가지붕, 한옥 마을의 청사초롱,
+근대 벽돌 거리의 꼬마전구, 빌딩 숲의 전구,
+네온으로 빛나는 미래 도시까지.
+
+12월 한 달 동안 도트시티는 눈이 내리고
+모든 시대의 지붕에 크리스마스 불빛이 켜져요.
+🎄 트리와 ⛄ 눈사람은 12월에만 지을 수 있어요!
+
+📱 도트시티 | App Store에서 무료 (프로필 링크)
+
+#도트시티 #크리스마스 #픽셀아트 #도시건설 #힐링게임 #인디게임 #모바일게임 #겨울 #christmas #pixelart #indiegame #citybuilder
+```
+
+## 틱톡
+```
+석기시대부터 미래까지, 크리스마스 불빛 켜지는 순간 🎄✨ #도트시티 #크리스마스 #픽셀아트 #힐링게임 #게임추천 #fyp
+```
+
+## X (한국어)
+```
+움집의 등불부터 미래 도시의 네온까지, 1만 년의 크리스마스 🎄✨
+12월 한 달 동안 모든 시대의 지붕에 불빛이 켜져요. 트리와 눈사람은 12월 한정 ⛄
+App Store 무료 👉 https://apps.apple.com/app/id6822133637
+#도트시티 #크리스마스 #픽셀아트
+```
+
+## Instagram / YouTube Shorts (English)
+```
+10,000 years of Christmas 🎄✨
+
+From pine garlands on Stone Age huts
+to lanterns in a hanok village, fairy lights on brick streets,
+glowing towers and a neon future city.
+
+All December, it snows in Dot City and every roof in every age lights up.
+🎄 Christmas trees and ⛄ snowmen can only be built in December!
+
+📱 Dot City | Free on the App Store (link in bio)
+
+#DotCity #Christmas #pixelart #indiegame #citybuilder #cozygames #mobilegame
+```
+
+## X (English)
+```
+From Stone Age oil lamps to neon future towers: 10,000 years of Christmas 🎄✨
+All December, every roof in Dot City lights up. Trees and snowmen are December only ⛄
+Free on the App Store 👉 https://apps.apple.com/app/id6822133637
+#DotCity #pixelart #indiegame
+```
