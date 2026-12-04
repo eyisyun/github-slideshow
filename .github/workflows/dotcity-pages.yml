@@ -1,6 +1,7 @@
 # Publishes the 도트시티 web pages to GitHub Pages:
 #   /            support page (App Store "지원 URL")
 #   /privacy/    privacy policy (App Store "개인정보처리방침 URL")
+#   /app-ads.txt AdMob authorized sellers (read at the root of the store listing's developer website, clickpang.com)
 # One-time setup: repository Settings → Pages → Build and deployment → Source: "GitHub Actions".
 name: dotcity pages
 
