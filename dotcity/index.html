@@ -8353,7 +8353,7 @@ $('#tcOk').addEventListener('click',()=>commitTarget());$('#tcRot').addEventList
 ['pointerdown','pointerup'].forEach(ev=>$('#tconf').addEventListener(ev,e=>e.stopPropagation()));
 /* ---------------- main loop ---------------- */
 let last=0,miniT=0;
-function frame(t){frameDt=Math.min(.1,(t-(last||t))/1000);last=t;now=t;if(!document.hidden){playSec+=frameDt;if((playSec|0)%30===0&&frameDt>0&&((playSec-frameDt)|0)%30!==0)try{localStorage.setItem('dotcity.play',String(playSec|0));}catch(e){}}const dt=frameDt,mul=SPEEDS[speed]*warp;
+function frame(t){frameDt=Math.max(0,Math.min(.1,(t-(last||t))/1000));last=t;now=t;if(!document.hidden){playSec+=frameDt;if((playSec|0)%30===0&&frameDt>0&&((playSec-frameDt)|0)%30!==0)try{localStorage.setItem('dotcity.play',String(playSec|0));}catch(e){}}const dt=frameDt,mul=SPEEDS[speed]*warp;
   if(mul){simAcc+=dt*mul;let steps=0;while(simAcc>=DAY&&steps<8){simAcc-=DAY;simDay(false);steps++;}if(steps>=8)simAcc=0;
     if(dayMode==='auto'){const nt=(W.tod+dt*mul*24/150)%24;if(nt<W.tod)W.vday=(W.vday||0)+1;W.tod=nt;}}
   const td=dayMode==='dusk'?18.3:W.tod;nightF=dayMode==='day'?0:dayMode==='night'?1:(td>=7&&td<17.5?0:td<20&&td>=17.5?(td-17.5)/2.5:td>=20||td<5?1:1-(td-5)/2);

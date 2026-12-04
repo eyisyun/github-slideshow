@@ -1,6 +1,6 @@
 // Short 9:16 promo videos for TikTok / Instagram Reels / YouTube Shorts, rendered from the built app (www/) with a manual clock and
 // encoded with ffmpeg (silent: pick a trending track in the app when posting).
-//   node scripts/make-social-promo.cjs <eras|festivals|life|watch|seasons|history|christmas> [ko|en]   ->   store/promo/dotcity-<video>-<lang>.mp4
+//   node scripts/make-social-promo.cjs <eras|festivals|life|watch|seasons|history|christmas|googleplay> [ko|en]   ->   store/promo/dotcity-<video>-<lang>.mp4
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 // PREVIEW=iphone|ipad renders an App Store app preview instead: 886x1920 / 1200x1600 portrait, 30 fps, with a silent stereo track
@@ -64,6 +64,17 @@ const VIDEOS = {
     [2, 1, 'b:landmarkTest', ko ? '횃불 밝힌 궁궐까지!' : 'All the way to a palace by torchlight!', 3.4, 6.4, 3.4, [0, -12], [0, -2]]],
     end: ko ? ['석기시대부터 왕조까지\n살아 숨 쉬는 픽셀 마을', 'App Store에서 무료'] : ['From the Stone Age to the Dynasty\na pixel town that lives', 'Free on the App Store'] },
   // December: the Christmas lights that follow every roof, in each age, snow, the lights coming on at dusk, the tree and snowman
+  // Launch on Google Play: the age journey, a festival, the scout craft and the December tree plaza, ending on both stores
+  googleplay: { badge: ko ? '🎉 Google Play 출시' : '🎉 Now on Google Play', scenes: [
+    [5, 1, 'xmas', ko ? '도트시티,<br>이제 안드로이드에서도!' : 'Dot City<br>is now on Android!', 3, 3.4, 3, [0, -4], [0, -14]],
+    [0, 0, '', ko ? '모닥불 곁 움집 몇 채가' : 'A few huts by a campfire', 2.4, 5, 4.4, [0, 10], [0, 0]],
+    [2, 0, '', ko ? '한옥 마을로 자라고' : 'grow into a hanok town', 2.2, 4, 3.6, [10, 0], [-10, -8]],
+    [4, 1, 'xmas', ko ? '불빛 가득한 대도시를 지나' : 'then a city of lights', 2.4, 3.6, 3.2, [-12, 0], [12, -10]],
+    [5, 1, '', ko ? '네온 미래 도시까지!' : 'all the way to a neon future!', 2.6, 3.2, 2.7, [0, 0], [0, -16]],
+    [4, 1, 'fest:firework', ko ? '시대마다 열리는 축제 🎆' : 'A festival in every age 🎆', 3, 4, 3.4, [0, -10], [0, -24]],
+    [4, 0, 'scout', ko ? '가끔은 외계 손님도…🛸' : 'and the odd alien visitor… 🛸', 4.6, 4.8, 4.4, [0, -66], [0, -60], 1.2],
+    [4, 1, 'xtree', ko ? '12월엔 크리스마스 이벤트 🎄' : 'Christmas all December 🎄', 3, 6.4, 5.4, [0, -14], [0, -26]]],
+    end: ko ? ['이제 Android에서도\n나만의 픽셀 도시를', 'Google Play · App Store 무료'] : ['Now on Android too\nbuild your own pixel city', 'Free on Google Play and the App Store'] },
   // December, age by age: Stone Age to the future, each town in its own Christmas lights, then the tree and snowman
   christmas: { badge: ko ? '🎄 12월 한정' : '🎄 December only', scenes: [
     [5, 1, 'xmas', ko ? '1만 년의 크리스마스 🎄' : '10,000 years of Christmas 🎄', 2.6, 3.4, 3, [0, -4], [0, -14]],
