@@ -7192,8 +7192,8 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
           if(cb)for(const car of cb)all.push([carDepth(car),car,0]);if(fb)for(const o of fb)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}}
       const cs=bucket.get(i);if(fs){const all=[];if(cs)for(const car of cs)all.push([carDepth(car),car,0]);for(const o of fs)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}
       else if(cs)for(const car of cs)drawCar(c,car);
-      {const ga=c.globalAlpha;c.globalAlpha=1;   // the near railing of this bridge tile and of the bridge tiles just behind it, over any car reaching across them
-        for(const[dx,dy]of[[0,0],[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;const j=idx(xx,yy);if(w.terrain[j]!==1||w.kind[j]!==K.ROAD||(dx||dy)&&!cs&&!fs)continue;
+      {const ga=c.globalAlpha;c.globalAlpha=1;   // the near railing of this bridge tile and, on a bridge, of the bridge tiles just behind it: the traffic behind was just drawn again over this deck
+        for(const[dx,dy]of[[0,0],[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;const j=idx(xx,yy);if(w.terrain[j]!==1||w.kind[j]!==K.ROAD||(dx||dy)&&w.terrain[i]!==1)continue;
           const f=(w.level[j]?SP.bridgeA[Math.max(3,Math.min(5,w.te[j]))]:SP.bridge[Math.min(5,w.te[j])])[bridgeKey(xx,yy)].front;if(f)drawSpr(c,f,sx+(dx-dy)*16,sy+(dx+dy)*8);}c.globalAlpha=ga;}
       if(hasSignal(x,y))drawSignals(c,x,y,sx,sy);if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);if(lanternOn&&w.terrain[i]!==1)lanternStreet(c,x,y,sx,sy,i);continue;}
     if(k===K.NONE){const t=w.trees[i];if(t){const pts=[];for(let j=0;j<t;j++)pts.push([.2+.6*hash(x,y,j*3+1),.2+.6*hash(x,y,j*3+2),(hash(x,y,j+40)*SP.tree.length)|0]);
