@@ -7978,9 +7978,10 @@ function bigSprite(a){const k=W.kind[a];if(W.te[a]===2&&SP.d3big)return SP.d3big
 const carLat=car=>car.ped?(.36+.1*(car.dodge||0))*car.side:.16+.26*(car.dodge||0);
 function carDepth(car){const gx=car.x+.5+DIRS[car.d][0]*car.t,gy=car.y+.5+DIRS[car.d][1]*car.t,lo=carLat(car);return gx+gy+(DIRS[car.d][0]-DIRS[car.d][1])*lo;}
 function drawCar(c,car){const gx=car.x+.5+DIRS[car.d][0]*car.t,gy=car.y+.5+DIRS[car.d][1]*car.t,pd=[-DIRS[car.d][1],DIRS[car.d][0]];
-  const tx=Math.floor(gx),ty=Math.floor(gy),lo=carLat(car);let lift=0;
-  if(isBridge(tx,ty)){const bk=bridgeKey(tx,ty),ax=bk>=9?1:0,r=bk%9,e=Math.min(5,W.te[idx(tx,ty)]);lift=bridgeLift(e,r/3|0,r%3,ax?gy-ty:gx-tx);}   // a car keeps its own lane on a bridge and only rises with the deck
-  const lx=gx+pd[0]*lo,ly=gy+pd[1]*lo,sx=Math.round((lx-ly)*16-X0);let sy=Math.round((lx+ly)*8-Y0)-Math.round(lift);let sp=car.set?car.set[car.d]:car.em>=0&&SP.emer[car.e]?SP.emer[car.e][car.em][car.d]:(SP.veh[car.e]||SP.car)[car.c][car.d];if(sp.alt&&((now/(car.ped?260:190)+car.x*3+car.y*5)|0)%2)sp=sp.alt;drawSpr(c,sp,sx,sy);if(nightF>.15&&car.e>=3&&!car.ped)carLights(c,car,sx,sy);if(sp.ped&&car.e>=2&&(photoWx??W.wx)===1)umbrella(c,car,sp,sx,sy);
+  const tx=Math.floor(gx),ty=Math.floor(gy),lo=carLat(car);let lift=0,nx=0,ny=0;
+  if(isBridge(tx,ty)){const bk=bridgeKey(tx,ty),ax=bk>=9?1:0,r=bk%9,e=Math.min(5,W.te[idx(tx,ty)]);lift=bridgeLift(e,r/3|0,r%3,ax?gy-ty:gx-tx);
+    if(!car.ped&&e>=3){const f=Math.min(1,lift/Math.max(1,BRIDGE_H[e]));if(ax)nx=.07*f;else ny=.07*f;}}   // a car keeps its lane and rises with the deck; drawn a touch nearer so its roof stays off the far railing (never across the centre line)
+  const lx=gx+pd[0]*lo+nx,ly=gy+pd[1]*lo+ny,sx=Math.round((lx-ly)*16-X0);let sy=Math.round((lx+ly)*8-Y0)-Math.round(lift);let sp=car.set?car.set[car.d]:car.em>=0&&SP.emer[car.e]?SP.emer[car.e][car.em][car.d]:(SP.veh[car.e]||SP.car)[car.c][car.d];if(sp.alt&&((now/(car.ped?260:190)+car.x*3+car.y*5)|0)%2)sp=sp.alt;drawSpr(c,sp,sx,sy);if(nightF>.15&&car.e>=3&&!car.ped)carLights(c,car,sx,sy);if(sp.ped&&car.e>=2&&(photoWx??W.wx)===1)umbrella(c,car,sp,sx,sy);
   if(car.st==='work'&&car.fire!=null){const f=car.fire,tx=(f%N-(f/N|0))*16-X0,ty=((f%N)+(f/N|0))*8+8-Y0-8,x0=sx,y0=sy-5;   // water arc onto the fire
     for(let k=0;k<16;k++){const u=((now/420+k/16)%1),x=x0+(tx-x0)*u,y=y0+(ty-y0)*u-Math.sin(u*Math.PI)*14;c.fillStyle=nightCss(k%2?'#8fd0ff':'#ffffff',nightF*.4,.95);c.fillRect(Math.round(x),Math.round(y),2,k%3?1:2);}
     if(SPEEDS[speed]&&Math.random()<.25&&parts.length<700)parts.push({x:tx+X0+(Math.random()-.5)*10,y:ty+Y0,vx:(Math.random()-.5)*6,vy:-6-Math.random()*4,life:0,max:1.6,sz:2,kind:'steam',g:0});}
