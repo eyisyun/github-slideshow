@@ -2468,9 +2468,28 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       pb.box({cx:cx+9,cy:cy+3,hw:1.5,h:3,L:()=>col('#c0392b'),R:()=>col('#8a2a20'),T:()=>col('#e8d8b0')});                                     // drum
       const TL=[];torch(pb,cx-14,cy+2,10,TL);torch(pb,cx+5,cy+9,10,TL);pb.torches=TL;},   // torches either side of the gate
       (cx,cy)=>({lights:[[cx-7,cy-5],[cx-2,cy-3]],guards:[[cx-11,cy+4,0],[cx+1,cy+9,1]]}));
-    SP.seodang=mk2(64,(pb,cx,cy)=>{hanok(pb,cx+6,cy-6,14,7,51);giwa(pb,cx+6,cy-14,17,8);
-      for(let k=0;k<11;k++)pb.box({cx:cx-29+k*2.7,cy:cy+1+k*1.35,hw:1.5,h:3,L:()=>col(STONE),R:()=>col(STONE,-.3),T:()=>col(TILE)});treeInto(pb,cx-14,cy-2,1,4,520);
-      const TL=[];torch(pb,cx-3,cy+12,10,TL);torch(pb,cx+18,cy+6,10,TL);pb.torches=TL;});   // torches lit at the yard by night
+    // 서당: a walled yard (tiled stone walls, a small roofed gate with torches either side) with the lecture hall at the back: a raised
+    // wooden floor (대청마루) open to the yard under a tiled roof, paper-lattice doors and a name board; a great ginkgo in the corner,
+    // a little pond, stepping stones and jars. schoolAnim seats the teacher and his pupils on the floor, rocking as they read, and lets
+    // the children out to play in the yard now and then.
+    SP.seodang=mk2(72,(pb,cx,cy)=>{const A=(u,v)=>[cx+(u-v)*32,cy-16+(u+v)*16];
+      {const[x,y]=A(.06,.36);treeInto(pb,x,y+2,0,9,523);}                                                                                   // the ginkgo
+      {const[x0,y0]=A(0,.02),[x1,y1]=A(0,1);damjang(pb,Math.round(x0),Math.round(y0),Math.round(x1),Math.round(y1));}                      // back walls
+      {const[x0,y0]=A(.02,0),[x1,y1]=A(1,0);damjang(pb,Math.round(x0),Math.round(y0),Math.round(x1),Math.round(y1));}
+      {const[x,y]=A(.42,.36);pb.box({cx:x,cy:y+3,hw:17,h:3,L:(a,b)=>col('#b9b3a6',((a|0)>>1)%2?-.06:.04),R:()=>col('#b9b3a6',-.28),T:()=>col('#cfc9bc')});   // stone base
+        pb.box({cx:x,cy:y,hw:15,h:10,L:(a,b)=>{if((a|0)%6===0)return col(WOOD,a%1<.5?.1:-.05);if(b>=9)return col(WOOD);if(b<1.2)return col('#9a7448');
+            if(a>3&&a<12)return b<2?col('#a07a4a'):col('#3a2a20',.04);                                                                      // the open floor (대청) in shadow
+            return(((a*2)|0)%2===0||((b*2)|0)%3===0)?col('#9a7448',-.1):[col('#f4ead0',-.03),col('#ffd38a')];},                                // paper-lattice doors
+          R:(a,b)=>{if((a|0)%5===0||b>=9)return col(WOOD,-.25);if(b<1.2)return col('#9a7448',-.25);return(((a*2)|0)%2===0)?col('#9a7448',-.3):[col('#efe2c0',-.3),col('#ffcf7a')];},T:()=>col(WOOD)});
+        giwa(pb,x,y-11,17,8);for(let k=-3;k<=3;k++)pb.put(x+k-6,y-8,col('#2a2a30'));pb.put(x-8,y-8,col('#e8d090'));pb.put(x-5,y-8,col('#e8d090'));pb.put(x-3,y-8,col('#e8d090'));}   // 현판
+      {const[x,y]=A(.3,.8);pb.ell(x,y,4.5,(dx,dy)=>dx*dx+dy*dy>.62?col('#8f897d',dy<0?.1:-.15):col('#4a8ccb',dy<-.2?.2:0));}                  // pond
+      for(const[u,v]of[[.62,.68],[.72,.78],[.82,.86]]){const[x,y]=A(u,v);pb.ell(x,y,1.6,(dx,dy)=>col('#c9c3b6',dy<0?.1:-.15));}             // stepping stones
+      for(let k=0;k<3;k++){const[x,y]=A(.9-k*.06,.18+k*.05);jar(pb,x,y,.8,['#5a3a2a','#4a3a2a','#6a4a2a'][k]);}
+      {const[x0,y0]=A(1,.05),[x1,y1]=A(1,.62);damjang(pb,Math.round(x0),Math.round(y0),Math.round(x1),Math.round(y1));const[x2,y2]=A(1,.84),[x3,y3]=A(1,1);damjang(pb,Math.round(x2),Math.round(y2),Math.round(x3),Math.round(y3));}   // front-right wall with a gate gap
+      {const[x0,y0]=A(.02,1),[x1,y1]=A(.98,1);damjang(pb,Math.round(x0),Math.round(y0),Math.round(x1),Math.round(y1));}                    // front-left wall
+      {const[gx,gy]=A(1,.73);posts(pb,[[Math.round(gx-3),Math.round(gy-2)],[Math.round(gx+3),Math.round(gy+1)]],8,WOOD);giwa(pb,Math.round(gx),Math.round(gy-9),5,3);}   // the gate
+      const TL=[];{const[gx,gy]=A(1,.6),[hx,hy]=A(1,.88);torch(pb,Math.round(gx+2),Math.round(gy+1),9,TL);torch(pb,Math.round(hx+2),Math.round(hy+1),9,TL);}pb.torches=TL;},
+      (cx,cy)=>{const A=(u,v)=>[cx+(u-v)*32,cy-16+(u+v)*16],[hx,hy]=A(.42,.36);return{school:{edge:[Math.round(hx-15),Math.round(hy)],yard:A(.68,.66).map(Math.round)}};});   // edge: the left corner of the hall's open front
     // 정자: a two-step dressed-stone plinth with stepping stones up to it, a plank floor (마루) on red-lacquered posts, carved railings on
     // the open sides, a painted band (단청) under the eaves, an upturned tiled roof; an old pine, rocks and azaleas round it, a scholar resting inside
     SP.parkE[2].push(mk1(50,(pb,cx,cy)=>{treeInto(pb,cx-11,cy+1,1,4,540);
@@ -7319,7 +7338,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
     else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);if(k===K.HOSP&&w.te[i]<2)herbAnim(c,sp,sx,sy,i);if(sp.guards)guardAnim(c,sp,sx,sy,i);}
     else if(k===K.WIND){drawSpr(c,SP.wind,sx,sy);blades(c,sx,sy,i);}
     else if(k===K.TOWER){const sp=FL(civSprite(K.TOWER,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
-    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=k===K.PORT&&w.te[a]<2&&SP.port2r?SP.port2r[w.te[a]][portRot(a)]:FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO){if(w.level[a]===10)clockAnim(c,asx,asy,a);else bigDecoAnim(c,asx,asy,a);}if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);if(k===K.PORT&&w.te[a]<2)portAnim(c,asx,asy,a);}fronts(a,sz);}}
+    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=k===K.PORT&&w.te[a]<2&&SP.port2r?SP.port2r[w.te[a]][portRot(a)]:FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO){if(w.level[a]===10)clockAnim(c,asx,asy,a);else bigDecoAnim(c,asx,asy,a);}if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(sp.school)schoolAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);if(k===K.PORT&&w.te[a]<2)portAnim(c,asx,asy,a);}fronts(a,sz);}}
     if(w.fire[i])flames(c,i,sx,sy);
     const cs=bucket.get(i);if(cs)for(const car of cs)drawCar(c,car);}
   c.globalAlpha=1;castSh=false;capA=0;
@@ -7940,6 +7959,14 @@ function guardAnim(c,sp,sx,sy,i){const t=now/1000,ga=c.globalAlpha;for(const[gx,
     drawPerson(c,{body:'#4a5470',pants:'#e8e2d4',pose,seed:4+gx,podol:1},X,Y,!!f);
     const hx=X+(f?-3:3),nt=nightF*.6;c.fillStyle=nightCss('#7a5a3a',nt);c.fillRect(hx,Y-11,1,10);c.fillStyle=nightCss('#d8dce2',nt);c.fillRect(hx,Y-13,1,2);c.fillStyle=nightCss('#c0392b',nt);c.fillRect(hx,Y-11,1,1);}   // spear with a red tassel
   c.globalAlpha=ga;}
+// 서당 life: by day the teacher (white robe, black gat) sits on the floor while four pupils in a row rock back and forth over their
+// books; for a few minutes in each lesson the children run out to play in the yard, kicking a 제기. At night the floor is empty.
+function schoolAnim(c,sp,X0s,Y0s,a){if(!(clockT>=8&&clockT<17))return;const m=sp.school,t=now/1000,F=sp.mir?-1:1,ox=X0s+sp.ox,oy=Y0s+sp.oy,P=(px,py)=>[ox+(sp.mir?sp.w-1-px:px),oy+py],
+    rec=((t/60+hash(a%N,a/N|0,72))%1)<.22,E=(d)=>P(m.edge[0]+d,m.edge[1]+Math.round(d/2)+3);   // a point d px along the open front
+  {const[tx,ty]=E(13);drawPerson(c,{body:'#f2ede0',pants:'#e0dacc',pose:'sit',seed:6,hat:'#16161a'},tx,ty,F>0);}                            // the teacher, facing his pupils
+  if(!rec){for(let k=0;k<3;k++){const[x,y]=E(4+k*3),rock=((t*1.6+k*.7)%2)<1;drawPerson(c,{body:['#e8dcc0','#c9d8e8','#e8d0d0'][k],pants:'#6a5a4a',pose:rock?'sit2':'sit',seed:11+k},x,y,F<0);}}   // pupils reading
+  else for(let k=0;k<3;k++){const ph=t*1.2+k*1.9,[x,y]=P(m.yard[0]+Math.round(Math.sin(ph)*4)+k*3-5,m.yard[1]+Math.round(Math.cos(ph*.8)*2)+k);drawPerson(c,{body:['#e8dcc0','#c9d8e8','#e8d0d0','#d8e8c8'][k],pants:'#6a5a4a',pose:'kid',seed:11+k},x,y,Math.sin(ph)<0);
+    if(k===0){const j=Math.abs(Math.sin(t*3.2));c.fillStyle='#f2d24a';c.fillRect(x,y-8-Math.round(j*7),1,1);c.fillStyle='#e04a3a';c.fillRect(x,y-9-Math.round(j*7),1,1);}}}   // a 제기 kicked up and down
 function herbAnim(c,sp,sx,sy,i){const e=Math.min(5,W.te[i]),base=SP.hosp[e];if(!base||base.herb==null)return;const F=W.flip[anc(i)]?-1:1,X=sx,Y=sy+8,t=now/1000+hash(i%N,i/N|0,85)*9,day=clockT>=6.5&&clockT<19.5,sd=(hash(i,1,86)*90)|0;
   if(base.herb===1){for(let k=0;k<3;k++){const q=((t*.5+k/3)%1);c.globalAlpha=(1-q)*.6;c.fillStyle=nightCss('#f2f2ee',nightF*.6);c.fillRect(Math.round(X+(-4+Math.sin(t*2+k)*1.5)*F),Math.round(Y-12-q*9),1,1);}c.globalAlpha=1;}   // steam
   if(!day)return;
