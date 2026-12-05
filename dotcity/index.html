@@ -5040,8 +5040,10 @@ function wideOuter(x,y,w){const[px,py]=widePartner(x,y,w);return[2*x-px,2*y-py];
 function wideFwd(w){return w.ax?(w.h?3:1):(w.h?0:2);}   // the way this carriageway runs
 function wideJunction(x,y,w){const[ox,oy]=wideOuter(x,y,w);if(isRoad(ox,oy))return true;const[px,py]=widePartner(x,y,w),pw=inb(px,py)&&wideOf(idx(px,py));if(!pw)return false;const[qx,qy]=wideOuter(px,py,pw);return isRoad(qx,qy);}
 // may traffic on (x,y) leave in direction d? Along the boulevard only with the carriageway; across the median only at a junction or a dead end
-function wideStep(x,y,d){const w=inb(x,y)&&wideOf(idx(x,y));if(!w)return true;const along=w.ax?(d&1):!(d&1),f=wideFwd(w);if(along)return d===f;
-  const[px,py]=widePartner(x,y,w);if(x+DIRS[d][0]!==px||y+DIRS[d][1]!==py)return true;return wideJunction(x,y,w)||!isRoad(x+DIRS[f][0],y+DIRS[f][1]);}
+function wideStep(x,y,d){const tx=x+DIRS[d][0],ty=y+DIRS[d][1],tw=inb(tx,ty)&&wideOf(idx(tx,ty));
+  if(tw&&(tw.ax?(d&1):!(d&1))&&d!==wideFwd(tw))return false;   // never enter a carriageway against its traffic: turning onto a boulevard takes the near half
+  const w=inb(x,y)&&wideOf(idx(x,y));if(!w)return true;const along=w.ax?(d&1):!(d&1),f=wideFwd(w);if(along)return d===f;
+  const[px,py]=widePartner(x,y,w);if(tx!==px||ty!==py)return true;return wideJunction(x,y,w)||!isRoad(x+DIRS[f][0],y+DIRS[f][1]);}
 // an avenue drag laid straight along its longer side, each tile paired with the one beside it
 let wideMap=new Map();
 function aveExpand(tiles){if(tiles._wide)return tiles;wideMap=new Map();if(!tiles.length)return tiles;const a=tiles[0],b=tiles[tiles.length-1];let ax=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?0:1;
@@ -5481,7 +5483,10 @@ const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
 function isRoad(x,y){return inb(x,y)&&W.kind[idx(x,y)]===K.ROAD;}
 // traffic lights at the four-way crossings of present-day and future streets: a 14 s cycle, one axis green 6 s then amber 1 s,
 // each crossing on its own offset. sigState: 0 x-axis green, 1 x amber, 2 y-axis green, 3 y amber
-function hasSignal(x,y){if(!isRoad(x,y))return false;const i=idx(x,y);return W.te[i]>=4&&W.terrain[i]!==1&&roadMask(x,y)===15&&!roadArea(x,y);}
+function hasSignal(x,y){if(!isRoad(x,y))return false;const i=idx(x,y);if(W.te[i]<4||W.terrain[i]===1)return false;const w=wideOf(i);
+  if(w){if(!wideJunction(x,y,w))return false;const f=wideFwd(w),dx=DIRS[f][0],dy=DIRS[f][1],past=s2=>{let a=x,b=y;for(let k=0;k<4;k++){a+=dx*s2;b+=dy*s2;const j=inb(a,b)&&wideOf(idx(a,b));if(!isRoad(a,b))return false;if(!j||j.ax!==w.ax||!wideJunction(a,b,j))return true;}return false;};
+    return past(1)&&past(-1);}   // a boulevard gets lights where a street crosses or joins it and it carries on beyond; a corner has none
+  return roadMask(x,y)===15&&!roadArea(x,y);}
 function sigState(x,y){const t=(now/1000+hash(x,y,123)*14)%14;return t<6?0:t<7?1:t<13?2:3;}
 const sigGo=(x,y,d)=>{const s2=sigState(x,y);return DIRS[d][0]?s2===0:s2===2;};
 // Mask used for drawing: two roads laid side by side are parallel lanes, not a row of junctions,
