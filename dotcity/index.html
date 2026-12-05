@@ -5045,8 +5045,8 @@ function wideStep(x,y,d){const tx=x+DIRS[d][0],ty=y+DIRS[d][1],tw=inb(tx,ty)&&wi
   const w=inb(x,y)&&wideOf(idx(x,y));if(!w)return true;const along=w.ax?(d&1):!(d&1),f=wideFwd(w);if(along)return d===f;
   const[px,py]=widePartner(x,y,w);if(tx!==px||ty!==py)return true;return wideJunction(x,y,w)||!isRoad(x+DIRS[f][0],y+DIRS[f][1]);}
 // an avenue drag laid straight along its longer side, each tile paired with the one beside it
-let wideMap=new Map();
-function aveExpand(tiles){if(tiles._wide)return tiles;wideMap=new Map();if(!tiles.length)return tiles;const a=tiles[0],b=tiles[tiles.length-1];let ax=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?0:1;
+let wideMap=new Map(),aveTapAx=0;   // aveTapAx: which way a boulevard laid by a single tap on open ground runs (the ↻ button turns it)
+function aveExpand(tiles){if(tiles._wide)return tiles;wideMap=new Map();if(!tiles.length)return tiles;const a=tiles[0],b=tiles[tiles.length-1];let ax=tiles.length===1?aveTapAx:Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?0:1;
   let shift=0;if(tiles.length===1){const[x,y]=a;for(const[dx,dy]of DIRS){const w=inb(x+dx,y+dy)&&wideOf(idx(x+dx,y+dy));if(w&&(w.ax?dy:dx)){ax=w.ax;shift=w.h;break;}}}   // a tap next to a boulevard extends it, lined up with its halves
   const out=[];const line=ax?tiles.filter(([x])=>x===a[0]):tiles.filter(([,y])=>y===a[1]);
   for(const[x,y]of line){for(const h of[0,1]){const xx=ax?x+h-shift:x,yy=ax?y:y+h-shift;if(!inb(xx,yy))continue;wideMap.set(idx(xx,yy),2+h+2*ax);out.push([xx,yy]);}}out._wide=true;return out;}
@@ -8435,7 +8435,7 @@ function tgtTiles(t,x,y,sz){if(t.id==='avenue')return aveExpand([[x,y]]);const o
 function tgtCost(t,x,y){return t.id==='avenue'?planCost(t,[[x,y]]).c:costAt(t,x,y);}
 function tgtOk(t,x,y){if(t.id==='avenue'){const tw=aveExpand([[x,y]]);return tw.length===2&&tw.every(([a,b])=>validAt(t,a,b))&&tgtCost(t,x,y)<=W.funds;}return validAt(t,x,y)&&costAt(t,x,y)<=W.funds;}
 function showTarget(){const el=$('#tconf');if(!target){el.hidden=true;return;}const t=T(tool),[x,y]=target.g,ok=t.id==='avenue'?aveExpand([[x,y]]).every(([a,b])=>validAt(t,a,b)):validAt(t,x,y),c=ok?tgtCost(t,x,y):0,rich=c<=W.funds;
-  $('#tcRot').hidden=!((t.id==='deco'&&DECO_ROT[subSel.deco])||canTurn(t));
+  $('#tcRot').hidden=!((t.id==='deco'&&DECO_ROT[subSel.deco])||canTurn(t)||t.id==='avenue');
   el.classList.toggle('bad',!ok||!rich);el.hidden=false;
   $('#tcOk').hidden=!ok||!rich;$('#tcOk').innerHTML=`${t.id==='bulldoze'?'철거':(t.id==='road'||t.id==='avenue')&&W.terrain[idx(x,y)]===1&&W.kind[idx(x,y)]!==K.ROAD?'다리 놓기':'여기에 짓기'}${c?` <small>${money(c)}</small>`:''}`;
   const warn=ok&&rich&&t.kind>=K.RES&&t.kind<=K.IND?zoneBlock(t.kind,x,y):'';
@@ -8493,7 +8493,7 @@ $('#mBook').addEventListener('click',()=>{closeMenu();openBook();sfx('click');})
 {const mr=$('#mRate');if(mr)mr.addEventListener('click',()=>{sfx('click');try{localStorage.setItem('dotcity.review',String(Date.now()));}catch(e){}const pf=window.Capacitor&&window.Capacitor.getPlatform?window.Capacitor.getPlatform():'';location.href=pf==='android'?'https://play.google.com/store/apps/details?id=com.eyisyun.dotcity&showAllReviews=true':'https://apps.apple.com/app/id6822133637?action=write-review';});}$('#bookClose').addEventListener('click',()=>{$('#book').hidden=true;});$('#book').addEventListener('click',e=>{if(e.target.id==='book')$('#book').hidden=true;});
 $('#fundsBtn').addEventListener('click',()=>{openShop();sfx('click');});$('#shopClose').addEventListener('click',closeShop);$('#shop').addEventListener('click',e=>{if(e.target.id==='shop')closeShop();});
 $('#flClose').addEventListener('click',closeFleet);$('#fleet').addEventListener('click',e=>{if(e.target.id==='fleet')closeFleet();});
-$('#tcOk').addEventListener('click',()=>commitTarget());$('#tcRot').addEventListener('click',()=>{const t=T(tool);if(canTurn(t))buildFlip^=1;else{const n=DECO_ROT[subSel.deco]||1;decoRot=(decoRot+1)%n;renderSub();}sfx('click');showTarget();});$('#tcX').addEventListener('click',()=>{clearTarget();sfx('click');});
+$('#tcOk').addEventListener('click',()=>commitTarget());$('#tcRot').addEventListener('click',()=>{const t=T(tool);if(t.id==='avenue')aveTapAx^=1;else if(canTurn(t))buildFlip^=1;else{const n=DECO_ROT[subSel.deco]||1;decoRot=(decoRot+1)%n;renderSub();}sfx('click');showTarget();});$('#tcX').addEventListener('click',()=>{clearTarget();sfx('click');});
 ['pointerdown','pointerup'].forEach(ev=>$('#tconf').addEventListener(ev,e=>e.stopPropagation()));
 /* ---------------- main loop ---------------- */
 let last=0,miniT=0;
