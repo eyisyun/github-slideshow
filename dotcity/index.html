@@ -4062,10 +4062,10 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         if(lid===3){pb.ell(x,top-.4,1.8*s,(dx,dy)=>col('#f2efe6',dy<-.1?.06:-.1));pb.put(x-Math.round(1.6*s),top,col('#e8e2d0',-.2));pb.put(x+Math.round(1.6*s),top,col('#e8e2d0',-.25));
           for(let k=-1;k<=1;k++)pb.put(x+k,top+1,col('#c0392b'));}};                                                                                     // white cloth tied with red string
       for(const[dx,dy,s,l]of[[-6,-2,1.15,1],[0,-3,1.3,3],[6,-1,1.1,1]])jar(cx+dx,cy+dy,s,l);
-      for(const[dx,dy,s,l]of[[-4,3,.8,2],[3,3,.72,1]])jar(cx+dx,cy+dy,s,l);
+      for(const[dx,dy,s,l]of[[-9,4,1,1],[1,3,.8,2]])jar(cx+dx,cy+dy,s,l);
       pb.ell(cx+9,cy+4,2.8,(dx,dy,x,y)=>col('#c9a45a',(x+y)%2?.08:-.06));                                                                                  // straw tray of peppers
       for(let k=0;k<8;k++){const a=hash(k,3,65)*6.28,q=Math.sqrt(hash(k,4,65))*.75,x=Math.round(cx+9+Math.cos(a)*q*2.6),y=Math.round(cy+4+Math.sin(a)*q*1.3);pb.put(x,y,col(hash(k,5,65)<.3?'#a01a1a':'#d0281e'));}},
-      (cx,cy)=>({jang:{glints:[[-7,-6],[0,-9],[6,-4],[-6,-1],[2,0]],nan:[-14,2]}}));
+      (cx,cy)=>({jang:{glints:[[-7,-6],[0,-9],[6,-4],[-10,0],[0,1]],nan:[-15,6],jar:[-9,4,1]}}));
     // 솟대: three carved ducks on poles of different heights (a straw rope tied round the tallest), straight in the grass.
     // sotAnim hangs five-colour cloth strips from the rope that sway in the wind and, now and then, lands a magpie on a duck's back.
     SP.deco[5]=mk1(58,(pb,cx,cy)=>{
@@ -7248,7 +7248,7 @@ const DECO_ROT={1:2,3:2,4:4,5:2,6:4,7:2,9:2,10:2,12:2};let decoRot=0;
 function flipped(sp){if(sp._f)return sp._f;const fl=src=>{if(!src)return null;const cv=document.createElement('canvas');cv.width=src.width;cv.height=src.height;const g=cv.getContext('2d');g.translate(src.width,0);g.scale(-1,1);g.drawImage(src,0,0);return cv;};
   const mx=v=>v&&v.map(a=>[sp.w-1-a[0],...a.slice(1)]);
   const m1=v=>v&&[sp.w-1-v[0],...v.slice(1)];
-  return sp._f=Object.assign({},sp,{c:fl(sp.c),n:fl(sp.n),ox:-sp.ox-sp.w,sh:undefined,sil:null,id:0,_f:null,lights:mx(sp.lights),blink:mx(sp.blink),em:mx(sp.em),torches:mx(sp.torches),work:sp.work&&Object.assign({},sp.work,{at:m1(sp.work.at),fur:m1(sp.work.fur),fl:!sp.work.fl}),crew:sp.crew&&Object.assign({},sp.crew,{at:m1(sp.crew.at),fl:!sp.crew.fl}),siren:m1(sp.siren),nose:m1(sp.nose),head:m1(sp.head),hub:m1(sp.hub)});}
+  return sp._f=Object.assign({},sp,{c:fl(sp.c),n:fl(sp.n),ox:-sp.ox-sp.w,sh:undefined,sil:null,id:0,_f:null,lights:mx(sp.lights),blink:mx(sp.blink),em:mx(sp.em),torches:mx(sp.torches),work:sp.work&&Object.assign({},sp.work,{at:m1(sp.work.at),fur:m1(sp.work.fur),fl:!sp.work.fl}),crew:sp.crew&&Object.assign({},sp.crew,{at:m1(sp.crew.at),fl:!sp.crew.fl}),siren:m1(sp.siren),nose:m1(sp.nose),head:m1(sp.head),hub:m1(sp.hub),mir:!sp.mir});}
 // 건물 돌리기: any building can be mirrored (W.flip on its anchor tile); multi-tile ground art is mirrored with it
 const anc=i=>W.anchor[i]>=0?W.anchor[i]:i,FL=(sp,i)=>sp&&W.flip[anc(i)]?flipped(sp):sp;
 let buildFlip=0;const canTurn=t=>t&&!t.items&&t.kind>=K.POLICE&&t.kind!==K.WIND&&t.kind!==K.DECO&&t.kind!==K.AD;
@@ -7762,21 +7762,26 @@ function bigDecoAnim(c,ax,ay,a){const L=W.level[a],sp=SP.bigD[L],m=sp&&sp.bd;if(
 // people on a decoration bench by day: each seat is taken now and then by someone who sits a while (now and then lifting a
 // hand, a cup or a page), then the seat is empty again; nobody sits there at night
 // 장독대 life: the sun glinting on a jar now and then by day, and a grandmother who walks up, lifts a lid, looks in, puts it back and walks off.
-function jangAnim(c,sp,X,Y,i){const m=sp.jang,t=now/1000,ga=c.globalAlpha,ox=X+sp.ox,oy=Y+sp.oy,cx=ox+16,cy=oy+sp.h-8;
+function jangAnim(c,sp,X,Y,i){const m=sp.jang,F=sp.mir?-1:1,t=now/1000,ga=c.globalAlpha,ox=X+sp.ox,oy=Y+sp.oy,cx=ox+16,cy=oy+sp.h-8;
   if(nightF<.5){const g=m.glints[((t*.5+hash(i%N,i/N|0,68)*9)|0)%m.glints.length],f=(t*.5)%1;if(f<.25){c.globalAlpha=ga*(1-Math.abs(f-.125)*8)*(1-nightF);c.fillStyle='#fffbe8';
-    c.fillRect(cx+g[0],cy+g[1],1,1);c.fillRect(cx+g[0]-1,cy+g[1],1,1);c.fillRect(cx+g[0]+1,cy+g[1],1,1);c.fillRect(cx+g[0],cy+g[1]-1,1,1);c.fillRect(cx+g[0],cy+g[1]+1,1,1);}}
+    const gx=F>0?cx+g[0]:cx-g[0]-1;c.fillRect(gx,cy+g[1],1,1);c.fillRect(gx-1,cy+g[1],1,1);c.fillRect(gx+1,cy+g[1],1,1);c.fillRect(gx,cy+g[1]-1,1,1);c.fillRect(gx,cy+g[1]+1,1,1);}}
   c.globalAlpha=ga;if(!(clockT>=7&&clockT<18))return;const per=46,q=t/per+hash(i%N,i/N|0,69),s=(q-(q|0))*per;if(s>15)return;   // one 15 s visit every 46 s
-  const sx=cx+m.nan[0],sy=cy+m.nan[1],G=SP.walker('#ece6d5','#3a3e52'),step=((t*4)|0)%2;
-  if(s<3||s>12){const u=s<3?1-s/3:(s-12)/3;drawSpr(c,s<3?(step?G[3].alt:G[3]):(step?G[1].alt:G[1]),Math.round(sx-u*12),Math.round(sy+u*6));c.globalAlpha=ga;return;}   // walks in, walks off
-  const pose=(s>4&&s<6.5)||(s>8.5&&s<10.5)?'bend':'stand';                                                                             // lifts the lid, looks in, puts it back
-  drawPerson(c,{body:'#ece6d5',pants:'#3a3e52',pose,seed:3,hair:'#5a5560'},sx,sy,false);   /* grey hair, the same as her walking figure */
-  if(s>4.6&&s<6.2||s>8.8&&s<10.2){c.fillStyle=nightCss('#4a2a1c',nightF*.6);c.fillRect(sx+3,sy-6,3,1);c.fillStyle=nightCss('#6a4232',nightF*.6);c.fillRect(sx+4,sy-7,1,1);}   // the lid in her hands
+  const sx=F>0?cx+m.nan[0]:cx-m.nan[0]-1,sy=cy+m.nan[1],G=SP.walker('#ece6d5','#3a3e52'),step=((t*4)|0)%2;
+  if(s<3||s>12){const u=s<3?1-s/3:(s-12)/3,di=F>0?(s<3?3:1):(s<3?2:0);drawSpr(c,step?G[di].alt:G[di],Math.round(sx-u*12*F),Math.round(sy+u*6));c.globalAlpha=ga;return;}   // walks in, walks off
+  // she lifts the lid off the jar beside her and sets it down on the grass, leans over the open jar (a wisp of its smell rising), then puts the lid back
+  const[jx0,jy0,js]=m.jar,jx=F>0?cx+jx0:cx-jx0-1,jtop=cy+jy0-Math.round(6.5*js),off=s>5.2&&s<9.2,pose=s>4.4&&s<10?'bend':'stand',N2=nightF*.6;
+  const lidOn=[jx,jtop-1],lidDown=[jx+5*F,cy+jy0+3],u=s<4.8?0:s<5.2?(s-4.8)/.4:s<9.2?1:s<9.6?1-(s-9.2)/.4:0;
+  if(u>0){c.fillStyle=nightCss('#8a5a3c',N2);c.fillRect(jx-2,jtop,5,1);c.fillRect(jx-1,jtop-1,3,1);c.fillStyle=nightCss('#140804',N2);c.fillRect(jx-1,jtop,3,1);}   // the open mouth
+  if(off)for(let k=0;k<3;k++){const f=((t*.45+k/3)%1),y=jtop-2-Math.round(f*9),x=jx+Math.round(Math.sin(t*2+k*2+f*5)*1.5);c.globalAlpha=ga*(1-f)*.9;c.fillStyle='#fffaf0';c.fillRect(x,y,1,2);}   // a wisp of smell
+  c.globalAlpha=ga;drawPerson(c,{body:'#ece6d5',pants:'#3a3e52',pose,seed:3,hair:'#5a5560'},sx,sy,F<0);   /* grey hair, the same as her walking figure */
+  if(u>0){const lx=Math.round(lidOn[0]+(lidDown[0]-lidOn[0])*u),ly=Math.round(lidOn[1]+(lidDown[1]-lidOn[1])*u-Math.sin(u*Math.PI)*4);                  // the lid, lifted off and set on the grass
+    c.fillStyle=nightCss('#3a2216',N2);c.fillRect(lx-2,ly,5,1);c.fillStyle=nightCss('#6a4232',N2);c.fillRect(lx-1,ly-1,3,1);c.fillStyle=nightCss('#b08868',N2);c.fillRect(lx,ly-2,1,1);}
   c.globalAlpha=ga;}
 // 솟대 life: five-colour cloth strips fluttering from the tallest pole, and a magpie that lands beside one of the ducks for a while.
-function sotAnim(c,sp,X,Y,i){const m=sp.sot,t=now/1000,ga=c.globalAlpha,ox=X+sp.ox,oy=Y+sp.oy,cx=ox+16,cy=oy+sp.h-8,nt=nightF;
-  ['#e04a3a','#f2c140','#ffffff','#3a6fd0','#3a9a5a'].forEach((cl,k)=>{c.fillStyle=nightCss(cl,nt*.6);const bx=cx+m.strips[k],L=[5,7,6,7,5][k];   // strips hanging from the rope, swaying
+function sotAnim(c,sp,X,Y,i){const m=sp.sot,F=sp.mir?-1:1,t=now/1000,ga=c.globalAlpha,ox=X+sp.ox,oy=Y+sp.oy,cx=ox+16,cy=oy+sp.h-8,nt=nightF;
+  ['#e04a3a','#f2c140','#ffffff','#3a6fd0','#3a9a5a'].forEach((cl,k)=>{c.fillStyle=nightCss(cl,nt*.6);const bx=F>0?cx+m.strips[k]:cx-m.strips[k]-1,L=[5,7,6,7,5][k];   // strips hanging from the rope, swaying
     for(let j=1;j<=L;j++){const w=Math.round(Math.sin(t*3.2+k*1.3+j*.5)*(j/L)*1.6);c.fillRect(bx+w,cy+m.rope+j,1,1);}});
-  const q=t/37+hash(i%N,i/N|0,70),cyc=q|0,f=q-cyc;if(f>.55||nt>.6)return;const p=m.perch[cyc%m.perch.length],px=cx+p[0]+p[2]*-1,py=cy+p[1]-1;
+  const q=t/37+hash(i%N,i/N|0,70),cyc=q|0,f=q-cyc;if(f>.55||nt>.6)return;const p0=m.perch[cyc%m.perch.length],p=[F>0?p0[0]:-p0[0]-1,p0[1],p0[2]*F],px=cx+p[0]+p[2]*-1,py=cy+p[1]-1;
   let ax=px,ay=py;if(f<.06){const u=1-f/.06;ax+=Math.round(u*14*p[2]);ay-=Math.round(u*12);}else if(f>.49){const u=(f-.49)/.06;ax-=Math.round(u*14*p[2]);ay-=Math.round(u*10);}
   const fly=f<.06||f>.49,flap=((t*12)|0)%2;c.globalAlpha=ga*(1-nt*.5);c.fillStyle='#1a1a22';c.fillRect(ax-1,ay-1,3,1);c.fillRect(ax+p[2]*2,ay-2,1,1);c.fillRect(ax-p[2]*2,ay-1,1,1);
   c.fillStyle='#f2f2f2';c.fillRect(ax,ay-1,1,1);if(fly){c.fillStyle='#1a1a22';c.fillRect(ax-1,ay-2-flap,1,1);c.fillRect(ax+1,ay-2-flap,1,1);}else{c.fillStyle='#1a1a22';c.fillRect(ax+(((t*2)|0)%3===0?p[2]:0),ay,1,1);}
