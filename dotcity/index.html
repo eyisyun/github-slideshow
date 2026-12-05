@@ -877,10 +877,10 @@ function* buildSpritesGen(){
       rail:(a,k)=>col('#d6d0c2',k===2?.1:-.05)},                                                                              // stone arch
     {w:.48,th:2,rh:6,piers:[.5],pier:'#7a7468',face:'#3a3a40',deck:(a,c,x,y)=>Math.abs(c)>.41?(Math.abs(c)<.43?col('#a9a49a',-.12):walk(a,c+.5,x,y)):brSetts(a,c+.5,x,y),
       rail:(a,k)=>{const f=(a*4)%1,t=k/6;return k===6||k===1||Math.abs(f-t)<.13||Math.abs(f-(1-t))<.13?col('#a0492f',k===6?.1:-.05):null;}}, // steel truss
-    {w:.48,th:3,rh:2,piers:[.5],pierW:.08,pier:'#9c9c96',face:'#b4b4ae',deck:(a,c,x,y)=>Math.abs(c)>.41?(Math.abs(c)<.43?col(PAL.curb,-.08):walk(a,c+.5,x,y)):Math.abs(c)<.035&&Math.floor(a*5)%2===0?worn(PAL.line,x,y):asphalt(PAL.asph,x,y,420),
-      rail:(a,k)=>k===2?col('#e2e2dc'):(a*8)%1<.2?col('#cfcfc8'):null},                                                       // concrete
-    {w:.48,th:2,rh:3,piers:[.5],pierW:.03,pier:'#e6ecf2',face:'#c8d0da',deck:(a,c)=>Math.abs(c)>.43?col('#9fdce4',.2):Math.abs(c)<.04?col('#5ff0ff',.15):col('#363c52',Math.floor(a*8)%2?.04:-.02),
-      rail:(a,k)=>k===3?col('#9fdce4',.35):col('#9fdce4',0,110)}];                                                           // glass sky bridge
+    {w:.48,th:3,rh:4,piers:[.5],pierW:.08,pier:'#9c9c96',face:'#b4b4ae',deck:(a,c,x,y)=>Math.abs(c)>.41?(Math.abs(c)<.43?col(PAL.curb,-.08):walk(a,c+.5,x,y)):Math.abs(c)<.035&&Math.floor(a*5)%2===0?worn(PAL.line,x,y):asphalt(PAL.asph,x,y,420),
+      rail:(a,k)=>k===4?col('#e2e2dc'):k===1?col('#c4c4bc'):(a*8)%1<.2?col('#cfcfc8'):null},                                                       // concrete
+    {w:.48,th:2,rh:5,piers:[.5],pierW:.03,pier:'#e6ecf2',face:'#c8d0da',deck:(a,c)=>Math.abs(c)>.43?col('#9fdce4',.2):Math.abs(c)<.04?col('#5ff0ff',.15):col('#363c52',Math.floor(a*8)%2?.04:-.02),
+      rail:(a,k)=>k===5?col('#9fdce4',.35):col('#9fdce4',0,110)}];                                                           // glass sky bridge
   // wide (avenue) bridges, from the early-modern era on: the avenue's lanes carried over the water
   const aveDeck=(base,edge,line,dash,plain)=>(a,c,x,y)=>{const ac=Math.abs(c);if(ac>.4)return plain?col(edge):ac<.42?col(edge,-.12):walk(a,c+.5,x,y);if(ac<.055&&ac>.012)return plain?col(line,.1):worn(line,x,y);
     if(Math.abs(ac-.21)<.03&&Math.floor(a*6)%2===0)return plain?col(dash,-.12):worn(dash,x,y);return plain?col(base,Math.floor(a*16)%7===0?.04:0):asphalt(base,x,y,421);};
