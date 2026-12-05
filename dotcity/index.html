@@ -902,9 +902,9 @@ function* buildSpritesGen(){
         if(16*lo2-lf(lo2)>k||16*hi2-lf(hi2)<=k)continue;for(let it=0;it<18;it++){const m=(lo2+hi2)/2;if(16*m-lf(m)<=k)lo2=m;else hi2=m;}
         const a=lo2,c=ax?a-.5+X/16:a-.5-X/16;if(Math.abs(c)<=Wd)pb.put(px,py,B.deck(a,c,px,py));}
       // on a railway bridge the near side goes in its own sprite, drawn after the train so the train runs inside the truss
-      const pf=B.railB?new PB(32,pb.h):pb;
+      const pf=B.rh?new PB(32,pb.h):pb;   // the near railing goes in its own sprite, drawn after the traffic, so carts and trains pass behind it
       if(B.rh)for(const c of[-Wd,Wd])for(let i=0;i<=S;i++){const a=i/S,[px,py]=at(a,c,lf(a));for(let k=1;k<=B.rh;k++)(c>0?pf:pb).put(px,py-k,B.rail(a,k));}
-      const sp=mk(pb,-16,-TOP);if(B.railB&&B.rh){sp.front=mk(pf,-16,-TOP);sp.front.noSh=true;}out[ax*Q*Q+ends]=sp;}return out;};
+      const sp=mk(pb,-16,-TOP);if(B.rh){sp.front=mk(pf,-16,-TOP);sp.front.noSh=true;}out[ax*Q*Q+ends]=sp;}return out;};
   ;yield;
   SP.bridge=BR.map(mkBridge);SP.bridgeA=BRA.map(mkBridge);
   // railway bridges, two looks per era (A, B): track laid on the deck, sides and supports per era
@@ -7191,7 +7191,9 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
         for(const[dx,dy]of[[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!isRoad(xx,yy))continue;const j=idx(xx,yy),cb=bucket.get(j),fb=fbk.get(j),all=[];
           if(cb)for(const car of cb)all.push([carDepth(car),car,0]);if(fb)for(const o of fb)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}}
       const cs=bucket.get(i);if(fs){const all=[];if(cs)for(const car of cs)all.push([carDepth(car),car,0]);for(const o of fs)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}
-      else if(cs)for(const car of cs)drawCar(c,car);if(hasSignal(x,y))drawSignals(c,x,y,sx,sy);if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);if(lanternOn&&w.terrain[i]!==1)lanternStreet(c,x,y,sx,sy,i);continue;}
+      else if(cs)for(const car of cs)drawCar(c,car);
+      if(w.terrain[i]===1){const f=(w.level[i]?SP.bridgeA[Math.max(3,Math.min(5,w.te[i]))]:SP.bridge[Math.min(5,w.te[i])])[bridgeKey(x,y)].front;if(f){const ga=c.globalAlpha;c.globalAlpha=1;drawSpr(c,f,sx,sy);c.globalAlpha=ga;}}   // the near railing, in front of the traffic
+      if(hasSignal(x,y))drawSignals(c,x,y,sx,sy);if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);if(lanternOn&&w.terrain[i]!==1)lanternStreet(c,x,y,sx,sy,i);continue;}
     if(k===K.NONE){const t=w.trees[i];if(t){const pts=[];for(let j=0;j<t;j++)pts.push([.2+.6*hash(x,y,j*3+1),.2+.6*hash(x,y,j*3+2),(hash(x,y,j+40)*SP.tree.length)|0]);
         pts.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);const ph=now/(stormy?420:1700)+x*.9+y*.45;for(let j=0;j<pts.length;j++){const[u,v,s]=pts[j];bendDX=Math.round(Math.sin(ph+j*1.7)*(stormy?2.6:.8)+(stormy?.9:0));drawSpr(c,treeLook(s,x,y,j),sx+(u-v)*16,sy+(u+v)*8);}bendDX=0;}}
     else if(k>=K.RES&&k<=K.IND){const L=w.level[i];let sp=null;const ba=L>=2&&!w.build[i]?bigAt(x,y):-1;
