@@ -860,6 +860,31 @@ function* buildSpritesGen(){
         if((m&2)&&v>.79&&v<.88&&Math.floor(u*16)%2===0)return z;if((m&8)&&v<.21&&v>.12&&Math.floor(u*16)%2===0)return z;}
       if(sx&&Math.abs(dv-.13)<.04||sy&&Math.abs(du-.13)<.04){if(hash(x,y,407)<.3)return col(av?'#3f4350':PAL.asph,-.1);}   // darker wheel paths
       return asphalt(av?'#3f4350':PAL.asph,x,y,420+av);});}
+  // 2-tile boulevard halves, per style (0 modern asphalt, 1 future) x axis x half x mask (1 road ahead, 2 road behind, 4 side street on the outer edge, 8 junction: no median)
+  SP.wide=[0,1].map(st=>[0,1].map(ax=>[0,1].map(h=>{const out=[];for(let m=0;m<16;m++)out[m]=G((u,v,x,y)=>{const l=ax?u:v,al=ax?v:u,inr=h?l:1-l,jn=m&8,base=st?'#2c3246':'#3f4350',line=st?'#5fe6f2':PAL.line,dash=st?'#ff6ad5':PAL.white;
+      if(!(m&1)&&al>.93||!(m&2)&&al<.07)return inr>.92?walk(u,v,x,y):col(PAL.curb,-.1);                                                    // a closed end gets a kerb
+      if(!jn){if(inr<.052){const hh=hash(x,y,431);if(hh<.025)return col(hash(x,y,434)<.5?'#fff6d8':'#f2d24a');return col(hh<.2?'#4a7a3a':hh<.3?'#68a050':'#5a8e44',hash(x>>1,y,432)<.25?.06:0);}   // median grass, tufts, wildflowers
+        if(inr<.077)return col(inr<.064?'#dcd7ca':'#a29d90',hash(x,y,435)<.15?-.06:0);}                                                    // raised kerb: lit top, shaded face
+      if(inr>.9&&!(m&4&&al>.2&&al<.8)){return inr>.92?walk(u,v,x,y):col(PAL.curb,-.1);}                                                     // outer kerb and pavement, open where a street joins
+      if(jn){if((al<.13||al>.87)&&inr>.1&&inr<.88&&Math.floor(inr*14)%2===0)return col(PAL.white,-.04);return asphalt(base,x,y,421);}     // a zebra crossing on each side of the junction
+      if(inr>.085&&inr<.105)return st?col(line,.1):worn(line,x,y);                                                                         // solid line by the median
+      if(Math.abs(inr-.5)<.022&&Math.floor(al*6)%2===0)return st?col(dash,-.1):worn(dash,x,y);                                             // lane divider
+      if(Math.abs(inr-.3)<.04||Math.abs(inr-.7)<.04){if(hash(x,y,407)<.3)return col(base,-.1);}
+      return st?col(base,Math.floor(al*16)%7===0?.04:0):asphalt(base,x,y,421);});return out;})));
+  const leafy=(pb,cx,cy,R,base,seed)=>{for(let y=Math.floor(cy-R);y<=cy+R;y++)for(let x=Math.floor(cx-R);x<=cx+R;x++){const dx=(x+.5-cx)/R,dy=(y+.5-cy)/R,d=dx*dx+dy*dy;
+      if(d>1||d>.78&&hash(x,y,seed)<.45)continue;const lit=-(dx*.7+dy)*.5,cl=hash(x>>1,y>>1,seed+1);
+      pb.put(x,y,lit>.22&&cl<.55?col('#8fd060',hash(x,y,seed+2)<.3?.1:0):col(base,(dy>.45?-.24:lit>.1?.1:0)+(cl<.25?-.08:cl>.8?.07:0)));}};
+  SP.medTree=[['#3f8a3e',0],['#4a9440',1],['#367a3a',2]].map(([g,v])=>{const pb=new PB(18,26),cx=9,cy=23;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-3;dx<=3;dx++)if(Math.abs(dx)/3+Math.abs(dy)/1.5<=1)pb.put(cx+dx,cy+dy,col((dx+dy)%2?'#5d5d58':'#4a4a46',Math.abs(dx)/3+Math.abs(dy)/1.5>.75?-.1:.05));   // iron tree grate
+    for(let i=0;i<10;i++){pb.put(cx-1,cy-i,col('#7a5638',i%4?.06:-.06));pb.put(cx,cy-i,col('#5a3e28',hash(i,v,436)<.3?-.12:0));}pb.put(cx-2,cy-7,col('#6a4a30'));pb.put(cx+1,cy-8,col('#5a3e28'));   // trunk with bark
+    const t=[[cx-3,cy-12,3.6],[cx+3,cy-12.5,3.8],[cx,cy-15,5],[cx+.5,cy-19,3.2]];if(v===1)t.push([cx-2,cy-18,2.6]);if(v===2)t[2][2]=5.6;
+    for(const[x,y,r]of t)leafy(pb,x,y,r,g,440+v*7);return mk(pb,-cx,-cy,true);});
+  SP.medShrub=[0,1].map(fl=>{const pb=new PB(12,8),cx=6,cy=6;
+    for(const[y,r]of[[cy-1,4],[cy-2.6,3.4],[cy-3.8,2.4]])pb.ell(cx,y,r,(dx,dy,x,y2)=>{const hh=hash(x,y2,450+fl);if(fl&&hh<.3&&dy<.3)return col(hh<.12?'#ffffff':hh<.2?'#f06a9a':'#e0406a');
+      return col('#3f7a36',(dy<-.3?.14:dy>.4?-.2:0)+(dx>.5?-.08:0)+(hh<.2?-.08:hh>.85?.08:0));});return mk(pb,-cx,-cy,true);});
+  SP.medLamp=(()=>{const pb=new PB(14,24),cx=7,cy=22;for(let i=0;i<19;i++)pb.put(cx,cy-i,col('#5a6070',i<2?-.15:i%5?0:.1));pb.put(cx-1,cy,col('#3e4350'));pb.put(cx+1,cy,col('#3e4350'));
+    for(const s2 of[-1,1]){for(let k=1;k<=4;k++)pb.put(cx+s2*k,cy-19+(k===1?1:0),col('#5a6070',.08));pb.put(cx+s2*4,cy-18,[col('#e8e4d8'),col('#fff2c0')]);pb.put(cx+s2*5,cy-18,[col('#e8e4d8',-.1),col('#ffe6a0')]);}
+    return mk(pb,-cx,-cy,true);})();
   // bridges: a road tile laid on water. One sprite per era x axis x which ends meet the bank (those ends ramp down)
   // bridge decks in the roads' textures: round logs with bark, knots and gaps; planks with grain, tone and nail heads;
   // stone flags; granite setts between paved footways; asphalt with scuffed paint
@@ -903,10 +928,13 @@ function* buildSpritesGen(){
         const a=lo2,c=ax?a-.5+X/16:a-.5-X/16;if(Math.abs(c)<=Wd)pb.put(px,py,B.deck(a,c,px,py));}
       // on a railway bridge the near side goes in its own sprite, drawn after the train so the train runs inside the truss
       const pf=B.rh?new PB(32,pb.h):pb;   // the near railing goes in its own sprite, drawn after the traffic, so carts and trains pass behind it
-      if(B.rh)for(const c of[-Wd,Wd])for(let i=0;i<=S;i++){const a=i/S,[px,py]=at(a,c,lf(a));for(let k=1;k<=B.rh;k++)(c>0?pf:pb).put(px,py-k,B.rail(a,k));}
+      if(B.rh)for(const c of[-Wd,Wd])if(!B.onlyRail||Math.sign(c)===B.onlyRail)for(let i=0;i<=S;i++){const a=i/S,[px,py]=at(a,c,lf(a));for(let k=1;k<=B.rh;k++)(c>0?pf:pb).put(px,py-k,B.rail(a,k));}
       const sp=mk(pb,-16,-TOP);if(B.rh){sp.front=mk(pf,-16,-TOP);sp.front.noSh=true;}out[ax*Q*Q+ends]=sp;}return out;};
   ;yield;
   SP.bridge=BR.map(mkBridge);SP.bridgeA=BRA.map(mkBridge);
+  const wideDeck=(h,st)=>(a,c,x,y)=>{const inr=h?c+.5:.5-c,base=st?'#2c3246':'#3f4350';if(inr>.9)return inr>.93?walk(a,c+.5,x,y):col(PAL.curb,-.1);
+    if(inr<.025)return col(st?'#5fe6f2':PAL.line,.05);if(Math.abs(inr-.5)<.022&&Math.floor(a*6)%2===0)return st?col('#ff6ad5',-.1):worn(PAL.white,x,y);return st?col(base):asphalt(base,x,y,421);};
+  SP.bridgeW=BRA.map((B,e)=>B&&[0,1].map(h=>mkBridge({...B,w:.5,piers:[.5],onlyRail:h?1:-1,deck:wideDeck(h,e>=5)},e)));   // a boulevard bridge: one wide deck over both tiles
   // railway bridges, two looks per era (A, B): track laid on the deck, sides and supports per era
   const RLB=[,,,{bed:'#6b6258',tie:'#5e3f26',rail:'#d4d8de'},{bed:'#8e887c',tie:'#a8a49c',rail:'#e0e4ea'},{bed:'#363c52',glow:'#5fe6f2'}];
   const rDeck=(R,plate)=>(a,c,x,y)=>{const o=Math.abs(c);if(R.glow){if(o<.03)return[col(R.glow),col(R.glow,.4)];if(Math.abs(o-.1)<.02)return col('#3a4458');return col('#a8aeb8',Math.floor(a*8)%4===0?-.08:-.02);}
@@ -4446,7 +4474,8 @@ const idx=(x,y)=>y*N+x;
 function placeRaw(k,x,y){const w=W;
   const sz=(k===K.POLICE||k===K.HOSP)&&w.era<3?1:sizeOf(k);if(sz>1){const a=idx(x,y);for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++){const j=idx(x+dx,y+dy);w.kind[j]=k;w.anchor[j]=a;w.trees[j]=0;w.level[j]=0;w.fire[j]=0;w.te[j]=w.era;}return;}
   const i=idx(x,y);w.kind[i]=k;w.trees[i]=0;w.level[i]=0;w.build[i]=0;w.anchor[i]=-1;w.te[i]=w.era;w.vari[i]=(Math.random()*256)|0;}
-function clearTile(x,y){const w=W,i=idx(x,y),an=w.anchor[i]>=0?w.anchor[i]:i;delete w.labels[an];if(w.fsel){delete w.fsel[i];delete w.fsel[an];}w.flip[an]=0;w.flip[i]=0;
+function clearTile(x,y){const wd=inb(x,y)&&wideOf(idx(x,y));if(wd){const[px,py]=widePartner(x,y,wd);W.level[idx(x,y)]=0;if(inb(px,py)&&wideOf(idx(px,py)))clearTile(px,py);}   // a boulevard goes in pairs
+  const w=W,i=idx(x,y),an=w.anchor[i]>=0?w.anchor[i]:i;delete w.labels[an];if(w.fsel){delete w.fsel[i];delete w.fsel[an];}w.flip[an]=0;w.flip[i]=0;
   const sz=sizeOf(w.kind[i]);if(w.wb&&w.anchor[i]===w.wb.a)w.wb=null;if(sz>1&&w.anchor[i]>=0){const a=w.anchor[i],ax=a%N,ay=a/N|0;for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++){const j=idx(ax+dx,ay+dy);w.kind[j]=0;w.anchor[j]=-1;}return;}
   w.fire[i]=0;w.kind[i]=0;w.level[i]=0;w.build[i]=0;w.trees[i]=0;w.rail[i]=0;}
 
@@ -4745,7 +4774,7 @@ const TOOLS=[
   {id:'inspect',name:'살펴보기',key:'Q',cost:0,desc:'건물을 눌러 정보를 봅니다. 드래그하면 지도가 움직입니다.'},
   {id:'bulldoze',name:'철거',key:'X',cost:5,drag:'rect',hl:'bulldoze',desc:'길·건물·나무를 없앱니다.'},
   {id:'road',names:['흙길','흙길','돌길','신작로','도로','스마트 도로'],key:'R',cost:10,drag:'line',hl:'road',desc:'한 칸씩 깔려요. 집은 길에서 2칸 안에 있어야 자라요. 도로끼리 나란히 붙일 수 없고, 대로와도 이어 붙일 수 없어요. 물 위에 깔면 다리가 돼요(길의 5배 값, 곧게만).'},
-  {id:'avenue',name:'대로',era:3,key:'U',cost:40,drag:'line',hl:'road',desc:'넓은 길. 보통 길보다 3배 많이 다닐 수 있어요. 도로와는 서로 이어 붙일 수 없어요(대로는 대로끼리). 물 위에 깔면 넓은 다리(대교)가 돼요(5배 값).'},
+  {id:'avenue',name:'대로',era:3,key:'U',cost:40,drag:'line',hl:'road',desc:'두 칸 폭의 넓은 길. 왕복 4차선에 가로수가 있는 중앙분리대가 생겨요. 보통 길보다 3배 많이 다닐 수 있어요. 도로와는 서로 이어 붙일 수 없어요(대로는 대로끼리). 물 위에 깔면 넓은 다리(대교)가 돼요(5배 값).'},
   {id:'res',names:['움집 터','초가 마을','한옥 마을','주거 구역','주거 구역','미래 주거 구역'],key:'1',cost:20,kind:K.RES,drag:'rect',hl:'res',sw:PAL.zR,desc:'사람들이 모여 살 집을 짓습니다.'},
   {id:'com',names:['교역터','장터','저잣거리','상업 구역','상업 구역','미래 상업 구역'],key:'2',cost:25,kind:K.COM,drag:'rect',hl:'com',sw:PAL.zC,desc:'물건을 사고파는 곳이 생깁니다.'},
   {id:'ind',names:['채집터','논밭','공방','공업 구역','공업 구역','스마트 공업 구역'],key:'3',cost:25,kind:K.IND,drag:'rect',hl:'ind',sw:PAL.zI,desc:'일거리를 만듭니다. 근대부터는 공기를 더럽혀요.'},
@@ -5002,6 +5031,29 @@ const rm=railMask(x,y),m=roadMask(x,y);if(railIn){if(m!==5&&m!==10)return false;
 let railWhy='';
 const nearWater=(x,y)=>DIRS.some(([dx,dy])=>inb(x+dx,y+dy)&&W.terrain[idx(x+dx,y+dy)]===1);
 // roads and avenues are separate networks: a road never touches an avenue and vice versa
+// 2-tile boulevards (대로): an avenue is laid as a pair of parallel tiles, one carriageway each, with a planted median between them.
+// W.level on such a road tile is 2 + half + 2*axis (axis 0 runs along x, 1 along y; half 0 is the back tile). Level 1 is the old one-tile avenue.
+// Traffic keeps right: on axis x the back half (h0) runs -x and the front half +x; on axis y h0 runs +y and h1 -y.
+function wideOf(i){const L=W.level[i];return W.kind[i]===K.ROAD&&L>=2&&L<=5?{ax:L>=4?1:0,h:(L-2)%2}:null;}
+function widePartner(x,y,w){return w.ax?[x+(w.h?-1:1),y]:[x,y+(w.h?-1:1)];}
+function wideOuter(x,y,w){const[px,py]=widePartner(x,y,w);return[2*x-px,2*y-py];}
+function wideFwd(w){return w.ax?(w.h?3:1):(w.h?0:2);}   // the way this carriageway runs
+function wideJunction(x,y,w){const[ox,oy]=wideOuter(x,y,w);if(isRoad(ox,oy))return true;const[px,py]=widePartner(x,y,w),pw=inb(px,py)&&wideOf(idx(px,py));if(!pw)return false;const[qx,qy]=wideOuter(px,py,pw);return isRoad(qx,qy);}
+// may traffic on (x,y) leave in direction d? Along the boulevard only with the carriageway; across the median only at a junction or a dead end
+function wideStep(x,y,d){const w=inb(x,y)&&wideOf(idx(x,y));if(!w)return true;const along=w.ax?(d&1):!(d&1),f=wideFwd(w);if(along)return d===f;
+  const[px,py]=widePartner(x,y,w);if(x+DIRS[d][0]!==px||y+DIRS[d][1]!==py)return true;return wideJunction(x,y,w)||!isRoad(x+DIRS[f][0],y+DIRS[f][1]);}
+// an avenue drag laid straight along its longer side, each tile paired with the one beside it
+let wideMap=new Map();
+function aveExpand(tiles){if(tiles._wide)return tiles;wideMap=new Map();if(!tiles.length)return tiles;const a=tiles[0],b=tiles[tiles.length-1];let ax=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?0:1;
+  if(tiles.length===1){const[x,y]=a;for(const[dx,dy]of DIRS){const w=inb(x+dx,y+dy)&&wideOf(idx(x+dx,y+dy));if(w&&(w.ax?dy:dx)){ax=w.ax;break;}}}
+  const out=[];const line=ax?tiles.filter(([x])=>x===a[0]):tiles.filter(([,y])=>y===a[1]);
+  for(const[x,y]of line){for(const h of[0,1]){const xx=ax?x+h:x,yy=ax?y:y+h;if(!inb(xx,yy))continue;wideMap.set(idx(xx,yy),2+h+2*ax);out.push([xx,yy]);}}out._wide=true;return out;}
+function wideTileOk(x,y,code){if(!inb(x,y))return false;const i=idx(x,y),k=W.kind[i];if(k===K.ROAD)return W.level[i]===1;if(k!==0)return false;
+  if(DIRS.some(([dx,dy])=>isRoad(x+dx,y+dy)&&!W.level[idx(x+dx,y+dy)]))return false;   // not joined to an ordinary road
+  if(W.terrain[i]===1){const ax=code>=4?1:0,al=ax?[[0,1],[0,-1]]:[[1,0],[-1,0]],side=ax?[[1,0],[-1,0]]:[[0,1],[0,-1]];
+    if(!al.some(([dx,dy])=>isRoad(x+dx,y+dy)||dry(x+dx,y+dy)||wideMap.has(idx(x+dx,y+dy))))return true;   // a bridge has to be built out from a bank or a bridge
+    if(side.some(([dx,dy])=>{const j=inb(x+dx,y+dy)?idx(x+dx,y+dy):-1;return j>=0&&W.terrain[j]===1&&isRoad(x+dx,y+dy)&&!wideMap.has(j)&&!wideOf(j);}))return false;}
+  return true;}
 function mixBad(x,y,ave){return DIRS.some(([dx,dy])=>isRoad(x+dx,y+dy)&&!!W.level[idx(x+dx,y+dy)]!==ave);}
 function roadWouldPave(x,y){for(let oy=-1;oy<=0;oy++)for(let ox=-1;ox<=0;ox++){let full=true;
     for(let j=0;j<2&&full;j++)for(let i=0;i<2;i++){const xx=x+ox+i,yy=y+oy+j;if(!(xx===x&&yy===y)&&!isRoad(xx,yy)){full=false;break;}}if(full)return true;}return false;}
@@ -5024,7 +5076,11 @@ function validAt(t,x,y){if(!inb(x,y))return false;const i=idx(x,y),k=W.kind[i],t
     case'theme':if(!toolOn(t)||(!freeBuild&&(W.st.pop<t.popReq||themeBuilt(subSel.theme))))return false;{const sz=t.size;for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++){if(!inb(x+dx,y+dy))return false;const j=idx(x+dx,y+dy);if(W.kind[j]!==0||W.terrain[j]===1)return false;}}return true;
     case'bulldoze':return k!==0||W.trees[i]>0;
     case'road':{const nk=k===0||(k===K.RAIL&&crossOk(x,y,false));mixBlocked=nk&&mixBad(x,y,false);roadBlocked=nk&&!mixBlocked&&roadWouldPave(x,y);bridgeBlocked=k===0&&!mixBlocked&&!roadBlocked&&bridgeBad(x,y);return k===K.ROAD||(nk&&!mixBlocked&&!roadBlocked&&!bridgeBlocked);}
-    case'avenue':mixBlocked=(k===0||k===K.ROAD&&!W.level[i])&&mixBad(x,y,true);roadBlocked=k===0&&!mixBlocked&&roadWouldPave(x,y);bridgeBlocked=k===0&&!mixBlocked&&!roadBlocked&&bridgeBad(x,y);
+    case'avenue':if(wideMap.has(i)||!W.level[i]){const code=wideMap.get(i)??(aveExpand([[x,y]]),wideMap.get(i));if(code==null)return false;
+        const w={ax:code>=4?1:0,h:(code-2)%2},[px,py]=widePartner(x,y,w),pc=2+(1-w.h)+2*w.ax;mixBlocked=false;roadBlocked=false;bridgeBlocked=false;
+        const okHere=wideTileOk(x,y,code),okThere=inb(px,py)&&(wideTileOk(px,py,pc)||W.kind[idx(px,py)]===K.ROAD&&W.level[idx(px,py)]===pc);
+        if(!okHere||!okThere){if(DIRS.some(([dx,dy])=>isRoad(x+dx,y+dy)&&!W.level[idx(x+dx,y+dy)]))mixBlocked=true;else bridgeBlocked=W.terrain[i]===1;return false;}return true;}
+      mixBlocked=(k===0||k===K.ROAD&&!W.level[i])&&mixBad(x,y,true);roadBlocked=k===0&&!mixBlocked&&roadWouldPave(x,y);bridgeBlocked=k===0&&!mixBlocked&&!roadBlocked&&bridgeBad(x,y);
       return!mixBlocked&&((k===0&&!roadBlocked&&!bridgeBlocked)||(k===K.ROAD&&!W.level[i]));
     default:{if(!toolOn(t))return false;if(!freeBuild&&t.popReq&&W.st.pop<t.popReq)return false;if(t.landmark&&((!freeBuild&&W.st.pop<t.landmark)||builtCount(t.kind)))return false;if(t.wonder!=null&&((!freeBuild&&!goalsDone())||W.wb||builtCount(t.kind)))return false;const sz=t.size||1;
       for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++){if(!inb(x+dx,y+dy))return false;const j=idx(x+dx,y+dy);if(W.kind[j]!==0||W.terrain[j]===1)return false;}
@@ -5050,12 +5106,12 @@ function tilesFor(t,a,b){const out=[];if(!a)return out;b=b||a;
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)out.push([x,y]);}
   else out.push(a);
   return out.filter(([x,y])=>inb(x,y));}
-function planCost(t,tiles){let c=0,n=0;for(const[x,y]of tiles)if(validAt(t,x,y)){c+=costAt(t,x,y);n++;}return{c:freeBuild?0:c,n};}
+function planCost(t,tiles){if(t.id==='avenue')tiles=aveExpand(tiles);let c=0,n=0;for(const[x,y]of tiles)if(validAt(t,x,y)){c+=costAt(t,x,y);n++;}return{c:freeBuild?0:c,n};}
 function zoneBlock(k,x,y){const i=idx(x,y);let road=false;for(let dy=-2;dy<=2&&!road;dy++)for(let dx=-2;dx<=2;dx++)if(inb(x+dx,y+dy)&&W.kind[idx(x+dx,y+dy)]===K.ROAD){road=true;break;}
   if(W.era<3&&!(W.cov[i]>0))return W.era===0?'fire':'water';if(W.era>=3&&W.kind[i]===k&&!W.powered[i])return'power';if(!road)return'road';
   const d=k===K.RES?W.st.dR:k===K.COM?W.st.dC:W.st.dI;return d<=0?'demand':'';}
 const ZONE_MSG={fire:'모닥불에서 5칸 안이어야 집이 생겨요. 모닥불(6)을 가까이 피워 주세요.',water:'우물에서 7칸 안이어야 집이 생겨요. 우물(6)을 가까이 파 주세요.',power:'전기가 닿지 않아요. 발전소와 길로 이어 주세요.',road:'길에서 2칸 안이어야 집이 생겨요. 길(R)을 가까이 깔아 주세요.',demand:'지금은 이 구역을 원하는 사람이 없어요. 왼쪽 아래 주·상·공 막대가 위로 올라간 구역을 지어 보세요.'};
-function applyTool(t,tiles){const{c,n}=planCost(t,tiles);if(!n){const why=whyNot(t);if(why)toast(why,'info');sfx('err');return;}
+function applyTool(t,tiles){if(t.id==='avenue')tiles=aveExpand(tiles);const{c,n}=planCost(t,tiles);if(!n){const why=whyNot(t);if(why)toast(why,'info');sfx('err');return;}
   if(c>W.funds){toast(`자금이 부족합니다. ${money(c)}이 필요해요.${window.DotIAP?' 자금 칸을 누르면 충전할 수 있어요.':''}`,'warn');sfx('err');return;}
   W.funds-=c;let puffs=0;
   for(const[x,y]of tiles){if(!validAt(t,x,y))continue;
@@ -5069,7 +5125,7 @@ function applyTool(t,tiles){const{c,n}=planCost(t,tiles);if(!n){const why=whyNot
     else if(t.id==='rail'){const i=idx(x,y);if(!W.rail[i]){if(W.kind[i]===0)placeRaw(K.RAIL,x,y);W.rail[i]=1;}}
     else if(t.id==='sup'){placeRaw(K.SUP,x,y);W.level[idx(x,y)]=subSel.sup;dust(x+.5,y+.5,'#f2c140');sfx('win');setTimeout(renderSub,0);}   // refresh the n/3 count
     else if(t.id==='theme'){placeRaw(K.THEME,x,y);W.level[idx(x,y)]=subSel.theme;dust(x+1,y+1,'#d8cfc0');askReview(3000);}
-    else if(t.id==='avenue'){if(W.kind[idx(x,y)]!==K.ROAD)placeRaw(K.ROAD,x,y);W.level[idx(x,y)]=1;}
+    else if(t.id==='avenue'){if(W.kind[idx(x,y)]!==K.ROAD)placeRaw(K.ROAD,x,y);W.level[idx(x,y)]=wideMap.get(idx(x,y))||1;}
     else{placeRaw(t.kind,x,y);if(t.landmark)askReview(3500);if(canTurn(t))W.flip[idx(x,y)]=buildFlip;if(puffs++<12&&!t.drag)dust(x+((t.size||1)-1)/2,y+((t.size||1)-1)/2,'#d8cfc0');}}
   if(t.wonder!=null){const tt=tiles.find(([x,y])=>W.kind[idx(x,y)]===t.kind)||tiles[0];W.wb={a:W.anchor[idx(tt[0],tt[1])],k:t.kind,start:Date.now(),dur:ERAS[W.era].build*3600000};toast(`${tn(t)} 공사를 시작했어요. ${hrs(ERAS[W.era].build)} 뒤 완공돼요. 목표 창에서 광고를 보면 앞당길 수 있어요. 게임을 꺼 둬도 공사는 계속돼요.`,'good');save();setTool('inspect');}
   recompute();
@@ -5466,7 +5522,7 @@ function underOk(b,x,y){if(b.sail&&(isBridge(x,y)||isRailBr(x,y)))return false;c
   const fm=b.port!=null?fleetAt(b.port):null,sp=(fm!=null&&SP.fleetB[fm]?SP.fleetB[fm]:SP.boat[Math.min(5,b.e)])[0];return lo>=boatTop(sp)-1;}
 function isBridge(x,y){return isRoad(x,y)&&W.terrain[idx(x,y)]===1;}
 const dry=(x,y)=>inb(x,y)&&W.terrain[idx(x,y)]!==1;
-function bridgeKey(x,y){const ax=isRoad(x+1,y)||isRoad(x-1,y)?0:isRoad(x,y+1)||isRoad(x,y-1)?1:dry(x+1,y)||dry(x-1,y)?0:dry(x,y+1)||dry(x,y-1)?1:0;
+function bridgeKey(x,y){const wd=wideOf(idx(x,y)),ax=wd?wd.ax:isRoad(x+1,y)||isRoad(x-1,y)?0:isRoad(x,y+1)||isRoad(x,y-1)?1:dry(x+1,y)||dry(x-1,y)?0:dry(x,y+1)||dry(x,y-1)?1:0;
   const[dl,dh]=bridgeEnds(x,y,ax,isBridge);return ax*9+dl*3+dh;}
 // a bridge runs straight: after laying (x,y), no water road tile around it may link both along x and along y
 function bridgeBad(x,y){const r=(xx,yy)=>(xx===x&&yy===y)||isRoad(xx,yy);
@@ -5533,15 +5589,18 @@ function stepCars(dt){if(dolBusy()){if(cars.length)cars=cars.filter(c=>c.em>=0);
   dispatchPolice(dt);fightSet.clear();for(const c of cars)if(c.st==='work'&&c.fire!=null)fightSet.add(c.fire);
   if(cars.length<target&&Math.random()<.5)spawnCar();if(cars.length>target&&Math.random()<.08)for(let n=cars.length-1;n>=0;n--)if(!cars[n].path){cars.splice(n,1);break;}   // thin out gently
   for(let n=cars.length-1;n>=0;n--){const c=cars[n];if(!isRoad(c.x,c.y)){cars.splice(n,1);continue;}
-    if(c.path){stepTruck(c,dt);if(c.gone)cars.splice(n,1);continue;}if(c.ttl!=null&&(c.ttl-=dt)<=0){cars.splice(n,1);continue;}
+    if(c.path){stepTruck(c,dt);if(c.gone)cars.splice(n,1);continue;}if(!c.ped)wideTurn(c);if(c.ttl!=null&&(c.ttl-=dt)<=0){cars.splice(n,1);continue;}
     let slow=1;if(oxCarts.length){const gx=c.x+.5+DIRS[c.d][0]*c.t,gy=c.y+.5+DIRS[c.d][1]*c.t;let near=false;   // walkers and handcarts step to the edge and slow while an ox cart goes by
       for(const o of oxCarts)if(o.fx!=null&&Math.hypot(o.fx-gx,o.fy-gy)<1.5){near=true;break;}c.dodge=(c.dodge||0)+((near?1:0)-(c.dodge||0))*Math.min(1,dt*3);if(near)slow=.25;}
     c.t+=dt*slow*c.sp*wxCar()/(c.ped?1:1+2.2*Math.max(0,W.traf[idx(c.x,c.y)]-.6));
     if(!c.ped&&c.e>=4&&c.t>.28){const nx=c.x+DIRS[c.d][0],ny=c.y+DIRS[c.d][1];if(hasSignal(nx,ny)&&!hasSignal(c.x,c.y)&&!sigGo(nx,ny,c.d)&&c.t<.5)c.t=.28;}   // wait at the stop line
     if(c.t>.28&&c.t<.62&&xShut(c.x+DIRS[c.d][0],c.y+DIRS[c.d][1],c.ped)&&!xShut(c.x,c.y,c.ped))c.t=.28;   // cars and people wait at a closed level crossing
-    while(c.t>=1){c.t-=1;const nx=c.x+DIRS[c.d][0],ny=c.y+DIRS[c.d][1];if(!isRoad(nx,ny)){c.d=(c.d+2)%4;continue;}c.x=nx;c.y=ny;
-      const opts=[0,1,2,3].filter(d=>d!==(c.d+2)%4&&isRoad(c.x+DIRS[d][0],c.y+DIRS[d][1]));
-      c.d=opts.length?(opts.includes(c.d)&&Math.random()<.55?c.d:opts[(Math.random()*opts.length)|0]):(c.d+2)%4;}}}
+    while(c.t>=1){c.t-=1;const nx=c.x+DIRS[c.d][0],ny=c.y+DIRS[c.d][1];if(!isRoad(nx,ny)){c.d=(c.d+2)%4;if(!c.ped)wideTurn(c);continue;}c.x=nx;c.y=ny;
+      const opts=[0,1,2,3].filter(d=>d!==(c.d+2)%4&&isRoad(c.x+DIRS[d][0],c.y+DIRS[d][1])&&(c.ped||wideStep(c.x,c.y,d)));
+      c.d=opts.length?(opts.includes(c.d)&&Math.random()<.55?c.d:opts[(Math.random()*opts.length)|0]):(c.d+2)%4;if(!c.ped)wideTurn(c);}}}
+// a car facing against its carriageway (spawned that way, or turning back at a dead end) crosses the median to the other half
+function wideTurn(c){const w=wideOf(idx(c.x,c.y));if(!w)return;const along=w.ax?(c.d&1):!(c.d&1);if(!along||c.d===wideFwd(w))return;
+  const[px,py]=widePartner(c.x,c.y,w),pw=inb(px,py)&&wideOf(idx(px,py));if(pw&&wideFwd(pw)===c.d){c.x=px;c.y=py;}else c.d=wideFwd(w);}
 
 // stone-age wildlife and hunters as ASCII pixel art (right-facing; flipped for left)
 const HUNT_ART=(()=>{
@@ -5770,7 +5829,7 @@ function farmStage(){return stageOf(farmMonth());}
 function fieldStage(i){const m=farmMonth()+(hash(i%N,i/N|0,61)-.5)*1.6;return stageOf((m+12)%12);}   // each field runs a little ahead of or behind the season
 const roadNextTo=i=>{for(const[x,y]of aroundOf(i))if(isRoad(x,y))return idx(x,y);return -1;};
 function roadPath(a,b){if(a<0||b<0)return null;const prev=new Map([[a,-1]]),q=[a];for(let h=0;h<q.length&&q.length<4000;h++){const i=q[h];if(i===b)break;const x=i%N,y=i/N|0;
-    for(const[dx,dy]of DIRS){const xx=x+dx,yy=y+dy;if(!isRoad(xx,yy))continue;const j=idx(xx,yy);if(!prev.has(j)){prev.set(j,i);q.push(j);}}}
+    for(let d=0;d<4;d++){const xx=x+DIRS[d][0],yy=y+DIRS[d][1];if(!isRoad(xx,yy)||!wideStep(x,y,d))continue;const j=idx(xx,yy);if(!prev.has(j)){prev.set(j,i);q.push(j);}}}
   if(!prev.has(b))return null;const p=[];for(let i=b;i>=0;i=prev.get(i))p.push(i);return p.reverse();}
 function newCartTrip(force){const mk=[],hm=[];for(let i=0;i<N*N;i++){if(!isBld(i)||!isRoot(i))continue;if(W.kind[i]===K.COM)mk.push(i);else if(W.kind[i]===K.RES)hm.push(i);}
   if(!mk.length||!hm.length)return null;for(let n=0;n<12;n++){const m=mk[(Math.random()*mk.length)|0],h=hm[(Math.random()*hm.length)|0],p=roadPath(roadNextTo(h),roadNextTo(m));
@@ -6907,7 +6966,7 @@ function meadowLv(i){if(!meadowL||meadowL.length!==N*N){meadowL=new Uint8Array(N
 function groundOf(i,x,y,lo){const w=W,k=w.kind[i],e=Math.min(5,w.te[i]),v=w.vari[i]&1;
   if(k===K.BDECO||k===K.SUP||k===K.BPARK||((k===K.POLICE||k===K.FIRE||k===K.HOSP)&&w.anchor[i]>=0))return w.terrain[i]===2?SP.sand[(x*7+y)&1]:SP.grass[w.gv[i]+8*meadowLv(i)];   // lots whose lawn is see-through
   if(k===K.RAIL)return(HD===2&&!lo?SP.railH:SP.rail)[Math.max(3,e)][railMask(x,y)];
-  if(k===K.ROAD){if(roadArea(x,y))return SP.lotR[e][roadMask(x,y)];return(w.level[i]&&e>=3?(e>=5?SP.aveF:SP.ave):e>=5?SP.roadF:e>=4?SP.road:SP.roadE[e])[roadDrawMask(x,y)];}
+  if(k===K.ROAD){if(w.level[i]>=2&&w.terrain[i]!==1)return wideGround(x,y,i);if(roadArea(x,y))return SP.lotR[e][roadMask(x,y)];return(w.level[i]&&e>=3?(e>=5?SP.aveF:SP.ave):e>=5?SP.roadF:e>=4?SP.road:SP.roadE[e])[roadDrawMask(x,y)];}
   if(k>=K.RES&&k<=K.IND){if(w.build[i]>0)return SP.dirt;if(!w.level[i])return SP.zone[k];
     if(e<3)return k===K.IND?(e===0?SP.lotOld.dirt[v]:SP.lotOld.farm[v]):SP.lotOld[k][v];return SP.lot[k][v];}
   if(k===K.PARK)return e<=1?SP.grass[w.gv[i]]:e<=2||e>=5?SP.parkG:SP.parkGV[0][W.flip[anc(i)]?1:0];if(k===K.POLICE)return e<3?SP.lotOld[K.COM][0]:SP.plaza;
@@ -7148,7 +7207,9 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
   const tl=T(tool);let ghost=null;
   const tileSp=(sp,x,y)=>c.drawImage(sp.c,(x-y)*16-X0-16,(x+y)*8-Y0);
   if(tl.id!=='inspect'){const tiles=drag&&drag.mode==='build'?tilesFor(tl,drag.a,drag.b):(hover?(tl.drag==='rect'?tilesFor(tl,hover,hover):[hover]):[]);
-    if((tl.id==='road'||tl.id==='avenue')&&drag&&drag.mode==='build'){const set=new Set(tiles.filter(([x,y])=>validAt(tl,x,y)).map(([x,y])=>idx(x,y)));c.globalAlpha=.85;
+    if(tl.id==='avenue'&&drag&&drag.mode==='build'){const tw=aveExpand(tiles),set=new Set(tw.filter(([x,y])=>validAt(tl,x,y)).map(([x,y])=>idx(x,y)));c.globalAlpha=.85;
+      for(const[x,y]of tw){if(!set.has(idx(x,y))){tileSp(SP.hl.bad,x,y);continue;}const code=wideMap.get(idx(x,y));tileSp(SP.wide[W.era>=5?1:0][code>=4?1:0][(code-2)%2][3],x,y);tileSp(SP.hl.road,x,y);}c.globalAlpha=1;}
+    else if((tl.id==='road'||tl.id==='avenue')&&drag&&drag.mode==='build'){const set=new Set(tiles.filter(([x,y])=>validAt(tl,x,y)).map(([x,y])=>idx(x,y)));c.globalAlpha=.85;
       for(const[x,y]of tiles){if(!set.has(idx(x,y))){tileSp(SP.hl.bad,x,y);continue;}tileSp((tl.id==='avenue'||W.level[idx(x,y)]&&W.kind[idx(x,y)]===K.ROAD?(W.era>=5?SP.aveF:SP.ave):W.era>=5?SP.roadF:W.era>=4?SP.road:SP.roadE[W.era])[roadMask(x,y,set)],x,y);tileSp(SP.hl.road,x,y);}c.globalAlpha=1;}
     else for(const[x,y]of tiles){const ok=validAt(tl,x,y);
       if(tl.size>1){for(let dy=0;dy<tl.size;dy++)for(let dx=0;dx<tl.size;dx++)if(inb(x+dx,y+dy))tileSp(ok?SP.hl.build:SP.hl.bad,x+dx,y+dy);}
@@ -7186,15 +7247,16 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
       for(const[dx,dy]of[[0,0],[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!isRailBr(xx,yy)||(dx||dy)&&!ts)continue;const f=SP.railBr[Math.max(3,Math.min(5,w.te[idx(xx,yy)]))][railBridgeKey(xx,yy)].front;
         if(f)drawSpr(c,f,sx+(dx-dy)*16,sy+(dx+dy)*8);}c.globalAlpha=ga;}
     if(k===K.RAIL)continue;
-    if(k===K.ROAD){if(w.terrain[i]===1){const e=Math.min(5,w.te[i]),ga=c.globalAlpha;c.globalAlpha=1;drawSpr(c,(w.level[i]?SP.bridgeA[Math.max(3,e)]:SP.bridge[e])[bridgeKey(x,y)],sx,sy);c.globalAlpha=ga;
+    if(k===K.ROAD){if(w.terrain[i]===1){const e=Math.min(5,w.te[i]),ga=c.globalAlpha;c.globalAlpha=1;drawSpr(c,(w.level[i]>=2?SP.bridgeW[Math.max(3,e)][wideOf(i).h]:w.level[i]?SP.bridgeA[Math.max(3,e)]:SP.bridge[e])[bridgeKey(x,y)],sx,sy);c.globalAlpha=ga;
         // a bridge deck is raised, so it would cover the front of a cart or walker still on the road tile behind it: draw those again on top
         for(const[dx,dy]of[[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!isRoad(xx,yy))continue;const j=idx(xx,yy),cb=bucket.get(j),fb=fbk.get(j),all=[];
           if(cb)for(const car of cb)all.push([carDepth(car),car,0]);if(fb)for(const o of fb)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}}
       const cs=bucket.get(i);if(fs){const all=[];if(cs)for(const car of cs)all.push([carDepth(car),car,0]);for(const o of fs)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}
       else if(cs)for(const car of cs)drawCar(c,car);
+      {const wd=w.level[i]>=2&&w.terrain[i]!==1&&wideOf(i);if(wd&&!wd.h&&!wideJunction(x,y,wd))wideMedian(c,x,y,wd);}
       {const ga=c.globalAlpha;c.globalAlpha=1;   // the near railing of this bridge tile and, on a bridge, of the bridge tiles just behind it: the traffic behind was just drawn again over this deck
         for(const[dx,dy]of[[0,0],[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;const j=idx(xx,yy);if(w.terrain[j]!==1||w.kind[j]!==K.ROAD||(dx||dy)&&w.terrain[i]!==1)continue;
-          const f=(w.level[j]?SP.bridgeA[Math.max(3,Math.min(5,w.te[j]))]:SP.bridge[Math.min(5,w.te[j])])[bridgeKey(xx,yy)].front;if(f)drawSpr(c,f,sx+(dx-dy)*16,sy+(dx+dy)*8);}c.globalAlpha=ga;}
+          const f=(w.level[j]>=2?SP.bridgeW[Math.max(3,Math.min(5,w.te[j]))][wideOf(j).h]:w.level[j]?SP.bridgeA[Math.max(3,Math.min(5,w.te[j]))]:SP.bridge[Math.min(5,w.te[j])])[bridgeKey(xx,yy)].front;if(f)drawSpr(c,f,sx+(dx-dy)*16,sy+(dx+dy)*8);}c.globalAlpha=ga;}
       if(hasSignal(x,y))drawSignals(c,x,y,sx,sy);if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);if(lanternOn&&w.terrain[i]!==1)lanternStreet(c,x,y,sx,sy,i);continue;}
     if(k===K.NONE){const t=w.trees[i];if(t){const pts=[];for(let j=0;j<t;j++)pts.push([.2+.6*hash(x,y,j*3+1),.2+.6*hash(x,y,j*3+2),(hash(x,y,j+40)*SP.tree.length)|0]);
         pts.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);const ph=now/(stormy?420:1700)+x*.9+y*.45;for(let j=0;j<pts.length;j++){const[u,v,s]=pts[j];bendDX=Math.round(Math.sin(ph+j*1.7)*(stormy?2.6:.8)+(stormy?.9:0));drawSpr(c,treeLook(s,x,y,j),sx+(u-v)*16,sy+(u+v)*8);}bendDX=0;}}
@@ -7979,12 +8041,24 @@ function bigAt(x,y){const ax=x&~1,ay=y&~1;if(ax+1>=N||ay+1>=N||hash(ax,ay,5)>.6)
   const dyn=W.te[a]===2&&k===K.IND,mL=dyn?3:k===K.IND?2:3;   // modern blocks, and dynasty master workshops (into a kiln village)
   for(const j of[a,a+1,a+N,a+N+1])if(W.kind[j]!==k||W.te[j]!==(dyn?2:4)||W.level[j]<mL||W.build[j]||W.fire[j])return-1;return a;}
 function bigSprite(a){const k=W.kind[a];if(W.te[a]===2&&SP.d3big)return SP.d3big;let mn=9;for(const j of[a,a+1,a+N,a+N+1])mn=Math.min(mn,W.level[j]);const arr=SP.big[k][k!==K.IND&&mn>=4?1:0];return arr[(hash(a%N,a/N|0,6)*arr.length)|0];}
-const carLat=car=>car.ped?(.36+.1*(car.dodge||0))*car.side:.16+.26*(car.dodge||0);
+const carLat=car=>{const w=inb(car.x,car.y)&&wideOf(idx(car.x,car.y));
+  if(w&&!(w.ax?!(car.d&1):(car.d&1))){const pd=w.ax?-DIRS[car.d][1]:DIRS[car.d][0];   // on a boulevard: two lanes per carriageway, walkers on the outer pavement
+    if(car.ped){const l=w.h?.95:.05,lo=w.ax?(l-.5)/pd:(l-.5)/pd;return lo;}if(car.lane==null)car.lane=Math.random()<.5?1:0;const inr=car.lane?.29:.7,l=w.h?inr:1-inr;return(l-.5)/pd;}
+  return car.ped?(.36+.1*(car.dodge||0))*car.side:.16+.26*(car.dodge||0);};
 function carDepth(car){const gx=car.x+.5+DIRS[car.d][0]*car.t,gy=car.y+.5+DIRS[car.d][1]*car.t,lo=carLat(car);return gx+gy+(DIRS[car.d][0]-DIRS[car.d][1])*lo;}
+// the boulevard ground for one half: which neighbours it meets decides ends, side streets and junctions
+function wideGround(x,y,i){const w=wideOf(i),f=w.ax?1:0,ahead=isRoad(x+DIRS[f][0],y+DIRS[f][1]),behind=isRoad(x-DIRS[f][0],y-DIRS[f][1]),[ox,oy]=wideOuter(x,y,w);
+  return SP.wide[W.te[i]>=5||W.era>=5?1:0][w.ax][w.h][(ahead?1:0)|(behind?2:0)|(isRoad(ox,oy)?4:0)|(wideJunction(x,y,w)?8:0)];}
+// the boulevard's planted median, drawn from the back half after its traffic: a street tree, two clipped shrubs and, every other tile, a double lamp post
+function wideMedian(c,x,y,w){const along=w.ax?y:x,items=[[.32,'tree'],[.62,'shrub'],[.84,'shrub']];if(along%2===0)items.unshift([.02,'lamp']);
+  for(const[a,k]of items){const gx=w.ax?x+1:x+a,gy=w.ax?y+a:y+1,X=Math.round((gx-gy)*16-X0),Y=Math.round((gx+gy)*8-Y0),h=hash(x*5+Math.round(a*10),y,437);
+    if(k==='tree'){const ga=c.globalAlpha;c.globalAlpha=ga*.22*(1-nightF*.6);c.fillStyle='#0c1a10';c.beginPath();c.ellipse(X+4,Y+1,6,2.5,0,0,6.283);c.fill();c.globalAlpha=ga;drawSpr(c,SP.medTree[(h*3)|0],X,Y);}
+    else if(k==='shrub')drawSpr(c,SP.medShrub[h<.3?1:0],X,Y);
+    else{drawSpr(c,SP.medLamp,X,Y);if(nightF>.05)for(const s2 of[-1,1])softGlow(c,X+s2*4,Y-17,12,'#ffe8b0',.45*nightF);}}}
 function drawCar(c,car){const gx=car.x+.5+DIRS[car.d][0]*car.t,gy=car.y+.5+DIRS[car.d][1]*car.t,pd=[-DIRS[car.d][1],DIRS[car.d][0]];
   const tx=Math.floor(gx),ty=Math.floor(gy),lo=carLat(car);let lift=0,nx=0,ny=0;
   if(isBridge(tx,ty)){const bk=bridgeKey(tx,ty),ax=bk>=9?1:0,r=bk%9,e=Math.min(5,W.te[idx(tx,ty)]);lift=bridgeLift(e,r/3|0,r%3,ax?gy-ty:gx-tx);
-    if(!car.ped&&e>=3){const f=Math.min(1,lift/Math.max(1,BRIDGE_H[e]));if(ax)nx=.07*f;else ny=.07*f;}}   // a car keeps its lane and rises with the deck; drawn a touch nearer so its roof stays off the far railing (never across the centre line)
+    if(!car.ped&&e>=3&&!wideOf(idx(tx,ty))){const f=Math.min(1,lift/Math.max(1,BRIDGE_H[e]));if(ax)nx=.07*f;else ny=.07*f;}}   // a car keeps its lane and rises with the deck; drawn a touch nearer so its roof stays off the far railing (never across the centre line)
   const lx=gx+pd[0]*lo+nx,ly=gy+pd[1]*lo+ny,sx=Math.round((lx-ly)*16-X0);let sy=Math.round((lx+ly)*8-Y0)-Math.round(lift);let sp=car.set?car.set[car.d]:car.em>=0&&SP.emer[car.e]?SP.emer[car.e][car.em][car.d]:(SP.veh[car.e]||SP.car)[car.c][car.d];if(sp.alt&&((now/(car.ped?260:190)+car.x*3+car.y*5)|0)%2)sp=sp.alt;drawSpr(c,sp,sx,sy);if(nightF>.15&&car.e>=3&&!car.ped)carLights(c,car,sx,sy);if(sp.ped&&car.e>=2&&(photoWx??W.wx)===1)umbrella(c,car,sp,sx,sy);
   if(car.st==='work'&&car.fire!=null){const f=car.fire,tx=(f%N-(f/N|0))*16-X0,ty=((f%N)+(f/N|0))*8+8-Y0-8,x0=sx,y0=sy-5;   // water arc onto the fire
     for(let k=0;k<16;k++){const u=((now/420+k/16)%1),x=x0+(tx-x0)*u,y=y0+(ty-y0)*u-Math.sin(u*Math.PI)*14;c.fillStyle=nightCss(k%2?'#8fd0ff':'#ffffff',nightF*.4,.95);c.fillRect(Math.round(x),Math.round(y),2,k%3?1:2);}
@@ -8533,7 +8607,7 @@ function start(data){resize();const gen=buildSpritesGen();let n=0;
   requestAnimationFrame(()=>setTimeout(step));}
 function start2(data){
   for(const sp of[...SP.tree,...Object.values(SP.treeS).flat()]){sp.g=0;sp.still=true;}for(const set of[SP.car,...SP.veh,...SP.boat,...SP.fleetB,...SP.fleetT,...SP.emer.filter(Boolean)])for(const a of set)for(const sp of[].concat(a))sp.g=0;
-  for(const e of SP.train)if(e)for(const t of e)for(const sp of t)sp.g=0;for(const set of[...SP.bridge,...SP.bridgeA,...SP.railBrA,...SP.railBrB])if(set)for(const sp of set)sp.noSh=true;
+  for(const e of SP.train)if(e)for(const t of e)for(const sp of t)sp.g=0;for(const set of[...SP.bridge,...SP.bridgeA,...SP.railBrA,...SP.railBrB,...SP.bridgeW.flat()])if(set)for(const sp of set)if(sp)sp.noSh=true;
   let loaded=false;
   try{const s=data&&data.save||localStorage.getItem(KEY);if(s){W=deserialize(s);recompute();loaded=true;}}catch(e){W=null;}
   if(!loaded){W=blankWorld((Math.random()*1e9)|0);genTerrain(W);starterStone();save();}
