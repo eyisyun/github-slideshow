@@ -7192,7 +7192,9 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
           if(cb)for(const car of cb)all.push([carDepth(car),car,0]);if(fb)for(const o of fb)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}}
       const cs=bucket.get(i);if(fs){const all=[];if(cs)for(const car of cs)all.push([carDepth(car),car,0]);for(const o of fs)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}
       else if(cs)for(const car of cs)drawCar(c,car);
-      if(w.terrain[i]===1){const f=(w.level[i]?SP.bridgeA[Math.max(3,Math.min(5,w.te[i]))]:SP.bridge[Math.min(5,w.te[i])])[bridgeKey(x,y)].front;if(f){const ga=c.globalAlpha;c.globalAlpha=1;drawSpr(c,f,sx,sy);c.globalAlpha=ga;}}   // the near railing, in front of the traffic
+      {const ga=c.globalAlpha;c.globalAlpha=1;   // the near railing of this bridge tile and of the bridge tiles just behind it, over any car reaching across them
+        for(const[dx,dy]of[[0,0],[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;const j=idx(xx,yy);if(w.terrain[j]!==1||w.kind[j]!==K.ROAD||(dx||dy)&&!cs&&!fs)continue;
+          const f=(w.level[j]?SP.bridgeA[Math.max(3,Math.min(5,w.te[j]))]:SP.bridge[Math.min(5,w.te[j])])[bridgeKey(xx,yy)].front;if(f)drawSpr(c,f,sx+(dx-dy)*16,sy+(dx+dy)*8);}c.globalAlpha=ga;}
       if(hasSignal(x,y))drawSignals(c,x,y,sx,sy);if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);if(lanternOn&&w.terrain[i]!==1)lanternStreet(c,x,y,sx,sy,i);continue;}
     if(k===K.NONE){const t=w.trees[i];if(t){const pts=[];for(let j=0;j<t;j++)pts.push([.2+.6*hash(x,y,j*3+1),.2+.6*hash(x,y,j*3+2),(hash(x,y,j+40)*SP.tree.length)|0]);
         pts.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);const ph=now/(stormy?420:1700)+x*.9+y*.45;for(let j=0;j<pts.length;j++){const[u,v,s]=pts[j];bendDX=Math.round(Math.sin(ph+j*1.7)*(stormy?2.6:.8)+(stormy?.9:0));drawSpr(c,treeLook(s,x,y,j),sx+(u-v)*16,sy+(u+v)*8);}bendDX=0;}}
