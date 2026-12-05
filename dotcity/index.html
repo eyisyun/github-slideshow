@@ -5045,9 +5045,9 @@ function wideStep(x,y,d){const w=inb(x,y)&&wideOf(idx(x,y));if(!w)return true;co
 // an avenue drag laid straight along its longer side, each tile paired with the one beside it
 let wideMap=new Map();
 function aveExpand(tiles){if(tiles._wide)return tiles;wideMap=new Map();if(!tiles.length)return tiles;const a=tiles[0],b=tiles[tiles.length-1];let ax=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?0:1;
-  if(tiles.length===1){const[x,y]=a;for(const[dx,dy]of DIRS){const w=inb(x+dx,y+dy)&&wideOf(idx(x+dx,y+dy));if(w&&(w.ax?dy:dx)){ax=w.ax;break;}}}
+  let shift=0;if(tiles.length===1){const[x,y]=a;for(const[dx,dy]of DIRS){const w=inb(x+dx,y+dy)&&wideOf(idx(x+dx,y+dy));if(w&&(w.ax?dy:dx)){ax=w.ax;shift=w.h;break;}}}   // a tap next to a boulevard extends it, lined up with its halves
   const out=[];const line=ax?tiles.filter(([x])=>x===a[0]):tiles.filter(([,y])=>y===a[1]);
-  for(const[x,y]of line){for(const h of[0,1]){const xx=ax?x+h:x,yy=ax?y:y+h;if(!inb(xx,yy))continue;wideMap.set(idx(xx,yy),2+h+2*ax);out.push([xx,yy]);}}out._wide=true;return out;}
+  for(const[x,y]of line){for(const h of[0,1]){const xx=ax?x+h-shift:x,yy=ax?y:y+h-shift;if(!inb(xx,yy))continue;wideMap.set(idx(xx,yy),2+h+2*ax);out.push([xx,yy]);}}out._wide=true;return out;}
 function wideTileOk(x,y,code){if(!inb(x,y))return false;const i=idx(x,y),k=W.kind[i];if(k===K.ROAD)return W.level[i]===1;if(k!==0)return false;
   if(DIRS.some(([dx,dy])=>isRoad(x+dx,y+dy)&&!W.level[idx(x+dx,y+dy)]))return false;   // not joined to an ordinary road
   if(W.terrain[i]===1){const ax=code>=4?1:0,al=ax?[[0,1],[0,-1]]:[[1,0],[-1,0]],side=ax?[[1,0],[-1,0]]:[[0,1],[0,-1]];
@@ -7216,8 +7216,8 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
       else tileSp(ok?SP.hl[tl.hl]:(tl.id==='bulldoze'?SP.outline:SP.hl.bad),x,y);
       if(ok&&!tl.drag)ghost=[x,y];}}
   else if(hover&&inb(...hover))tileSp(SP.outline,hover[0],hover[1]);
-  if(target){const[x,y]=target.g,ok=validAt(tl,x,y)&&costAt(tl,x,y)<=W.funds,sz=tl.size||1;
-    for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++)if(inb(x+dx,y+dy))tileSp(ok?SP.tgt.ok:SP.tgt.bad,x+dx,y+dy);
+  if(target){const[x,y]=target.g,sz=tl.size||1,ok=tgtOk(tl,x,y);
+    for(const[tx,ty]of tgtTiles(tl,x,y,sz))tileSp(ok?SP.tgt.ok:SP.tgt.bad,tx,ty);
     if(ok&&(tl.kind>=K.POLICE||tl.id==='deco'))ghost=[x,y];
   }
   if(selected)tileSp(SP.sel,selected[0],selected[1]);
@@ -7301,8 +7301,8 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
   if(dolEv){for(const m of dolItems(dolEv))if(m.fx>N)m.draw(c);}   // the procession itself is drawn with the town (houses in front hide it); only its call-out goes on top
   funFx(c);drawHuntTop(c);scoutFx(c);festFx(c,lw,lh);drawPlanes(c);sky(c,lw,lh);weatherFx(c,lw,lh);
   // the picked tile's edge and pin go on top of trees and buildings
-  if(target){const[x,y]=target.g,ok=validAt(tl,x,y)&&costAt(tl,x,y)<=W.funds,sz=tl.size||1;
-    for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++)if(inb(x+dx,y+dy))tileSp(SP.tgt.edge,x+dx,y+dy);
+  if(target){const[x,y]=target.g,sz=tl.size||1,ok=tgtOk(tl,x,y);
+    for(const[tx,ty]of tgtTiles(tl,x,y,sz))tileSp(SP.tgt.edge,tx,ty);
     const bx=(x-y)*16-X0,by=(x+y)*8-Y0+8*sz-7-(tl.id==='deco'?14:0)-Math.round(Math.abs(Math.sin(now/220))*4),fc=ok?'#ffd21f':'#ff3030';
     const row=(yy,x0,w,colr)=>{c.fillStyle=colr;c.fillRect(bx+x0,by+yy,w,1);};
     for(let r=0;r<7;r++){row(r-6,-4,9,'#1a1404');}for(let r=0;r<5;r++)row(r-5,-3,7,fc);
@@ -8422,7 +8422,11 @@ function endPointer(e){pointers.delete(e.pointerId);view.classList.remove('panni
 view.addEventListener('pointerup',endPointer);view.addEventListener('pointercancel',endPointer);
 view.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;$('#cost').hidden=true;}});
 function clearTarget(){target=null;const el=$('#tconf');if(el)el.hidden=true;}
-function showTarget(){const el=$('#tconf');if(!target){el.hidden=true;return;}const t=T(tool),[x,y]=target.g,ok=validAt(t,x,y),c=ok?costAt(t,x,y):0,rich=c<=W.funds;
+// the tiles a tap would build on (a boulevard pair for an avenue), whether all of them can be built, and what it costs
+function tgtTiles(t,x,y,sz){if(t.id==='avenue')return aveExpand([[x,y]]);const out=[];for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++)if(inb(x+dx,y+dy))out.push([x+dx,y+dy]);return out;}
+function tgtCost(t,x,y){return t.id==='avenue'?planCost(t,[[x,y]]).c:costAt(t,x,y);}
+function tgtOk(t,x,y){if(t.id==='avenue'){const tw=aveExpand([[x,y]]);return tw.length===2&&tw.every(([a,b])=>validAt(t,a,b))&&tgtCost(t,x,y)<=W.funds;}return validAt(t,x,y)&&costAt(t,x,y)<=W.funds;}
+function showTarget(){const el=$('#tconf');if(!target){el.hidden=true;return;}const t=T(tool),[x,y]=target.g,ok=t.id==='avenue'?aveExpand([[x,y]]).every(([a,b])=>validAt(t,a,b)):validAt(t,x,y),c=ok?tgtCost(t,x,y):0,rich=c<=W.funds;
   $('#tcRot').hidden=!((t.id==='deco'&&DECO_ROT[subSel.deco])||canTurn(t));
   el.classList.toggle('bad',!ok||!rich);el.hidden=false;
   $('#tcOk').hidden=!ok||!rich;$('#tcOk').innerHTML=`${t.id==='bulldoze'?'철거':(t.id==='road'||t.id==='avenue')&&W.terrain[idx(x,y)]===1&&W.kind[idx(x,y)]!==K.ROAD?'다리 놓기':'여기에 짓기'}${c?` <small>${money(c)}</small>`:''}`;
