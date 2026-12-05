@@ -7761,13 +7761,17 @@ function bigDecoAnim(c,ax,ay,a){const L=W.level[a],sp=SP.bigD[L],m=sp&&sp.bd;if(
   c.globalAlpha=ga;}
 // people on a decoration bench by day: each seat is taken now and then by someone who sits a while (now and then lifting a
 // hand, a cup or a page), then the seat is empty again; nobody sits there at night
-// 장독대 life: the sun glinting on a jar now and then by day, and a grandmother who comes to lift a lid and look in, then walks off.
+// 장독대 life: the sun glinting on a jar now and then by day, and a grandmother who walks up, lifts a lid, looks in, puts it back and walks off.
 function jangAnim(c,sp,X,Y,i){const m=sp.jang,t=now/1000,ga=c.globalAlpha,ox=X+sp.ox,oy=Y+sp.oy,cx=ox+16,cy=oy+sp.h-8;
   if(nightF<.5){const g=m.glints[((t*.5+hash(i%N,i/N|0,68)*9)|0)%m.glints.length],f=(t*.5)%1;if(f<.25){c.globalAlpha=ga*(1-Math.abs(f-.125)*8)*(1-nightF);c.fillStyle='#fffbe8';
     c.fillRect(cx+g[0],cy+g[1],1,1);c.fillRect(cx+g[0]-1,cy+g[1],1,1);c.fillRect(cx+g[0]+1,cy+g[1],1,1);c.fillRect(cx+g[0],cy+g[1]-1,1,1);c.fillRect(cx+g[0],cy+g[1]+1,1,1);}}
-  c.globalAlpha=ga;if(!(clockT>=7&&clockT<18))return;const per=46,q=t/per+hash(i%N,i/N|0,69),f=q-(q|0);if(f>.5)return;
-  const walk=f<.08?f/.08:f>.42?(.5-f)/.08:1,x=cx+m.nan[0]+Math.round((1-walk)*-8),y=cy+m.nan[1],bend=walk>=1&&((t*.6)%2)<1.2;
-  drawPerson(c,{body:'#ece6d6',pants:'#3a3e52',pose:bend?'bend':'stand',seed:7,hair:'#d8d4cc'},x,y,false);c.globalAlpha=ga;}
+  c.globalAlpha=ga;if(!(clockT>=7&&clockT<18))return;const per=46,q=t/per+hash(i%N,i/N|0,69),s=(q-(q|0))*per;if(s>15)return;   // one 15 s visit every 46 s
+  const sx=cx+m.nan[0],sy=cy+m.nan[1],G=SP.walker('#ece6d5','#3a3e52'),step=((t*4)|0)%2;
+  if(s<3||s>12){const u=s<3?1-s/3:(s-12)/3;drawSpr(c,s<3?(step?G[3].alt:G[3]):(step?G[1].alt:G[1]),Math.round(sx-u*12),Math.round(sy+u*6));c.globalAlpha=ga;return;}   // walks in, walks off
+  const pose=(s>4&&s<6.5)||(s>8.5&&s<10.5)?'bend':'stand';                                                                             // lifts the lid, looks in, puts it back
+  drawPerson(c,{body:'#ece6d5',pants:'#3a3e52',pose,seed:3,hair:'#5a5560'},sx,sy,false);   /* grey hair, the same as her walking figure */
+  if(s>4.6&&s<6.2||s>8.8&&s<10.2){c.fillStyle=nightCss('#4a2a1c',nightF*.6);c.fillRect(sx+3,sy-6,3,1);c.fillStyle=nightCss('#6a4232',nightF*.6);c.fillRect(sx+4,sy-7,1,1);}   // the lid in her hands
+  c.globalAlpha=ga;}
 // 솟대 life: five-colour cloth strips fluttering from the tallest pole, and a magpie that lands beside one of the ducks for a while.
 function sotAnim(c,sp,X,Y,i){const m=sp.sot,t=now/1000,ga=c.globalAlpha,ox=X+sp.ox,oy=Y+sp.oy,cx=ox+16,cy=oy+sp.h-8,nt=nightF;
   ['#e04a3a','#f2c140','#ffffff','#3a6fd0','#3a9a5a'].forEach((cl,k)=>{c.fillStyle=nightCss(cl,nt*.6);const bx=cx+m.strips[k],L=[5,7,6,7,5][k];   // strips hanging from the rope, swaying
