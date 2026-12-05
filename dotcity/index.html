@@ -2456,11 +2456,35 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let k=0;k<3;k++)jar(pb,cx-9+k*2.6,cy-3-k*1.3,.8,['#4a5a6a','#8aa0a8','#5a4a3a'][(k+v)%3]);firewood(pb,cx+3,cy+7,3);},
       (cx,cy)=>({em:[[cx+11,cy-15,'smoke']],lights:[[cx-10,cy+3]]})));
     ;yield;
-    SP.police2=mk1(52,(pb,cx,cy)=>{hanok(pb,cx+3,cy-3,8,6,41);giwa(pb,cx+3,cy-10,10,6);posts(pb,[[cx-10,cy+1],[cx-4,cy+4]],12,'#c0392b');
-      pb.line(cx-10,cy-10,cx-4,cy-7,col('#c0392b'));for(let k=0;k<4;k++)pb.put(cx-9+k*1.6|0,cy-11+k*.8|0,col('#c0392b',.2));});
+    // 포도청: a walled yard: tiled stone walls along the front, a raised red gate (솟을대문) with its own little roof, the hall behind with a
+    // dark name board, a tall pole with the long red banner of the watch, a drum on a stand, and two constables (포졸) in black felt hats
+    // with red tassels holding spears by the gate. Red lanterns light the gate at night.
+    SP.police2=mk1(56,(pb,cx,cy)=>{hanok(pb,cx+4,cy-4,8,6,41);giwa(pb,cx+4,cy-11,10,6);
+      for(let k=-2;k<=2;k++)pb.put(cx+4+k,cy-9,col('#2a2a30'));pb.put(cx+3,cy-9,col('#d8b040'));pb.put(cx+5,cy-9,col('#d8b040'));            // name board
+      damjang(pb,cx-15,cy,cx-7,cy+4);damjang(pb,cx-1,cy+7,cx+14,cy+1);                                                                         // front walls
+      posts(pb,[[cx-7,cy+4],[cx-2,cy+6.5]],10,'#b83228');giwa(pb,cx-4.5,cy-5,5,3);                                                              // the gate and its roof
+      for(let i=0;i<20;i++)pb.put(cx+12,cy-2-i,col('#6a4a30',i%4?0:-.1));pb.put(cx+12,cy-22,col('#d8b040'));                                   // banner pole
+      for(let r=0;r<9;r++)for(let k=1;k<=3;k++)pb.put(cx+12-k,cy-20+r+(k>>1),col(r>1&&r<5&&k===2?'#1a1a1a':'#c0392b',k===3?-.15:0));         // the long red banner
+      pb.box({cx:cx+9,cy:cy+3,hw:1.5,h:3,L:()=>col('#c0392b'),R:()=>col('#8a2a20'),T:()=>col('#e8d8b0')});                                     // drum
+      const TL=[];torch(pb,cx-14,cy+2,10,TL);torch(pb,cx+5,cy+9,10,TL);pb.torches=TL;},   // torches either side of the gate
+      (cx,cy)=>({lights:[[cx-7,cy-5],[cx-2,cy-3]],guards:[[cx-11,cy+4,0],[cx+1,cy+9,1]]}));
     SP.seodang=mk2(64,(pb,cx,cy)=>{hanok(pb,cx+6,cy-6,14,7,51);giwa(pb,cx+6,cy-14,17,8);
-      for(let k=0;k<11;k++)pb.box({cx:cx-29+k*2.7,cy:cy+1+k*1.35,hw:1.5,h:3,L:()=>col(STONE),R:()=>col(STONE,-.3),T:()=>col(TILE)});treeInto(pb,cx-14,cy-2,1,4,520);});
-    SP.parkE[2].push(mk1(48,(pb,cx,cy)=>{pb.box({cx,cy:cy-1,hw:7,h:2,L:()=>col(STONE),R:()=>col(STONE,-.3),T:()=>col('#cfc9bc')});posts(pb,[[cx-5,cy-3],[cx+5,cy-3],[cx,cy-.5],[cx,cy-5.5]],7,WOOD);giwa(pb,cx,cy-10,9,6);treeInto(pb,cx-11,cy+3,1,3,540);}));
+      for(let k=0;k<11;k++)pb.box({cx:cx-29+k*2.7,cy:cy+1+k*1.35,hw:1.5,h:3,L:()=>col(STONE),R:()=>col(STONE,-.3),T:()=>col(TILE)});treeInto(pb,cx-14,cy-2,1,4,520);
+      const TL=[];torch(pb,cx-3,cy+12,10,TL);torch(pb,cx+18,cy+6,10,TL);pb.torches=TL;});   // torches lit at the yard by night
+    // 정자: a two-step dressed-stone plinth with stepping stones up to it, a plank floor (마루) on red-lacquered posts, carved railings on
+    // the open sides, a painted band (단청) under the eaves, an upturned tiled roof; an old pine, rocks and azaleas round it, a scholar resting inside
+    SP.parkE[2].push(mk1(50,(pb,cx,cy)=>{treeInto(pb,cx-11,cy+1,1,4,540);
+      for(const[x,y]of[[cx+6,cy+6],[cx+9,cy+4]])pb.ell(x,y,1.6,(dx,dy)=>col('#c9c3b6',dy<0?.1:-.15));                                        // stepping stones
+      pb.box({cx,cy:cy+1,hw:9,h:2,L:(a,b)=>col(STONE,((a|0)>>1)%2?-.06:.04),R:()=>col(STONE,-.3),T:(u,v,x,y)=>col('#cfc9bc',hash(x,y,61)<.12?-.08:0)});
+      pb.box({cx,cy:cy-1,hw:7.5,h:1.5,L:()=>col('#b9b3a6'),R:()=>col('#b9b3a6',-.28),T:()=>col('#d6d0c3')});
+      pb.box({cx,cy:cy-2.5,hw:6.5,h:1,L:()=>col('#8a6238'),R:()=>col('#8a6238',-.25),T:(u,v,x,y)=>col('#a07a4a',(x+y)%3===0?-.1:.04)});        // 마루 planks
+      const RED='#b83228';for(const[x,y]of[[cx-6,cy-3],[cx+6,cy-3],[cx,cy],[cx,cy-6]])for(let i=0;i<8;i++)pb.put(x,y-i,col(RED,i===7?.15:i%3?0:-.08));
+      for(const[x0,y0,x1,y1]of[[cx-6,cy-5,cx,cy-2],[cx,cy-2,cx+6,cy-5]]){pb.line(x0,y0,x1,y1,col('#8a3a24'));for(let k=1;k<6;k+=2){const x=Math.round(x0+(x1-x0)*k/6),y=Math.round(y0+(y1-y0)*k/6);pb.put(x,y+1,col('#8a3a24',-.1));}}   // railings
+      for(let k=-7;k<=7;k++){const y=cy-11+Math.abs(k)*.5;pb.put(cx+k,Math.round(y),col(k%3===0?'#c0392b':k%3===1?'#2f7a5a':'#3a6fd0'));}           // 단청 band
+      giwa(pb,cx,cy-12,10,7);
+      pb.put(cx+2,cy-6,col('#f2ede0'));pb.put(cx+3,cy-6,col('#e8e2d0'));pb.put(cx+2,cy-7,col('#f0c49a'));pb.put(cx+2,cy-8,col('#1a1a1a'));pb.put(cx+1,cy-8,col('#1a1a1a'));pb.put(cx+3,cy-8,col('#1a1a1a'));   // a scholar in a gat
+      for(const[x,y]of[[cx+11,cy+1],[cx-4,cy+6]]){pb.ell(x,y,2,(dx,dy)=>col('#8f897d',dy<-.2?.15:-.1));}
+      for(let k=0;k<7;k++){const x=cx+9+((hash(k,7,62)*5)|0),y=cy-3+((hash(k,8,62)*4)|0);pb.put(x,y,col(hash(k,9,62)<.5?'#e86a9a':'#3f7a36'));}}));
     SP.parkE[2].push(mk1(46,(pb,cx,cy)=>{pb.ell(cx+2,cy,8,(dx,dy)=>col(PAL.w2,hash(dx*9|0,dy*9|0,2)<.12?.3:0));treeInto(pb,cx-9,cy+1,1,4,541);for(let k=0;k<3;k++)pb.put(cx+k*2,cy-1+k,col('#f2a0b0'));}));
     SP.palace=mk2(100,(pb,cx,cy)=>{pb.box({cx,cy:cy-1,hw:24,h:12,L:(a,b)=>{const m=a-12;if(Math.abs(m)<3.5&&b<7+Math.sqrt(Math.max(0,12.25-m*m))*.6)return col('#2a2622');return col('#c9c2b0',((a|0)+((b/3)|0))%4===0?-.1:0);},
         R:(a,b)=>col('#c9c2b0',-.25+(((a|0)+((b/3)|0))%4===0?-.08:0)),T:()=>col('#b0a998')});
@@ -3817,10 +3841,19 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let k=0;k<5;k++)pb.put(cx+5+k,cy+9-((k*3)%2),col(['#4f9a3e','#7ab84a'][k%2]));
         {const x=cx+11,y=cy+1;for(let k=0;k<5;k++){pb.put(x+k-2,y-1,col('#8a6238'));}pb.put(x-2,y,col('#5a3a22'));pb.put(x+2,y,col('#5a3a22'));}},   // bench
         (cx,cy)=>({herb:1,lights:[[cx-4,cy+5],[cx+6,cy-5]],em:[[cx+2,cy-18,'smoke']]})),
-      mk1(52,(pb,cx,cy)=>{pb.box({cx,cy:cy,hw:12,h:2,L:()=>col(STONE),R:()=>col(STONE,-.3),T:()=>col(STONE,.15)});
-        pb.box({cx,cy:cy-2,hw:9,h:7,L:(a,b)=>(a|0)%4===0||b<1?col(WOOD):b>=2&&b<5&&(a|0)%4>=1?col('#c9b38a',(((a*2)|0)+((b*2)|0))%2?0:-.12):col(HW),
-          R:(a,b)=>(a|0)%4===0||b<1?col(WOOD,-.25):a>=3&&a<7&&b>=5&&b<6.5?col('#2a4a6a'):col(HW,-.25)});
-        giwa(pb,cx,cy-10,12,7);pots(pb,cx-8,cy+5,2,'#5a3a28');},(cx,cy)=>({lights:[[cx,cy-2]]})),
+      // 혜민서: a tiled hanok clinic with an open lattice front and a name board (현판) over the door, a herb garden in rows (green, purple
+      // and yellow), round drying trays of herbs on a stand, a row of glazed medicine jars, a pot of herbs simmering on a brazier (steam) and
+      // a physician in white with a black gat grinding herbs in a boat-shaped mortar (약연)
+      mk1(56,(pb,cx,cy)=>{hanok(pb,cx+3,cy-4,9,6,73,0);giwa(pb,cx+3,cy-11,11,7);
+        for(let k=-2;k<=2;k++)pb.put(cx+3+k,cy-10,col('#2a3a2a'));pb.put(cx+2,cy-10,col('#e8d090'));pb.put(cx+4,cy-10,col('#e8d090'));             // 현판
+        for(let r=0;r<3;r++)for(let k=0;k<7;k++){const x=cx-13+k*2+r,y=cy+3+r-(k>>1);pb.put(x,y,col(['#4f9a3e','#7ab84a','#5f8a3e'][(k+r)%3]));pb.put(x,y-1,col(r===0?'#b07ac0':r===1?'#e8c04a':'#6faa4a'));}   // herb rows
+        for(const[x,y]of[[cx-9,cy-2],[cx-5,cy-4]]){for(let i=0;i<5;i++)pb.put(x,y-i,col(WOOD,-.1));pb.ell(x,y-5,2.6,(dx,dy,X,Y)=>dx*dx+dy*dy>.55?col('#b08850'):col(hash(X,Y,63)<.5?'#6a8a3a':'#9a6a3a'));}   // drying trays
+        for(let k=0;k<4;k++)jar(pb,cx+7+k*2,cy+5-k,.7,['#5a3a2a','#3a4a5a','#6a4a2a','#4a3a2a'][k]);                                           // medicine jars
+        pb.box({cx:cx-1,cy:cy+6,hw:1.6,h:1.5,L:()=>col('#5a5a60'),R:()=>col('#3a3a40'),T:()=>col('#ff7a3a')});pots(pb,cx-2,cy+4,1,'#4a3a2a');   // brazier and herb pot
+        pb.put(cx+2,cy+8,col('#6a5a4a'));pb.put(cx+3,cy+8,col('#7a6a5a'));pb.put(cx+4,cy+8,col('#6a5a4a'));                                      // 약연
+        pb.put(cx+3,cy+7,col('#f2ede0'));pb.put(cx+4,cy+7,col('#e8e2d0'));pb.put(cx+3,cy+6,col('#f2ede0'));pb.put(cx+4,cy+6,col('#e0d8c4'));pb.put(cx+3,cy+5,col('#f0c49a'));
+        for(let k=-1;k<=2;k++)pb.put(cx+2+k,cy+4,col('#1a1a1a'));pb.put(cx+3,cy+3,col('#1a1a1a'));const TL=[];torch(pb,cx+13,cy+1,9,TL);pb.torches=TL;},                                               // the physician
+        (cx,cy)=>({lights:[[cx+3,cy-3]],em:[[cx-2,cy+1,'smoke']]})),
       mk1(60,(pb,cx,cy)=>{const f=t=>(a,b,hw,h)=>{if(b>=h-1.5)return col('#efe8d8',t);if(((b>=2&&b<4.5)||(b>=7.5&&b<10))&&(a|0)%4>=1&&(a|0)%4<3&&a>1&&a<hw-1)return winC(Math.floor(a/4)+(t?40:0),b<6?0:1,5401,.6,'#4f6f8f');return brick('#c9bfae',t)(a,b);};
         pb.box({cx,cy:cy-1,hw:11,h:14,L:f(0),R:f(-.24),T:()=>col('#6a6a70')});pb.roof(cx,cy-15,12,6,'#4a4a55');
         pb.box({cx:cx+5,cy:cy-21,hw:2,h:2,L:()=>col('#ffffff'),R:()=>col('#e0302a'),T:()=>col('#ffffff')});plaque(pb,cx-6,cy-8);},(cx,cy)=>({lights:[[cx-5,cy+2],[cx+5,cy+2]]})),
@@ -7283,7 +7316,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
     else if(k===K.DECO){const sp=decoSprite(i),oy=sp.gp?8:0;drawSpr(c,sp,sx,sy+oy);if(sp.seats)benchSit(c,sp,sx,sy+oy,i);extras(c,sp,sx,sy+oy,blinkOn);emit(sp,sx,sy+oy);if(sp.fount)fountAnim(c,sp,sx,sy+oy,i);if(sp.xm)xmasAnim(c,sp,sx,sy+oy);if(sp.jang)jangAnim(c,sp,sx,sy+oy,i);if(sp.sot)sotAnim(c,sp,sx,sy+oy,i);}
     else if((k===K.DEPOT||k===K.PORT)&&w.anchor[i]<0){const e=Math.min(5,w.te[i]),sp=FL(k===K.DEPOT?SP.depot[Math.max(3,e)]:SP.port[e],i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
     else if((k===K.POLICE||k===K.FIRE||k===K.HOSP)&&w.anchor[i]>=0){const a=w.anchor[i];if(i===a+N+1){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,Math.max(3,w.te[a])),a);drawSpr(c,sp,asx,asy);extras(c,sp,asx,asy,blinkOn);sirenBlink(c,sp,k,asx,asy);fronts(a,2);}}
-    else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);if(k===K.HOSP&&w.te[i]<2)herbAnim(c,sp,sx,sy,i);}
+    else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);if(k===K.HOSP&&w.te[i]<2)herbAnim(c,sp,sx,sy,i);if(sp.guards)guardAnim(c,sp,sx,sy,i);}
     else if(k===K.WIND){drawSpr(c,SP.wind,sx,sy);blades(c,sx,sy,i);}
     else if(k===K.TOWER){const sp=FL(civSprite(K.TOWER,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
     else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=k===K.PORT&&w.te[a]<2&&SP.port2r?SP.port2r[w.te[a]][portRot(a)]:FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO){if(w.level[a]===10)clockAnim(c,asx,asy,a);else bigDecoAnim(c,asx,asy,a);}if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);if(k===K.PORT&&w.te[a]<2)portAnim(c,asx,asy,a);}fronts(a,sz);}}
@@ -7580,7 +7613,11 @@ function personSpr(o){const key=JSON.stringify(o);let sp=psCache.get(key);if(sp)
     if(pose==='pesDn'){P(6,6,skin);P(1,6,skin);for(let k=3;k<=10;k++)P(7,k,col('#9a7448',k%3?0:-.1));}
     if(pose==='sit'||pose==='sit2'){const u=pose==='sit2'?1:0;P(6,5+dn-u,skin);P(7,6+dn-u,skin);P(1,6+dn,skin);}
     if(pose==='carry'){const it=o.item||'#8a5a34';P(1,5,skin);P(5,5,skin);for(let x=2;x<=4;x++){P(x,5,col(it));P(x,6,col(it,-.15));}}
-    if(pose==='bend'&&o.item){P(6,7,col(o.item));P(7,7,col(o.item,-.2));}}
+    if(pose==='bend'&&o.item){P(6,7,col(o.item));P(7,7,col(o.item,-.2));}
+    if(o.podol&&!dn){const K2=col('#16161c'),K3=col('#26262e'),R=col('#c0392b'),RD=col('#962a20');   // 포졸: black 전립 with a red tassel, black 쾌자 with a white badge, red sash, white trousers
+      for(let x=0;x<=6;x++)P(x+bx,1,x===0||x===6?K3:K2);P(2+bx,0,K2);P(3+bx,0,K2);P(4+bx,0,K3);P(3+bx,-1,R);P(4+bx,-1,RD);P(3+bx,-2,R);
+      P(2+bx,4,K2);P(3+bx,4,K2);P(4+bx,4,K3);P(2+bx,5,K2);P(3+bx,5,col('#f2ede0'));P(4+bx,5,K3);P(2,6,R);P(3,6,R);P(4,6,RD);
+      const WT=col('#e8e2d4'),WD=col('#c8c0b0');P(2,7,WT);P(3,7,WT);P(4,7,WD);P(2,8,col('#f4f0e6'));P(4,8,col('#d8d2c4'));}}
   sp=mk(pb,-X-3,-Y-10);sp.g=0;psCache.set(key,sp);return sp;}
 function drawPerson(c,o,x,y,fl){const sp=personSpr(o);drawSpr(c,fl?flipped(sp):sp,Math.round(x),Math.round(y));}
 // traders at the stone-age trading posts and bronze-age markets, by day: the seller ('v') beside the counter now and then holds up
@@ -7896,6 +7933,13 @@ function wellAnim(c,sp,sx,sy,i){const base=SP.well;if(!base.wellAt)return;const 
   const g=(t*.06)%1,go=g<.5,s=go?g/.5:(1-g)/.5;drawPerson(c,{body:'#c0392b',pants:'#5a4a3a',pose:'carry',item:'#6a3e28',seed:(hash(i,2,84)*90)|0},X+(-6-s*10)*F,Y+5+s*4,go?!fl:fl);}
 // the healer at work, by day: grinding herbs in the mortar (stone age) or stirring the cauldron with steam rising (bronze age); a
 // patient rests on a mat or sits on the bench waiting. Mirrored huts mirror them.
+// 포졸 at the 포도청 gate: drawn as the town's own people (navy coat, black felt hat with a red tassel), each holding a spear, and now and then
+// one shifts his weight or turns to look down the street
+function guardAnim(c,sp,sx,sy,i){const t=now/1000,ga=c.globalAlpha;for(const[gx,gy,fl]of sp.guards){const X=sx+sp.ox+(sp.mir?sp.w-1-gx:gx),Y=sy+sp.oy+gy,f=(fl?1:0)^(sp.mir?1:0),
+    q=(t/7+hash(i%N,gx,71))%1,pose=q<.12?'call':'stand';
+    drawPerson(c,{body:'#4a5470',pants:'#e8e2d4',pose,seed:4+gx,podol:1},X,Y,!!f);
+    const hx=X+(f?-3:3),nt=nightF*.6;c.fillStyle=nightCss('#7a5a3a',nt);c.fillRect(hx,Y-11,1,10);c.fillStyle=nightCss('#d8dce2',nt);c.fillRect(hx,Y-13,1,2);c.fillStyle=nightCss('#c0392b',nt);c.fillRect(hx,Y-11,1,1);}   // spear with a red tassel
+  c.globalAlpha=ga;}
 function herbAnim(c,sp,sx,sy,i){const e=Math.min(5,W.te[i]),base=SP.hosp[e];if(!base||base.herb==null)return;const F=W.flip[anc(i)]?-1:1,X=sx,Y=sy+8,t=now/1000+hash(i%N,i/N|0,85)*9,day=clockT>=6.5&&clockT<19.5,sd=(hash(i,1,86)*90)|0;
   if(base.herb===1){for(let k=0;k<3;k++){const q=((t*.5+k/3)%1);c.globalAlpha=(1-q)*.6;c.fillStyle=nightCss('#f2f2ee',nightF*.6);c.fillRect(Math.round(X+(-4+Math.sin(t*2+k)*1.5)*F),Math.round(Y-12-q*9),1,1);}c.globalAlpha=1;}   // steam
   if(!day)return;
