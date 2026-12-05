@@ -2092,7 +2092,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     const flame=(pb,x,y)=>{pb.put(x,y,[col('#e0582a'),col('#ff8a3a')]);pb.put(x+1,y,[col('#d84a22'),col('#ff7a2a')]);pb.put(x,y-1,[col('#f2a040'),col('#ffd27a')]);pb.put(x+1,y-1,[col('#f0c050'),col('#fff0a0')]);
       pb.put(x,y-2,[col('#f6d070'),col('#fff6c8')]);pb.put(x+1,y-3,[col('#f2a040'),col('#ffc060')]);};
     const torch=(pb,x,y,h=11,tl)=>{x=Math.round(x);y=Math.round(y);posts(pb,[[x,y]],h,'#5a3a22');pb.put(x+1,y-h+2,col('#4a2e1a'));
-      pb.put(x,y-h,col('#8a6a3a'));pb.put(x+1,y-h,col('#6a4a2a'));pb.put(x,y-h-1,col('#3a2414'));pb.put(x+1,y-h-1,col('#2a1a10'));flame(pb,x,y-h-2);if(tl)tl.push([x,y-h-4]);};
+      pb.put(x,y-h,col('#8a6a3a'));pb.put(x+1,y-h,col('#6a4a2a'));pb.put(x,y-h-1,col('#3a2414'));pb.put(x+1,y-h-1,col('#2a1a10'));flame(pb,x,y-h-2);if(tl)tl.push([x,y-h-4,h+4]);};   // [flame x, flame y, height down to the ground]
     // 정료대: a stone fire stand of the palace yard, a short octagonal pillar holding an iron dish of burning pine
     const fireStand=(pb,x,y,tl)=>{x=Math.round(x);y=Math.round(y);pb.box({cx:x,cy:y,hw:2,h:1,L:()=>col('#c9c3b6'),R:()=>col('#c9c3b6',-.3),T:()=>col('#dcd6ca')});
       for(let k=1;k<7;k++){pb.put(x-1,y-k,col('#d4cec2',k===6?.1:0));pb.put(x,y-k,col('#a9a397',k===6?.05:0));}pb.ell(x,y-8,2.4,(dx,dy)=>col('#3a3a3e',dy>0?-.2:.05));
@@ -8057,10 +8057,10 @@ function bigParkAnim(c,sp,ax,ay,a){const t=now/1000,fl=!!W.flip[a],seed=hash(a%N
 // torch flames flicker: a tip that leaps and sways over the static flame, brighter at night, with a rising spark now and then
 // a living torch flame: layered tongues (deep red outside, orange, yellow, a white-hot core at night) that sway and flicker on their own
 // rhythm, embers that spit up and drift off, a thin wisp of smoke, and at night a breathing glow with a warm pool of light on the ground
-function torchFlicker(c,sp,x,y){const ga=c.globalAlpha,t=now/1000,nf=nightF;for(const[lx,ly]of sp.torches){const X=Math.round(x+sp.ox+lx),Y=Math.round(y+sp.oy+ly),sd=lx*1.7+ly*.9,
+function torchFlicker(c,sp,x,y){const ga=c.globalAlpha,t=now/1000,nf=nightF;for(const[lx,ly,gh]of sp.torches){const X=Math.round(x+sp.ox+lx),Y=Math.round(y+sp.oy+ly),sd=lx*1.7+ly*.9,
     fl=.78+.22*(Math.sin(t*11+sd)*.5+Math.sin(t*17.3+sd*2)*.3+Math.sin(t*4.7+sd*.5)*.2),bx=X+1,by=Y+3,h=4.5+2.2*fl;
-    if(nf>.05){c.globalCompositeOperation='lighter';c.globalAlpha=ga*nf*(.32+.16*fl);c.drawImage(glowTexOf('warm'),X-24,Y-10);c.globalCompositeOperation='source-over';
-      softGlow(c,bx,by-3,7+3*fl,'rgba(255,170,90,1)',ga*nf*.35);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=ga*nf*.16*fl;c.fillStyle='#ff9a4a';c.beginPath();c.ellipse(bx,by+10,9+2*fl,3.5+fl,0,0,6.283);c.fill();c.restore();c.globalAlpha=ga;}   // glow and the light on the ground
+    if(nf>.05){const gt=glowTexOf('warm');c.globalCompositeOperation='lighter';c.globalAlpha=ga*nf*(.32+.16*fl);c.drawImage(gt,Math.round(bx-gt.width/2),Math.round(by-3-gt.height/2));c.globalCompositeOperation='source-over';   // centred on the flame whatever the glow texture's size
+      softGlow(c,bx,by-3,7+3*fl,'rgba(255,170,90,1)',ga*nf*.35);if(gh){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=ga*nf*.12*fl;c.fillStyle='#ff9a4a';c.beginPath();c.ellipse(X+.5,Y+gh,6+1.5*fl,2.5+.6*fl,0,0,6.283);c.fill();c.restore();}c.globalAlpha=ga;}   // glow, and a soft pool of light round the foot of the pole
     for(let k=0;k<2;k++){const f=(t*.55+k*.5+sd*.13)%1,sx2=Math.round(bx+Math.sin(t*1.3+k*2+f*4)*1.5+f*2),sy2=Math.round(by-h-2-f*9);c.globalAlpha=ga*(1-f)*(.35-nf*.15);c.fillStyle=k?'#8a8a8a':'#6a6a6a';c.fillRect(sx2,sy2,1,1);}   // a wisp of smoke
     c.globalAlpha=ga;
     flameTongue(c,bx,by,h,1.7,sd,['#c8321a','#e0582a','#f07a2a'],t);                                                       // outer flame
