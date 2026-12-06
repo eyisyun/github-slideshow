@@ -860,6 +860,32 @@ function* buildSpritesGen(){
         if((m&2)&&v>.79&&v<.88&&Math.floor(u*16)%2===0)return z;if((m&8)&&v<.21&&v>.12&&Math.floor(u*16)%2===0)return z;}
       if(sx&&Math.abs(dv-.13)<.04||sy&&Math.abs(du-.13)<.04){if(hash(x,y,407)<.3)return col(av?'#3f4350':PAL.asph,-.1);}   // darker wheel paths
       return asphalt(av?'#3f4350':PAL.asph,x,y,420+av);});}
+  // 2-tile boulevard halves, per style (0 modern asphalt, 1 future) x axis x half x mask (1 road ahead, 2 road behind, 4 side street on the outer edge, 8 junction: no median)
+  SP.wide=[0,1].map(st=>[0,1].map(ax=>[0,1].map(h=>{const out=[];for(let m=0;m<64;m++)out[m]=G((u,v,x,y)=>{const l=ax?u:v,al=ax?v:u,inr=h?l:1-l,jn=m&8,base=st?'#2c3246':'#3f4350',line=st?'#5fe6f2':PAL.line,dash=st?'#ff6ad5':PAL.white;
+      if(!(m&1)&&al>.93||!(m&2)&&al<.07)return inr>.92?walk(u,v,x,y):col(PAL.curb,-.1);                                                    // a closed end gets a kerb
+      if(!jn){if(inr<.052){const hh=hash(x,y,431);if(hh<.025)return col(hash(x,y,434)<.5?'#fff6d8':'#f2d24a');return col(hh<.2?'#4a7a3a':hh<.3?'#68a050':'#5a8e44',hash(x>>1,y,432)<.25?.06:0);}   // median grass, tufts, wildflowers
+        if(inr<.077)return col(inr<.064?'#dcd7ca':'#a29d90',hash(x,y,435)<.15?-.06:0);}                                                    // raised kerb: lit top, shaded face
+      if(inr>.9&&!(m&4&&al>.2&&al<.8)){return inr>.92?walk(u,v,x,y):col(PAL.curb,-.1);}                                                     // outer kerb and pavement, open where a street joins
+      if(jn){if((al<.13&&!(m&32)&&m&2||al>.87&&!(m&16)&&m&1)&&inr>.1&&inr<.88&&Math.floor(inr*14)%2===0)return col(PAL.white,-.04);return asphalt(base,x,y,421);}   // zebras only where the boulevard leaves the junction
+      if((al>.87&&m&16||al<.13&&m&32)&&inr>.1&&inr<.88&&Math.floor(inr*14)%2===0)return col(PAL.white,-.04);                             // a zebra where this arm meets a junction
+      if(inr>.085&&inr<.105)return st?col(line,.1):worn(line,x,y);                                                                         // solid line by the median
+      if(Math.abs(inr-.5)<.022&&Math.floor(al*6)%2===0)return st?col(dash,-.1):worn(dash,x,y);                                             // lane divider
+      if(Math.abs(inr-.3)<.04||Math.abs(inr-.7)<.04){if(hash(x,y,407)<.3)return col(base,-.1);}
+      return st?col(base,Math.floor(al*16)%7===0?.04:0):asphalt(base,x,y,421);});return out;})));
+  const leafy=(pb,cx,cy,R,base,seed)=>{for(let y=Math.floor(cy-R);y<=cy+R;y++)for(let x=Math.floor(cx-R);x<=cx+R;x++){const dx=(x+.5-cx)/R,dy=(y+.5-cy)/R,d=dx*dx+dy*dy;
+      if(d>1||d>.78&&hash(x,y,seed)<.45)continue;const lit=-(dx*.7+dy)*.5,cl=hash(x>>1,y>>1,seed+1);
+      pb.put(x,y,lit>.22&&cl<.55?col('#8fd060',hash(x,y,seed+2)<.3?.1:0):col(base,(dy>.45?-.24:lit>.1?.1:0)+(cl<.25?-.08:cl>.8?.07:0)));}};
+  SP.medTree=[['#3f8a3e',0],['#4a9440',1],['#367a3a',2]].map(([g,v])=>{const pb=new PB(18,26),cx=9,cy=23;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-3;dx<=3;dx++)if(Math.abs(dx)/3+Math.abs(dy)/1.5<=1)pb.put(cx+dx,cy+dy,col((dx+dy)%2?'#5d5d58':'#4a4a46',Math.abs(dx)/3+Math.abs(dy)/1.5>.75?-.1:.05));   // iron tree grate
+    for(let i=0;i<10;i++){pb.put(cx-1,cy-i,col('#7a5638',i%4?.06:-.06));pb.put(cx,cy-i,col('#5a3e28',hash(i,v,436)<.3?-.12:0));}pb.put(cx-2,cy-7,col('#6a4a30'));pb.put(cx+1,cy-8,col('#5a3e28'));   // trunk with bark
+    const t=[[cx-3,cy-12,3.6],[cx+3,cy-12.5,3.8],[cx,cy-15,5],[cx+.5,cy-19,3.2]];if(v===1)t.push([cx-2,cy-18,2.6]);if(v===2)t[2][2]=5.6;
+    for(const[x,y,r]of t)leafy(pb,x,y,r,g,440+v*7);return mk(pb,-cx,-cy,true);});
+  SP.medShrub=[0,1].map(fl=>{const pb=new PB(12,8),cx=6,cy=6;
+    for(const[y,r]of[[cy-1,4],[cy-2.6,3.4],[cy-3.8,2.4]])pb.ell(cx,y,r,(dx,dy,x,y2)=>{const hh=hash(x,y2,450+fl);if(fl&&hh<.3&&dy<.3)return col(hh<.12?'#ffffff':hh<.2?'#f06a9a':'#e0406a');
+      return col('#3f7a36',(dy<-.3?.14:dy>.4?-.2:0)+(dx>.5?-.08:0)+(hh<.2?-.08:hh>.85?.08:0));});return mk(pb,-cx,-cy,true);});
+  SP.medLamp=(()=>{const pb=new PB(14,24),cx=7,cy=22;for(let i=0;i<19;i++)pb.put(cx,cy-i,col('#5a6070',i<2?-.15:i%5?0:.1));pb.put(cx-1,cy,col('#3e4350'));pb.put(cx+1,cy,col('#3e4350'));
+    for(const s2 of[-1,1]){for(let k=1;k<=4;k++)pb.put(cx+s2*k,cy-19+(k===1?1:0),col('#5a6070',.08));pb.put(cx+s2*4,cy-18,[col('#e8e4d8'),col('#fff2c0')]);pb.put(cx+s2*5,cy-18,[col('#e8e4d8',-.1),col('#ffe6a0')]);}
+    return mk(pb,-cx,-cy,true);})();
   // bridges: a road tile laid on water. One sprite per era x axis x which ends meet the bank (those ends ramp down)
   // bridge decks in the roads' textures: round logs with bark, knots and gaps; planks with grain, tone and nail heads;
   // stone flags; granite setts between paved footways; asphalt with scuffed paint
@@ -875,12 +901,12 @@ function* buildSpritesGen(){
       rail:(a,k)=>k===2||(a*4)%1<.1?col('#6e4e2c',k===2?.06:-.1):null},                                                      // planks
     {w:.36,th:3,rh:2,piers:[],arch:1,pier:'#8f897d',face:'#9a9384',deck:(a,c,x,y)=>brStone(a,c+.5,x,y),
       rail:(a,k)=>col('#d6d0c2',k===2?.1:-.05)},                                                                              // stone arch
-    {w:.36,th:2,rh:6,piers:[.5],pier:'#7a7468',face:'#3a3a40',deck:(a,c,x,y)=>Math.abs(c)>.31?(Math.abs(c)<.33?col('#a9a49a',-.12):walk(a,c+.5,x,y)):brSetts(a,c+.5,x,y),
+    {w:.48,th:2,rh:6,piers:[.5],pier:'#7a7468',face:'#3a3a40',deck:(a,c,x,y)=>Math.abs(c)>.41?(Math.abs(c)<.43?col('#a9a49a',-.12):walk(a,c+.5,x,y)):brSetts(a,c+.5,x,y),
       rail:(a,k)=>{const f=(a*4)%1,t=k/6;return k===6||k===1||Math.abs(f-t)<.13||Math.abs(f-(1-t))<.13?col('#a0492f',k===6?.1:-.05):null;}}, // steel truss
-    {w:.38,th:3,rh:2,piers:[.5],pierW:.08,pier:'#9c9c96',face:'#b4b4ae',deck:(a,c,x,y)=>Math.abs(c)>.32?(Math.abs(c)<.34?col(PAL.curb,-.08):walk(a,c+.5,x,y)):Math.abs(c)<.035&&Math.floor(a*5)%2===0?worn(PAL.line,x,y):asphalt(PAL.asph,x,y,420),
-      rail:(a,k)=>k===2?col('#e2e2dc'):(a*8)%1<.2?col('#cfcfc8'):null},                                                       // concrete
-    {w:.38,th:2,rh:3,piers:[.5],pierW:.03,pier:'#e6ecf2',face:'#c8d0da',deck:(a,c)=>Math.abs(c)>.34?col('#9fdce4',.2):Math.abs(c)<.04?col('#5ff0ff',.15):col('#363c52',Math.floor(a*8)%2?.04:-.02),
-      rail:(a,k)=>k===3?col('#9fdce4',.35):col('#9fdce4',0,110)}];                                                           // glass sky bridge
+    {w:.48,th:3,rh:4,piers:[.5],pierW:.08,pier:'#9c9c96',face:'#b4b4ae',deck:(a,c,x,y)=>Math.abs(c)>.41?(Math.abs(c)<.43?col(PAL.curb,-.08):walk(a,c+.5,x,y)):Math.abs(c)<.035&&Math.floor(a*5)%2===0?worn(PAL.line,x,y):asphalt(PAL.asph,x,y,420),
+      rail:(a,k)=>k===4?col('#e2e2dc'):k===1?col('#c4c4bc'):(a*8)%1<.2?col('#cfcfc8'):null},                                                       // concrete
+    {w:.48,th:2,rh:5,piers:[.5],pierW:.03,pier:'#e6ecf2',face:'#c8d0da',deck:(a,c)=>Math.abs(c)>.43?col('#9fdce4',.2):Math.abs(c)<.04?col('#5ff0ff',.15):col('#363c52',Math.floor(a*8)%2?.04:-.02),
+      rail:(a,k)=>k===5?col('#9fdce4',.35):col('#9fdce4',0,110)}];                                                           // glass sky bridge
   // wide (avenue) bridges, from the early-modern era on: the avenue's lanes carried over the water
   const aveDeck=(base,edge,line,dash,plain)=>(a,c,x,y)=>{const ac=Math.abs(c);if(ac>.4)return plain?col(edge):ac<.42?col(edge,-.12):walk(a,c+.5,x,y);if(ac<.055&&ac>.012)return plain?col(line,.1):worn(line,x,y);
     if(Math.abs(ac-.21)<.03&&Math.floor(a*6)%2===0)return plain?col(dash,-.12):worn(dash,x,y);return plain?col(base,Math.floor(a*16)%7===0?.04:0):asphalt(base,x,y,421);};
@@ -902,11 +928,14 @@ function* buildSpritesGen(){
         if(16*lo2-lf(lo2)>k||16*hi2-lf(hi2)<=k)continue;for(let it=0;it<18;it++){const m=(lo2+hi2)/2;if(16*m-lf(m)<=k)lo2=m;else hi2=m;}
         const a=lo2,c=ax?a-.5+X/16:a-.5-X/16;if(Math.abs(c)<=Wd)pb.put(px,py,B.deck(a,c,px,py));}
       // on a railway bridge the near side goes in its own sprite, drawn after the train so the train runs inside the truss
-      const pf=B.railB?new PB(32,pb.h):pb;
-      if(B.rh)for(const c of[-Wd,Wd])for(let i=0;i<=S;i++){const a=i/S,[px,py]=at(a,c,lf(a));for(let k=1;k<=B.rh;k++)(c>0?pf:pb).put(px,py-k,B.rail(a,k));}
-      const sp=mk(pb,-16,-TOP);if(B.railB&&B.rh){sp.front=mk(pf,-16,-TOP);sp.front.noSh=true;}out[ax*Q*Q+ends]=sp;}return out;};
+      const pf=B.rh?new PB(32,pb.h):pb;   // the near railing goes in its own sprite, drawn after the traffic, so carts and trains pass behind it
+      if(B.rh)for(const c of[-Wd,Wd])if(!B.onlyRail||Math.sign(c)===B.onlyRail)for(let i=0;i<=S;i++){const a=i/S,[px,py]=at(a,c,lf(a));for(let k=1;k<=B.rh;k++)(c>0?pf:pb).put(px,py-k,B.rail(a,k));}
+      const sp=mk(pb,-16,-TOP);if(B.rh){sp.front=mk(pf,-16,-TOP);sp.front.noSh=true;}out[ax*Q*Q+ends]=sp;}return out;};
   ;yield;
   SP.bridge=BR.map(mkBridge);SP.bridgeA=BRA.map(mkBridge);
+  const wideDeck=(h,st)=>(a,c,x,y)=>{const inr=h?c+.5:.5-c,base=st?'#2c3246':'#3f4350';if(inr>.9)return inr>.93?walk(a,c+.5,x,y):col(PAL.curb,-.1);
+    if(inr<.025)return col(st?'#5fe6f2':PAL.line,.05);if(Math.abs(inr-.5)<.022&&Math.floor(a*6)%2===0)return st?col('#ff6ad5',-.1):worn(PAL.white,x,y);return st?col(base):asphalt(base,x,y,421);};
+  SP.bridgeW=BRA.map((B,e)=>B&&[0,1].map(h=>mkBridge({...B,w:.5,piers:[.5],onlyRail:h?1:-1,deck:wideDeck(h,e>=5)},e)));   // a boulevard bridge: one wide deck over both tiles
   // railway bridges, two looks per era (A, B): track laid on the deck, sides and supports per era
   const RLB=[,,,{bed:'#6b6258',tie:'#5e3f26',rail:'#d4d8de'},{bed:'#8e887c',tie:'#a8a49c',rail:'#e0e4ea'},{bed:'#363c52',glow:'#5fe6f2'}];
   const rDeck=(R,plate)=>(a,c,x,y)=>{const o=Math.abs(c);if(R.glow){if(o<.03)return[col(R.glow),col(R.glow,.4)];if(Math.abs(o-.1)<.02)return col('#3a4458');return col('#a8aeb8',Math.floor(a*8)%4===0?-.08:-.02);}
@@ -2063,7 +2092,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     const flame=(pb,x,y)=>{pb.put(x,y,[col('#e0582a'),col('#ff8a3a')]);pb.put(x+1,y,[col('#d84a22'),col('#ff7a2a')]);pb.put(x,y-1,[col('#f2a040'),col('#ffd27a')]);pb.put(x+1,y-1,[col('#f0c050'),col('#fff0a0')]);
       pb.put(x,y-2,[col('#f6d070'),col('#fff6c8')]);pb.put(x+1,y-3,[col('#f2a040'),col('#ffc060')]);};
     const torch=(pb,x,y,h=11,tl)=>{x=Math.round(x);y=Math.round(y);posts(pb,[[x,y]],h,'#5a3a22');pb.put(x+1,y-h+2,col('#4a2e1a'));
-      pb.put(x,y-h,col('#8a6a3a'));pb.put(x+1,y-h,col('#6a4a2a'));pb.put(x,y-h-1,col('#3a2414'));pb.put(x+1,y-h-1,col('#2a1a10'));flame(pb,x,y-h-2);if(tl)tl.push([x,y-h-4]);};
+      pb.put(x,y-h,col('#8a6a3a'));pb.put(x+1,y-h,col('#6a4a2a'));pb.put(x,y-h-1,col('#3a2414'));pb.put(x+1,y-h-1,col('#2a1a10'));flame(pb,x,y-h-2);if(tl)tl.push([x,y-h-4,h+4]);};   // [flame x, flame y, height down to the ground]
     // 정료대: a stone fire stand of the palace yard, a short octagonal pillar holding an iron dish of burning pine
     const fireStand=(pb,x,y,tl)=>{x=Math.round(x);y=Math.round(y);pb.box({cx:x,cy:y,hw:2,h:1,L:()=>col('#c9c3b6'),R:()=>col('#c9c3b6',-.3),T:()=>col('#dcd6ca')});
       for(let k=1;k<7;k++){pb.put(x-1,y-k,col('#d4cec2',k===6?.1:0));pb.put(x,y-k,col('#a9a397',k===6?.05:0));}pb.ell(x,y-8,2.4,(dx,dy)=>col('#3a3a3e',dy>0?-.2:.05));
@@ -2427,11 +2456,54 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let k=0;k<3;k++)jar(pb,cx-9+k*2.6,cy-3-k*1.3,.8,['#4a5a6a','#8aa0a8','#5a4a3a'][(k+v)%3]);firewood(pb,cx+3,cy+7,3);},
       (cx,cy)=>({em:[[cx+11,cy-15,'smoke']],lights:[[cx-10,cy+3]]})));
     ;yield;
-    SP.police2=mk1(52,(pb,cx,cy)=>{hanok(pb,cx+3,cy-3,8,6,41);giwa(pb,cx+3,cy-10,10,6);posts(pb,[[cx-10,cy+1],[cx-4,cy+4]],12,'#c0392b');
-      pb.line(cx-10,cy-10,cx-4,cy-7,col('#c0392b'));for(let k=0;k<4;k++)pb.put(cx-9+k*1.6|0,cy-11+k*.8|0,col('#c0392b',.2));});
-    SP.seodang=mk2(64,(pb,cx,cy)=>{hanok(pb,cx+6,cy-6,14,7,51);giwa(pb,cx+6,cy-14,17,8);
-      for(let k=0;k<11;k++)pb.box({cx:cx-29+k*2.7,cy:cy+1+k*1.35,hw:1.5,h:3,L:()=>col(STONE),R:()=>col(STONE,-.3),T:()=>col(TILE)});treeInto(pb,cx-14,cy-2,1,4,520);});
-    SP.parkE[2].push(mk1(48,(pb,cx,cy)=>{pb.box({cx,cy:cy-1,hw:7,h:2,L:()=>col(STONE),R:()=>col(STONE,-.3),T:()=>col('#cfc9bc')});posts(pb,[[cx-5,cy-3],[cx+5,cy-3],[cx,cy-.5],[cx,cy-5.5]],7,WOOD);giwa(pb,cx,cy-10,9,6);treeInto(pb,cx-11,cy+3,1,3,540);}));
+    // 포도청: a walled yard: tiled stone walls along the front, a raised red gate (솟을대문) with its own little roof, the hall behind with a
+    // dark name board, a tall pole with the long red banner of the watch, a drum on a stand, and two constables (포졸) in black felt hats
+    // with red tassels holding spears by the gate. Red lanterns light the gate at night.
+    SP.police2=mk1(56,(pb,cx,cy)=>{hanok(pb,cx+4,cy-4,8,6,41);giwa(pb,cx+4,cy-11,10,6);
+      for(let k=-2;k<=2;k++)pb.put(cx+4+k,cy-9,col('#2a2a30'));pb.put(cx+3,cy-9,col('#d8b040'));pb.put(cx+5,cy-9,col('#d8b040'));            // name board
+      damjang(pb,cx-15,cy,cx-7,cy+4);damjang(pb,cx-1,cy+7,cx+14,cy+1);                                                                         // front walls
+      posts(pb,[[cx-7,cy+4],[cx-2,cy+6.5]],10,'#b83228');giwa(pb,cx-4.5,cy-5,5,3);                                                              // the gate and its roof
+      for(let i=0;i<20;i++)pb.put(cx+12,cy-2-i,col('#6a4a30',i%4?0:-.1));pb.put(cx+12,cy-22,col('#d8b040'));                                   // banner pole
+      for(let r=0;r<9;r++)for(let k=1;k<=3;k++)pb.put(cx+12-k,cy-20+r+(k>>1),col(r>1&&r<5&&k===2?'#1a1a1a':'#c0392b',k===3?-.15:0));         // the long red banner
+      pb.box({cx:cx+9,cy:cy+3,hw:1.5,h:3,L:()=>col('#c0392b'),R:()=>col('#8a2a20'),T:()=>col('#e8d8b0')});                                     // drum
+      const TL=[];torch(pb,cx-14,cy+2,10,TL);torch(pb,cx+5,cy+9,10,TL);pb.torches=TL;},   // torches either side of the gate
+      (cx,cy)=>({lights:[[cx-7,cy-5],[cx-2,cy-3]],guards:[[cx-11,cy+4,0],[cx+1,cy+9,1]]}));
+    // 서당: a walled yard (tiled stone walls, a small roofed gate with torches either side) with the lecture hall at the back: a raised
+    // wooden floor (대청마루) open to the yard under a tiled roof, paper-lattice doors and a name board; a great ginkgo in the corner,
+    // a little pond, stepping stones and jars. schoolAnim seats the teacher and his pupils on the floor, rocking as they read, and lets
+    // the children out to play in the yard now and then.
+    SP.seodang=mk2(72,(pb,cx,cy)=>{const A=(u,v)=>[cx+(u-v)*32,cy-16+(u+v)*16];
+      {const[x,y]=A(.06,.36);treeInto(pb,x,y+2,0,9,523);}                                                                                   // the ginkgo
+      {const[x0,y0]=A(0,.02),[x1,y1]=A(0,1);damjang(pb,Math.round(x0),Math.round(y0),Math.round(x1),Math.round(y1));}                      // back walls
+      {const[x0,y0]=A(.02,0),[x1,y1]=A(1,0);damjang(pb,Math.round(x0),Math.round(y0),Math.round(x1),Math.round(y1));}
+      {const[x,y]=A(.42,.36);pb.box({cx:x,cy:y+3,hw:17,h:3,L:(a,b)=>col('#b9b3a6',((a|0)>>1)%2?-.06:.04),R:()=>col('#b9b3a6',-.28),T:()=>col('#cfc9bc')});   // stone base
+        pb.box({cx:x,cy:y,hw:15,h:10,L:(a,b)=>{if((a|0)%6===0)return col(WOOD,a%1<.5?.1:-.05);if(b>=9)return col(WOOD);if(b<1.2)return col('#9a7448');
+            if(a>3&&a<12)return b<2?col('#a07a4a'):col('#3a2a20',.04);                                                                      // the open floor (대청) in shadow
+            return(((a*2)|0)%2===0||((b*2)|0)%3===0)?col('#9a7448',-.1):[col('#f4ead0',-.03),col('#ffd38a')];},                                // paper-lattice doors
+          R:(a,b)=>{if((a|0)%5===0||b>=9)return col(WOOD,-.25);if(b<1.2)return col('#9a7448',-.25);return(((a*2)|0)%2===0)?col('#9a7448',-.3):[col('#efe2c0',-.3),col('#ffcf7a')];},T:()=>col(WOOD)});
+        giwa(pb,x,y-11,17,8);for(let k=-3;k<=3;k++)pb.put(x+k-6,y-8,col('#2a2a30'));pb.put(x-8,y-8,col('#e8d090'));pb.put(x-5,y-8,col('#e8d090'));pb.put(x-3,y-8,col('#e8d090'));}   // 현판
+      {const[x,y]=A(.3,.8);pb.ell(x,y,4.5,(dx,dy)=>dx*dx+dy*dy>.62?col('#8f897d',dy<0?.1:-.15):col('#4a8ccb',dy<-.2?.2:0));}                  // pond
+      for(const[u,v]of[[.62,.68],[.72,.78],[.82,.86]]){const[x,y]=A(u,v);pb.ell(x,y,1.6,(dx,dy)=>col('#c9c3b6',dy<0?.1:-.15));}             // stepping stones
+      for(let k=0;k<3;k++){const[x,y]=A(.9-k*.06,.18+k*.05);jar(pb,x,y,.8,['#5a3a2a','#4a3a2a','#6a4a2a'][k]);}
+      {const[x0,y0]=A(1,.05),[x1,y1]=A(1,.62);damjang(pb,Math.round(x0),Math.round(y0),Math.round(x1),Math.round(y1));const[x2,y2]=A(1,.84),[x3,y3]=A(1,1);damjang(pb,Math.round(x2),Math.round(y2),Math.round(x3),Math.round(y3));}   // front-right wall with a gate gap
+      {const[x0,y0]=A(.02,1),[x1,y1]=A(.98,1);damjang(pb,Math.round(x0),Math.round(y0),Math.round(x1),Math.round(y1));}                    // front-left wall
+      {const[gx,gy]=A(1,.73);posts(pb,[[Math.round(gx-3),Math.round(gy-2)],[Math.round(gx+3),Math.round(gy+1)]],8,WOOD);giwa(pb,Math.round(gx),Math.round(gy-9),5,3);}   // the gate
+      const TL=[];{const[gx,gy]=A(1,.6),[hx,hy]=A(1,.88);torch(pb,Math.round(gx+2),Math.round(gy+1),9,TL);torch(pb,Math.round(hx+2),Math.round(hy+1),9,TL);}pb.torches=TL;},
+      (cx,cy)=>{const A=(u,v)=>[cx+(u-v)*32,cy-16+(u+v)*16],[hx,hy]=A(.42,.36);return{school:{edge:[Math.round(hx-15),Math.round(hy)],yard:A(.68,.66).map(Math.round)}};});   // edge: the left corner of the hall's open front
+    // 정자: a two-step dressed-stone plinth with stepping stones up to it, a plank floor (마루) on red-lacquered posts, carved railings on
+    // the open sides, a painted band (단청) under the eaves, an upturned tiled roof; an old pine, rocks and azaleas round it, a scholar resting inside
+    SP.parkE[2].push(mk1(50,(pb,cx,cy)=>{treeInto(pb,cx-11,cy+1,1,4,540);
+      for(const[x,y]of[[cx+6,cy+6],[cx+9,cy+4]])pb.ell(x,y,1.6,(dx,dy)=>col('#c9c3b6',dy<0?.1:-.15));                                        // stepping stones
+      pb.box({cx,cy:cy+1,hw:9,h:2,L:(a,b)=>col(STONE,((a|0)>>1)%2?-.06:.04),R:()=>col(STONE,-.3),T:(u,v,x,y)=>col('#cfc9bc',hash(x,y,61)<.12?-.08:0)});
+      pb.box({cx,cy:cy-1,hw:7.5,h:1.5,L:()=>col('#b9b3a6'),R:()=>col('#b9b3a6',-.28),T:()=>col('#d6d0c3')});
+      pb.box({cx,cy:cy-2.5,hw:6.5,h:1,L:()=>col('#8a6238'),R:()=>col('#8a6238',-.25),T:(u,v,x,y)=>col('#a07a4a',(x+y)%3===0?-.1:.04)});        // 마루 planks
+      const RED='#b83228';for(const[x,y]of[[cx-6,cy-3],[cx+6,cy-3],[cx,cy],[cx,cy-6]])for(let i=0;i<8;i++)pb.put(x,y-i,col(RED,i===7?.15:i%3?0:-.08));
+      for(const[x0,y0,x1,y1]of[[cx-6,cy-5,cx,cy-2],[cx,cy-2,cx+6,cy-5]]){pb.line(x0,y0,x1,y1,col('#8a3a24'));for(let k=1;k<6;k+=2){const x=Math.round(x0+(x1-x0)*k/6),y=Math.round(y0+(y1-y0)*k/6);pb.put(x,y+1,col('#8a3a24',-.1));}}   // railings
+      for(let k=-7;k<=7;k++){const y=cy-11+Math.abs(k)*.5;pb.put(cx+k,Math.round(y),col(k%3===0?'#c0392b':k%3===1?'#2f7a5a':'#3a6fd0'));}           // 단청 band
+      giwa(pb,cx,cy-12,10,7);
+      pb.put(cx+2,cy-6,col('#f2ede0'));pb.put(cx+3,cy-6,col('#e8e2d0'));pb.put(cx+2,cy-7,col('#f0c49a'));pb.put(cx+2,cy-8,col('#1a1a1a'));pb.put(cx+1,cy-8,col('#1a1a1a'));pb.put(cx+3,cy-8,col('#1a1a1a'));   // a scholar in a gat
+      for(const[x,y]of[[cx+11,cy+1],[cx-4,cy+6]]){pb.ell(x,y,2,(dx,dy)=>col('#8f897d',dy<-.2?.15:-.1));}
+      for(let k=0;k<7;k++){const x=cx+9+((hash(k,7,62)*5)|0),y=cy-3+((hash(k,8,62)*4)|0);pb.put(x,y,col(hash(k,9,62)<.5?'#e86a9a':'#3f7a36'));}}));
     SP.parkE[2].push(mk1(46,(pb,cx,cy)=>{pb.ell(cx+2,cy,8,(dx,dy)=>col(PAL.w2,hash(dx*9|0,dy*9|0,2)<.12?.3:0));treeInto(pb,cx-9,cy+1,1,4,541);for(let k=0;k<3;k++)pb.put(cx+k*2,cy-1+k,col('#f2a0b0'));}));
     SP.palace=mk2(100,(pb,cx,cy)=>{pb.box({cx,cy:cy-1,hw:24,h:12,L:(a,b)=>{const m=a-12;if(Math.abs(m)<3.5&&b<7+Math.sqrt(Math.max(0,12.25-m*m))*.6)return col('#2a2622');return col('#c9c2b0',((a|0)+((b/3)|0))%4===0?-.1:0);},
         R:(a,b)=>col('#c9c2b0',-.25+(((a|0)+((b/3)|0))%4===0?-.08:0)),T:()=>col('#b0a998')});
@@ -3788,10 +3860,19 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let k=0;k<5;k++)pb.put(cx+5+k,cy+9-((k*3)%2),col(['#4f9a3e','#7ab84a'][k%2]));
         {const x=cx+11,y=cy+1;for(let k=0;k<5;k++){pb.put(x+k-2,y-1,col('#8a6238'));}pb.put(x-2,y,col('#5a3a22'));pb.put(x+2,y,col('#5a3a22'));}},   // bench
         (cx,cy)=>({herb:1,lights:[[cx-4,cy+5],[cx+6,cy-5]],em:[[cx+2,cy-18,'smoke']]})),
-      mk1(52,(pb,cx,cy)=>{pb.box({cx,cy:cy,hw:12,h:2,L:()=>col(STONE),R:()=>col(STONE,-.3),T:()=>col(STONE,.15)});
-        pb.box({cx,cy:cy-2,hw:9,h:7,L:(a,b)=>(a|0)%4===0||b<1?col(WOOD):b>=2&&b<5&&(a|0)%4>=1?col('#c9b38a',(((a*2)|0)+((b*2)|0))%2?0:-.12):col(HW),
-          R:(a,b)=>(a|0)%4===0||b<1?col(WOOD,-.25):a>=3&&a<7&&b>=5&&b<6.5?col('#2a4a6a'):col(HW,-.25)});
-        giwa(pb,cx,cy-10,12,7);pots(pb,cx-8,cy+5,2,'#5a3a28');},(cx,cy)=>({lights:[[cx,cy-2]]})),
+      // 혜민서: a tiled hanok clinic with an open lattice front and a name board (현판) over the door, a herb garden in rows (green, purple
+      // and yellow), round drying trays of herbs on a stand, a row of glazed medicine jars, a pot of herbs simmering on a brazier (steam) and
+      // a physician in white with a black gat grinding herbs in a boat-shaped mortar (약연)
+      mk1(56,(pb,cx,cy)=>{hanok(pb,cx+3,cy-4,9,6,73,0);giwa(pb,cx+3,cy-11,11,7);
+        for(let k=-2;k<=2;k++)pb.put(cx+3+k,cy-10,col('#2a3a2a'));pb.put(cx+2,cy-10,col('#e8d090'));pb.put(cx+4,cy-10,col('#e8d090'));             // 현판
+        for(let r=0;r<3;r++)for(let k=0;k<7;k++){const x=cx-13+k*2+r,y=cy+3+r-(k>>1);pb.put(x,y,col(['#4f9a3e','#7ab84a','#5f8a3e'][(k+r)%3]));pb.put(x,y-1,col(r===0?'#b07ac0':r===1?'#e8c04a':'#6faa4a'));}   // herb rows
+        for(const[x,y]of[[cx-9,cy-2],[cx-5,cy-4]]){for(let i=0;i<5;i++)pb.put(x,y-i,col(WOOD,-.1));pb.ell(x,y-5,2.6,(dx,dy,X,Y)=>dx*dx+dy*dy>.55?col('#b08850'):col(hash(X,Y,63)<.5?'#6a8a3a':'#9a6a3a'));}   // drying trays
+        for(let k=0;k<4;k++)jar(pb,cx+7+k*2,cy+5-k,.7,['#5a3a2a','#3a4a5a','#6a4a2a','#4a3a2a'][k]);                                           // medicine jars
+        pb.box({cx:cx-1,cy:cy+6,hw:1.6,h:1.5,L:()=>col('#5a5a60'),R:()=>col('#3a3a40'),T:()=>col('#ff7a3a')});pots(pb,cx-2,cy+4,1,'#4a3a2a');   // brazier and herb pot
+        pb.put(cx+2,cy+8,col('#6a5a4a'));pb.put(cx+3,cy+8,col('#7a6a5a'));pb.put(cx+4,cy+8,col('#6a5a4a'));                                      // 약연
+        pb.put(cx+3,cy+7,col('#f2ede0'));pb.put(cx+4,cy+7,col('#e8e2d0'));pb.put(cx+3,cy+6,col('#f2ede0'));pb.put(cx+4,cy+6,col('#e0d8c4'));pb.put(cx+3,cy+5,col('#f0c49a'));
+        for(let k=-1;k<=2;k++)pb.put(cx+2+k,cy+4,col('#1a1a1a'));pb.put(cx+3,cy+3,col('#1a1a1a'));const TL=[];torch(pb,cx+13,cy+1,9,TL);pb.torches=TL;},                                               // the physician
+        (cx,cy)=>({lights:[[cx+3,cy-3]],em:[[cx-2,cy+1,'smoke']]})),
       mk1(60,(pb,cx,cy)=>{const f=t=>(a,b,hw,h)=>{if(b>=h-1.5)return col('#efe8d8',t);if(((b>=2&&b<4.5)||(b>=7.5&&b<10))&&(a|0)%4>=1&&(a|0)%4<3&&a>1&&a<hw-1)return winC(Math.floor(a/4)+(t?40:0),b<6?0:1,5401,.6,'#4f6f8f');return brick('#c9bfae',t)(a,b);};
         pb.box({cx,cy:cy-1,hw:11,h:14,L:f(0),R:f(-.24),T:()=>col('#6a6a70')});pb.roof(cx,cy-15,12,6,'#4a4a55');
         pb.box({cx:cx+5,cy:cy-21,hw:2,h:2,L:()=>col('#ffffff'),R:()=>col('#e0302a'),T:()=>col('#ffffff')});plaque(pb,cx-6,cy-8);},(cx,cy)=>({lights:[[cx-5,cy+2],[cx+5,cy+2]]})),
@@ -4047,14 +4128,35 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
       for(let k=0;k<3;k++){const hw=5.2-k*1.2,h=4-k*.5;pb.box({cx,cy:y,hw,h,L:(a,b)=>k===0&&a>hw*.3&&a<hw*.7&&b>1&&b<h-.8?col('#c0392b'):col('#a9a49a',((b|0)%2?-.04:.04)),R:(a,b)=>col('#a9a49a',-.28),T:()=>col('#8a857a')});
         y-=h;pb.roof(cx,y,hw+2.2,2.4,'#4a4e58');for(const sg of[-1,1])pb.put(Math.round(cx+sg*(hw+2.6)),y-1,col('#4a4e58',.15));y-=2;}
       for(let i=0;i<4;i++)pb.put(cx,y-i,col('#6a6e78',i%2?-.1:.1));pb.put(cx,y-4,col('#d8b040'));});
-    // 장독대: two big glazed jars with lids among flat stepping stones on the grass, a small jar beside them
-    SP.deco[3]=mk1(36,(pb,cx,cy)=>{for(const[x,y,r]of[[cx-8,cy+2,2.6],[cx+7,cy+3,2.4],[cx-2,cy+5,2.2],[cx+9,cy-2,2],[cx-10,cy-2,2.2],[cx+2,cy-4,2.4]])pb.ell(x,y,r,(dx,dy)=>col('#c9c3b6',dy<0?.12:-.15));
-      onggi(pb,cx-3,cy,1.35,1);onggi(pb,cx+4,cy-1,1.25,1);onggi(pb,cx+1,cy+4,.75,0);});
-    // 솟대: a carved wooden pole with rings and a painted band, topped by a wooden bird, on a little stone base
-    SP.deco[5]=mk1(46,(pb,cx,cy)=>{pb.ell(cx,cy+1,5,(dx,dy,x,y)=>col(hash(x,y,3)<.5?'#a9a49a':'#9a958a',dy<0?.08:-.12));
-      for(let i=0;i<26;i++){const ring=i%6===0;pb.put(cx-1,cy-i,col('#a07a52',ring?-.18:.06));pb.put(cx,cy-i,col('#8a6a48',ring?-.22:0));pb.put(cx+1,cy-i,col('#6a4e34',ring?-.2:0));}
-      ['#e04a3a','#f2c140','#3a6fd0'].forEach((c,k)=>{pb.put(cx-1,cy-15-k,col(c,.08));pb.put(cx,cy-15-k,col(c));pb.put(cx+1,cy-15-k,col(c,-.2));});
-      for(let k=-1;k<=1;k++)pb.put(cx+k,cy-26,col('#7a5a3a'));duck(pb,cx,cy-27,1);pb.put(cx+1,cy-30,col('#ffffff'));});
+    // 옹기 for the 장독대: a round glazed belly narrowing to a short neck, lit from the left with one soft sheen, a glazed lid with a knob
+    const ong2=(pb,x,y,s,lid)=>{const H=Math.round(6.5*s);let rm=0;for(let b=0;b<H;b++){const t=(b+.5)/H,r=s*(t<.8?1.4+1.6*Math.sin(t/.8*Math.PI*.92+.12):1.3);rm=Math.max(rm,r);
+        pb.ell(x,y-b,r,(dx)=>col(dx<-.55?'#8e5638':dx<-.1?'#72422a':dx<.45?'#5c321f':'#3c1e12',b===0?-.12:0));}
+      const hy=y-Math.round(H*.6);pb.put(Math.round(x-rm*.55),hy,col('#c89a7a'));pb.put(Math.round(x-rm*.55),hy+1,col('#a87458'));pb.put(Math.round(x-rm*.55)+1,hy,col('#a87458'));
+      if(lid){pb.ell(x,y-H-.3,1.8*s,(dx,dy)=>col('#4a2a1c',dy<-.2?.28:dy>.35?-.2:.08));pb.put(x,Math.round(y-H-1.2),col('#9a7a68'));}
+      else pb.ell(x,y-H,1.4*s,(dx,dy)=>dx*dx+dy*dy>.45?col('#7a4a32',.1):col('#1a0c06'));};
+    // 장독대: big jars at the back and smaller ones in front, standing straight on the grass, lids of
+    // three kinds (glazed lid, a lid turned over with a gourd dipper in it, white cloth tied over one mouth), and a straw mat of drying red peppers.
+    // jangAnim adds a grandmother who now and then comes to lift a lid, and the sun glinting on the glaze.
+    SP.deco[3]=mk1(40,(pb,cx,cy)=>{
+      const jar=(x,y,s,lid)=>{ong2(pb,x,y,s,lid===1);const H=Math.round(6*s),top=y-H;
+        if(lid===2){pb.ell(x,top-.8,1.9*s,(dx,dy)=>col('#6a5a4c',dy>.2?.15:-.15));pb.ell(x,top-1.2,1.2*s,(dx,dy)=>col('#d8b060',dy<0?.18:-.05));pb.put(x+Math.round(1.6*s),top-2,col('#a07838'));}   // lid upside down, a gourd dipper in it
+        if(lid===3){pb.ell(x,top-.4,1.8*s,(dx,dy)=>col('#f2efe6',dy<-.1?.06:-.1));pb.put(x-Math.round(1.6*s),top,col('#e8e2d0',-.2));pb.put(x+Math.round(1.6*s),top,col('#e8e2d0',-.25));
+          for(let k=-1;k<=1;k++)pb.put(x+k,top+1,col('#c0392b'));}};                                                                                     // white cloth tied with red string
+      for(const[dx,dy,s,l]of[[-6,-2,1.15,1],[0,-3,1.3,3],[6,-1,1.1,1]])jar(cx+dx,cy+dy,s,l);
+      for(const[dx,dy,s,l]of[[-9,4,1,1],[1,3,.8,2]])jar(cx+dx,cy+dy,s,l);
+      pb.ell(cx+9,cy+4,2.8,(dx,dy,x,y)=>col('#c9a45a',(x+y)%2?.08:-.06));                                                                                  // straw tray of peppers
+      for(let k=0;k<8;k++){const a=hash(k,3,65)*6.28,q=Math.sqrt(hash(k,4,65))*.75,x=Math.round(cx+9+Math.cos(a)*q*2.6),y=Math.round(cy+4+Math.sin(a)*q*1.3);pb.put(x,y,col(hash(k,5,65)<.3?'#a01a1a':'#d0281e'));}},
+      (cx,cy)=>({jang:{glints:[[-7,-6],[0,-9],[6,-4],[-10,0],[0,1]],nan:[-15,6],jar:[-9,4,1]}}));
+    // 솟대: three carved ducks on poles of different heights (a straw rope tied round the tallest), straight in the grass.
+    // sotAnim hangs five-colour cloth strips from the rope that sway in the wind and, now and then, lands a magpie on a duck's back.
+    SP.deco[5]=mk1(58,(pb,cx,cy)=>{
+      const pole=(x,y,h)=>{for(let i=0;i<h;i++){const knot=hash(x,i,67)<.07;pb.put(x,y-i,col('#8a6a48',knot?-.2:(i%3?.06:-.04)));}};
+      const bird=(x,y,d)=>{const B='#9a7044',L=(dx,dy,c2)=>pb.put(x+dx*d,y+dy,c2);L(-3,-2,col(B,.05));L(-3,-1,col(B,.1));
+        for(let k=-2;k<=2;k++){L(k,-1,col(B,.2));L(k,0,col(B,-.18));}L(2,-2,col(B,.1));L(2,-3,col(B,.12));L(2,-4,col(B,.2));L(3,-4,col(B,.18));L(2,-5,col(B,.25));L(3,-5,col('#2a1a10'));L(4,-4,col('#d9a03a'));};   // body, upturned tail, neck, head, eye, beak
+      const P=[[0,-1,36,1],[-5,2,27,-1],[5,2,22,1]];for(const[dx,dy,h,d]of P){pole(cx+dx,cy+dy,h);bird(cx+dx,cy+dy-h,d);for(const sx of[-1,1])pb.put(cx+dx+sx,cy+dy,col('#a9a49a',sx<0?.1:-.2));}   /* a stone wedged at each foot */
+      for(let k=0;k<2;k++)pb.put(cx+k,cy-20,col('#c9a45a',-.1));pb.put(cx-1,cy-20,col('#c9a45a'));pb.put(cx+2,cy-20,col('#c9a45a',-.2));      // straw rope (금줄)
+      },
+      (cx,cy)=>({sot:{strips:[-3,-2,2,3,4],rope:-20,perch:[[-5,-25,-1],[5,-20,1]]}}));
     // 벚꽃나무 ★: a smaller cherry tree on a tidy grass patch with a stone lantern beside it and petals on the ground
     SP.deco[7]=mk1(50,(pb,cx,cy)=>{for(let k=0;k<26;k++){const a=hash(k,3,19)*6.28,r=Math.sqrt(hash(k,4,19))*11;pb.put(Math.round(cx+Math.cos(a)*r),Math.round(cy+1+Math.sin(a)*r*.5),col(hash(k,5,19)<.5?'#f7a8c8':'#ffd6e6'));}
       for(let i=0;i<11;i++){pb.put(cx-2,cy-i,col('#5a3a2a',i%4?.04:-.12));pb.put(cx-1,cy-i,col('#3a2418'));}for(const[x1,y1]of[[-8,-17],[5,-18],[-3,-22]])pb.line(cx-2,cy-9,cx+x1,cy+y1,col('#5a3a2a'));
@@ -4328,14 +4430,47 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let i=0;i<=12;i++)for(let j=0;j<6;j++){const knot=(i+j)%3===0||(i-j+30)%3===0;P(x-6+i,y-6-i*.5+j,col(knot?'#8a7350':'#b8a47a',(j===0?.1:0)+(j===5?-.1:0)));}}
       for(const[u,v]of[[.62,.76],[.7,.84]]){const[x,y]=A(u,v);for(let k=0;k<5;k++)for(let j=-2+(k>>1);j<=2-(k>>1);j++)P(x+k,y-2+j*.5-k*.3,col('#b8944e',(k+j)%2?-.12:.05));}
       return 0;},(cx,cy)=>({pfx:e,prot:r}));
+    // 포구 (dynasty) as a working river port, turned to the water: r picks the water corner as for the landings and ed which of its two
+    // edges the jetty runs out from. A packed-earth yard with a stone quay along the water, a stone jetty straight out over the river
+    // with a 황포돛배 (ochre-sailed river boat) moored alongside and a little fishing boat on the other side, a 객주 warehouse with a tiled
+    // roof and its shop front open on goods, stacked straw rice sacks with an A-frame carrier, salt-fish jars, a salt heap, and red
+    // lanterns at the jetty root. whOnly draws the warehouse alone (laid over people walking behind it).
+    const harbor=(r,ed,whOnly)=>{const pb=new PB(84,106),cx=42,cy=76,R=PRot[r],A=(u,v)=>{const[a,b]=R(ed?v:u,ed?u:v);return[cx+(a-b)*32,cy-16+(a+b)*16];},
+        P=(x,y,c)=>pb.put(Math.round(x),Math.round(y),c),items=[];
+      // ground in the turned frame: earth, and stone where the turned u is past .78 (the water edge)
+      if(!whOnly)for(let y=0;y<92;y++)for(let x=0;x<84;x++){const dx=(x+.5-cx)/32,dy=(y+.5-cy)/16;if(Math.abs(dx)+Math.abs(dy)>1)continue;const a=(dy+dx)/2+.5,b=(dy-dx)/2+.5;
+        const inv=[[a,b],[a,1-b],[1-a,1-b],[1-a,b]][r],u=ed?inv[1]:inv[0],v=ed?inv[0]:inv[1];
+        const quay=u>.8,edge=u>.95;pb.put(x,y,quay?col(edge?'#8f897d':STONE,(edge?(y%2?-.06:0):((x%4===((y>>1)%2)*2||y%2===0)?-.1:((x>>2)+(y>>1))%3===0?.06:0))+(hash(x,y,9)<.08?-.06:0))
+          :col('#b49a6e',(hash(x,y,9)<.12?-.08:hash(x,y,8)<.06?.07:0)+(v>.94||u<.05||v<.05?-.05:0)));}
+      // the jetty: cut-stone blocks along u from the quay out over the river, stone mooring posts
+      for(let s=.74;s<=1.36;s+=.03)for(const w of[.5,.56,.62]){const[x,y]=A(s,w);items.push([y,()=>pb.box({cx:x,cy:y+1,hw:1.6,h:2,L:(a,b)=>col('#9a958a',b<1?-.14:0),R:()=>col('#9a958a',-.3),T:()=>col('#b8b2a4',(((s*33)|0)%2)?.05:-.03)})]);}
+      for(const s of[1.05,1.33])for(const w of[.46,.66]){const[x,y]=A(s,w);items.push([y+.1,()=>{for(let k=0;k<3;k++)P(x,y-k,col('#6e6a62',k===2?.14:0));P(x+1,y-1,col('#5a564e'));}]);}
+      // boats parallel to the jetty: the 황포돛배 on one side, a fishing boat on the other
+      const hull=(u,v,len,wd,sail)=>{const[x0,y0]=A(u,v),[x1,y1]=A(u+.1,v),dir=Math.sign((y1-y0)/(x1-x0||1))||1;
+        items.push([y0+2,()=>{for(let k=-len;k<=len;k++){const q=k/len,w=Math.max(0,wd*(1-Math.pow(Math.abs(q),2.2))),X=x0+k,Y=y0+k*dir*.5;
+          for(let j=-Math.ceil(w);j<=Math.ceil(w);j++){if(Math.abs(j)>w+.2)continue;const rim=Math.abs(j)>=w-.9||Math.abs(q)>.86;P(X,Y+j*.6,col(rim?'#6a4428':((k&3)===0?'#7a5232':'#9a7448'),(j<0?.1:-.12)));}
+          P(X,Y+Math.ceil(w)*.6+1,col('#4a2e1a',-.1));}
+          if(sail){const mx=Math.round(x0+1),my=y0+dir*.5;for(let i=0;i<18;i++)P(mx,my-1-i,col('#5a3a22',i%5?0:-.1));
+            for(let k=-3;k<=3;k++)for(let rr=0;rr<11;rr++){if(k===0)continue;const yy=my-17+rr+k*dir*.5;P(mx+k,yy,col(rr%4===0?'#8a6234':'#d6a24c',(k<0?.06:-.1)+(rr>8?-.05:0)+(hash(k,rr,5)<.08?-.06:0)));}}}]);
+        return[x0,y0,dir];};
+      const back=A(1.2,.8)[1]<A(1.2,.32)[1],bt=hull(1.24,back?.8:.32,8,2.2,1);hull(1.2,back?.32:.8,5,1.5,0);   /* the sail boat on the far side, so its sail never hides the jetty */
+      // the 객주 warehouse on the landward side
+      const ws=A(.28,.8)[1]<A(.28,.2)[1]?.8:.2,o=1-ws,[wx,wy]=A(.28,ws);   /* the warehouse on whichever landward side sits further back on screen, so the yard and the porter's walk stay in view */
+      items.push([wy+5,()=>{hanok(pb,wx,wy+3,10,8,611,true);giwa(pb,wx,wy-6,12,7);for(let k=0;k<5;k++)P(wx-2+k,wy-9+(k>>1),col('#2a2420'));for(let k=0;k<3;k++)P(wx-1+k,wy-8+(k>>1),col('#e8dcc0'));},1]);
+      // rice sacks in a pyramid with an A-frame carrier leaning on them, salt-fish jars, a salt heap
+      const bag=(x,y)=>{pb.ell(x,y,2.4,(dx,dy)=>col('#c9a86a',(dx>.3?-.2:dx<-.4?.1:0)+(Math.abs(dy)<.15?-.15:0)));P(x-2,y,col('#8a6a3e'));P(x+2,y,col('#8a6a3e'));};
+      {const[x,y]=A(.55,o);items.push([y+3,()=>{for(const[dx,dy]of[[-4,2],[0,4],[4,2],[-2,-1],[2,1],[0,-3]])bag(x+dx,y+dy);
+        for(let i=0;i<9;i++){P(x+7+i*.2,y+4-i,col('#7a5232'));P(x+9+i*.2,y+4-i,col('#7a5232'));}P(x+8,y+1,col('#7a5232'));P(x+9,y-2,col('#7a5232'));}]);}
+      {const[x,y]=A(.62,ws);items.push([y+3,()=>{pots(pb,x-5,y+1,4,'#5a3a2a');pots(pb,x-2,y+4,3,'#6a3e28');}]);}
+      {const[x,y]=A(.24,o);items.push([y+1,()=>{cone(pb,x,y,4,4,'#eeeae2');P(x-1,y-4,col('#ffffff'));}]);}
+      for(const w of[.42]){const[x,y]=A(.8,w);items.push([y,()=>{for(let i=0;i<12;i++)P(x,y-i,col('#5a3a22',i%4?0:-.1));P(x+1,y-11,col('#5a3a22'));
+        for(let j=0;j<3;j++)for(let k=0;k<2;k++)P(x+1+k,y-10+j,j===1?[col('#c0392b'),col('#ff8a4a')]:[col('#8a2a1e'),col('#ff6a3a')]);}]);}
+      const L=[...[.42].map(w=>{const[x,y]=A(.8,w);return[x+1,y-9];}),[wx-4,wy-2],[wx+4,wy-2]];
+      items.sort((p,q)=>p[0]-q[0]);for(const[,f,wh]of items)if(!whOnly||wh)f();
+      return mk(pb,-42,32-92,true,whOnly?null:{lights:L,hb:{pier:A(.8,.56),door:[wx-8,wy+9],wh:[wx,wy+8],gate:[wx-1,wy+11],boat:[bt[0]-4,bt[1]-4*bt[2]*.5]}});};
     SP.port2=[
       landing(0,0),landing(1,0),
-      // 포구 (dynasty): a stone quay, a hanok warehouse with a tiled roof, lanterns, jars and a moored boat
-      mk2(80,(pb,cx,cy)=>{pb.box({cx:cx+1,cy:cy-1,hw:27,h:3,L:(a,b)=>col(STONE,(((a|0)>>1)+(b|0))%2?-.08:0),R:()=>col(STONE,-.3),T:(u,v)=>col(STONE,((Math.floor(u*6)+Math.floor(v*6))&1)?.12:.04)});
-        pb.box({cx:cx-5,cy:cy-5,hw:13,h:9,L:(a,b)=>(a|0)%4===0||b<1?col(WOOD):b>3&&b<7&&(a|0)%4===2?[col('#3a2a1e'),col('#ffb04a')]:col(HW),R:(a,b)=>(a|0)%4===0||b<1?col(WOOD,-.25):Math.abs(a-6.5)<2&&b<7?col('#3a2a1e'):col(HW,-.25)});
-        giwa(pb,cx-5,cy-14,16,8);pots(pb,cx+8,cy-3,4,'#6a3e28');pots(pb,cx+12,cy,3,'#6a3e28');
-        for(const x of[cx-24,cx+24])for(let i=0;i<10;i++)pb.put(x,cy-1-i,col(WOOD));pb.put(cx-24,cy-11,[col('#c0392b'),col('#ff9a4a')]);pb.put(cx+24,cy-11,[col('#c0392b'),col('#ff9a4a')]);
-        pb.ell(cx+15,cy+12,7,(dx,dy)=>col('#6e4e2c',dx*dx+dy*dy<.4?-.3:0));return 0;},(cx,cy)=>({lights:[[cx-24,cy-11],[cx+24,cy-11],[cx-8,cy-8]]})),
+      harbor(0,0),
       // 항구 (early modern): a brick customs house with a clock, a goods shed, a crane, bollards and crates
       mk2(96,(pb,cx,cy)=>{pb.box({cx:cx+1,cy:cy-1,hw:27,h:3,L:()=>col('#8f897d'),R:()=>col('#8f897d',-.3),T:()=>col('#a9a49a')});
         pb.box({cx:cx-9,cy:cy-5,hw:11,h:16,L:(a,b,hw,h)=>b>=h-2?col('#e8dcc0'):(a|0)%4>=1&&(a|0)%4<3&&b>3&&b<h-4&&(b|0)%6<4?[col('#3e577c'),col('#ffd27a')]:brick('#a0523a',0)(a,b),R:(a,b,hw,h)=>Math.abs(a-5.5)<2&&b<8?col('#3a2a22'):brick('#a0523a',-.25)(a,b),T:()=>col('#5a5a62')});
@@ -4367,7 +4502,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let k=0;k<12;k++){const x=cx+2+k,y=cy+6+(k>>1);for(let d=0;d<4;d++)pb.put(x,y-3-d,d===0||d===3?neon(PINK):[col('#3a4a6a'),col('#9ff4ff')]);}
         vent(pb,cx+3,cy-8);
         return 0;},(cx,cy)=>({lights:[[cx-7,cy-6],[cx-24,cy-18]],blink:[[cx-7,cy-34,'#5fe6f2'],[cx+14,cy-6,'#ffd25f']]}))];
-    SP.port2r=[0,1].map(e=>[0,1,2,3].map(r=>r?landing(e,r):SP.port2[e]));
+    SP.port2r=[0,1].map(e=>[0,1,2,3].map(r=>r?landing(e,r):SP.port2[e]));SP.harbor8=[...Array(8)].map((_,k)=>k?harbor(k>>1,k&1):SP.port2[2]);SP.harborWH8=[...Array(8)].map((_,k)=>harbor(k>>1,k&1,1));
   }
   ;yield;
   SP.icoPow=mk(bitmapPB(["..##",".##.","####",".##.","##..","#..."],{'#':'#ffd23f'},'#2a1d05'),-3,0,false);
@@ -4425,7 +4560,8 @@ const idx=(x,y)=>y*N+x;
 function placeRaw(k,x,y){const w=W;
   const sz=(k===K.POLICE||k===K.HOSP)&&w.era<3?1:sizeOf(k);if(sz>1){const a=idx(x,y);for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++){const j=idx(x+dx,y+dy);w.kind[j]=k;w.anchor[j]=a;w.trees[j]=0;w.level[j]=0;w.fire[j]=0;w.te[j]=w.era;}return;}
   const i=idx(x,y);w.kind[i]=k;w.trees[i]=0;w.level[i]=0;w.build[i]=0;w.anchor[i]=-1;w.te[i]=w.era;w.vari[i]=(Math.random()*256)|0;}
-function clearTile(x,y){const w=W,i=idx(x,y),an=w.anchor[i]>=0?w.anchor[i]:i;delete w.labels[an];if(w.fsel){delete w.fsel[i];delete w.fsel[an];}w.flip[an]=0;w.flip[i]=0;
+function clearTile(x,y){const wd=inb(x,y)&&wideOf(idx(x,y));if(wd){const[px,py]=widePartner(x,y,wd);W.level[idx(x,y)]=0;if(inb(px,py)&&wideOf(idx(px,py)))clearTile(px,py);}   // a boulevard goes in pairs
+  const w=W,i=idx(x,y),an=w.anchor[i]>=0?w.anchor[i]:i;delete w.labels[an];if(w.fsel){delete w.fsel[i];delete w.fsel[an];}w.flip[an]=0;w.flip[i]=0;
   const sz=sizeOf(w.kind[i]);if(w.wb&&w.anchor[i]===w.wb.a)w.wb=null;if(sz>1&&w.anchor[i]>=0){const a=w.anchor[i],ax=a%N,ay=a/N|0;for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++){const j=idx(ax+dx,ay+dy);w.kind[j]=0;w.anchor[j]=-1;}return;}
   w.fire[i]=0;w.kind[i]=0;w.level[i]=0;w.build[i]=0;w.trees[i]=0;w.rail[i]=0;}
 
@@ -4724,7 +4860,7 @@ const TOOLS=[
   {id:'inspect',name:'살펴보기',key:'Q',cost:0,desc:'건물을 눌러 정보를 봅니다. 드래그하면 지도가 움직입니다.'},
   {id:'bulldoze',name:'철거',key:'X',cost:5,drag:'rect',hl:'bulldoze',desc:'길·건물·나무를 없앱니다.'},
   {id:'road',names:['흙길','흙길','돌길','신작로','도로','스마트 도로'],key:'R',cost:10,drag:'line',hl:'road',desc:'한 칸씩 깔려요. 집은 길에서 2칸 안에 있어야 자라요. 도로끼리 나란히 붙일 수 없고, 대로와도 이어 붙일 수 없어요. 물 위에 깔면 다리가 돼요(길의 5배 값, 곧게만).'},
-  {id:'avenue',name:'대로',era:3,key:'U',cost:40,drag:'line',hl:'road',desc:'넓은 길. 보통 길보다 3배 많이 다닐 수 있어요. 도로와는 서로 이어 붙일 수 없어요(대로는 대로끼리). 물 위에 깔면 넓은 다리(대교)가 돼요(5배 값).'},
+  {id:'avenue',name:'대로',era:3,key:'U',cost:40,drag:'line',hl:'road',desc:'두 칸 폭의 넓은 길. 왕복 4차선에 가로수가 있는 중앙분리대가 생겨요. 보통 길보다 3배 많이 다닐 수 있어요. 도로와는 서로 이어 붙일 수 없어요(대로는 대로끼리). 물 위에 깔면 넓은 다리(대교)가 돼요(5배 값).'},
   {id:'res',names:['움집 터','초가 마을','한옥 마을','주거 구역','주거 구역','미래 주거 구역'],key:'1',cost:20,kind:K.RES,drag:'rect',hl:'res',sw:PAL.zR,desc:'사람들이 모여 살 집을 짓습니다.'},
   {id:'com',names:['교역터','장터','저잣거리','상업 구역','상업 구역','미래 상업 구역'],key:'2',cost:25,kind:K.COM,drag:'rect',hl:'com',sw:PAL.zC,desc:'물건을 사고파는 곳이 생깁니다.'},
   {id:'ind',names:['채집터','논밭','공방','공업 구역','공업 구역','스마트 공업 구역'],key:'3',cost:25,kind:K.IND,drag:'rect',hl:'ind',sw:PAL.zI,desc:'일거리를 만듭니다. 근대부터는 공기를 더럽혀요.'},
@@ -4981,6 +5117,34 @@ const rm=railMask(x,y),m=roadMask(x,y);if(railIn){if(m!==5&&m!==10)return false;
 let railWhy='';
 const nearWater=(x,y)=>DIRS.some(([dx,dy])=>inb(x+dx,y+dy)&&W.terrain[idx(x+dx,y+dy)]===1);
 // roads and avenues are separate networks: a road never touches an avenue and vice versa
+// 2-tile boulevards (대로): an avenue is laid as a pair of parallel tiles, one carriageway each, with a planted median between them.
+// W.level on such a road tile is 2 + half + 2*axis (axis 0 runs along x, 1 along y; half 0 is the back tile). Level 1 is the old one-tile avenue.
+// Traffic keeps right: on axis x the back half (h0) runs -x and the front half +x; on axis y h0 runs +y and h1 -y.
+function wideOf(i){const L=W.level[i];return W.kind[i]===K.ROAD&&L>=2&&L<=5?{ax:L>=4?1:0,h:(L-2)%2}:null;}
+function widePartner(x,y,w){return w.ax?[x+(w.h?-1:1),y]:[x,y+(w.h?-1:1)];}
+function wideOuter(x,y,w){const[px,py]=widePartner(x,y,w);return[2*x-px,2*y-py];}
+function wideFwd(w){return w.ax?(w.h?3:1):(w.h?0:2);}   // the way this carriageway runs
+function wideJunction(x,y,w){const[ox,oy]=wideOuter(x,y,w);if(isRoad(ox,oy))return true;const[px,py]=widePartner(x,y,w),pw=inb(px,py)&&wideOf(idx(px,py));if(!pw)return false;const[qx,qy]=wideOuter(px,py,pw);return isRoad(qx,qy);}
+// may traffic on (x,y) leave in direction d? Along the boulevard only with the carriageway; across the median only at a junction or a dead end
+function wideStep(x,y,d){const tx=x+DIRS[d][0],ty=y+DIRS[d][1],tw=inb(tx,ty)&&wideOf(idx(tx,ty));
+  if(tw&&(tw.ax?(d&1):!(d&1))&&d!==wideFwd(tw))return false;   // never enter a carriageway against its traffic: turning onto a boulevard takes the near half
+  const w=inb(x,y)&&wideOf(idx(x,y));if(!w)return true;const along=w.ax?(d&1):!(d&1),f=wideFwd(w);if(along)return d===f;
+  const[px,py]=widePartner(x,y,w);if(tx!==px||ty!==py)return true;return wideJunction(x,y,w)||!isRoad(x+DIRS[f][0],y+DIRS[f][1]);}
+// an avenue drag laid straight along its longer side, each tile paired with the one beside it
+let wideMap=new Map(),aveTapAx=0;   // aveTapAx: which way a boulevard laid by a single tap on open ground runs (the ↻ button turns it)
+function aveExpand(tiles){if(tiles._wide)return tiles;wideMap=new Map();if(!tiles.length)return tiles;const a=tiles[0],b=tiles[tiles.length-1];let ax=tiles.length===1?aveTapAx:Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?0:1;
+  let shift=0;if(tiles.length===1){const[x,y]=a;for(const[dx,dy]of DIRS){const w=inb(x+dx,y+dy)&&wideOf(idx(x+dx,y+dy));if(w&&(w.ax?dy:dx)){ax=w.ax;shift=w.h;break;}}}   // a tap next to a boulevard extends it, lined up with its halves
+  const out=[];const line=ax?tiles.filter(([x])=>x===a[0]):tiles.filter(([,y])=>y===a[1]);
+  for(const[x,y]of line){for(const h of[0,1]){const xx=ax?x+h-shift:x,yy=ax?y:y+h-shift;if(!inb(xx,yy))continue;wideMap.set(idx(xx,yy),2+h+2*ax);out.push([xx,yy]);}}out._wide=true;return out;}
+function wideTileOk(x,y,code){if(!inb(x,y))return false;const i=idx(x,y),k=W.kind[i];if(k===K.ROAD)return W.level[i]===1;if(k!==0)return false;
+  if(DIRS.some(([dx,dy])=>isRoad(x+dx,y+dy)&&!W.level[idx(x+dx,y+dy)]))return false;   // not joined to an ordinary road
+  {const ax=code>=4?1:0,h=(code-2)%2;for(const[dx,dy]of DIRS){const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;const j=idx(xx,yy);if(wideMap.has(j))continue;const e=wideOf(j);if(!e)continue;
+    if(e.ax===ax){if(!(ax?dy:dx)||e.h!==h)return false;}                          // the same way: only straight on from its end, half to half (never side by side)
+    else{const[ox,oy]=wideOuter(xx,yy,e);if(ox!==x||oy!==y||!(ax?dy:dx))return false;}}}   // across it: only head-on into its outer edge
+  if(W.terrain[i]===1){const ax=code>=4?1:0,al=ax?[[0,1],[0,-1]]:[[1,0],[-1,0]],side=ax?[[1,0],[-1,0]]:[[0,1],[0,-1]];
+    if(!al.some(([dx,dy])=>isRoad(x+dx,y+dy)||dry(x+dx,y+dy)||wideMap.has(idx(x+dx,y+dy))))return true;   // a bridge has to be built out from a bank or a bridge
+    if(side.some(([dx,dy])=>{const j=inb(x+dx,y+dy)?idx(x+dx,y+dy):-1;return j>=0&&W.terrain[j]===1&&isRoad(x+dx,y+dy)&&!wideMap.has(j)&&!wideOf(j);}))return false;}
+  return true;}
 function mixBad(x,y,ave){return DIRS.some(([dx,dy])=>isRoad(x+dx,y+dy)&&!!W.level[idx(x+dx,y+dy)]!==ave);}
 function roadWouldPave(x,y){for(let oy=-1;oy<=0;oy++)for(let ox=-1;ox<=0;ox++){let full=true;
     for(let j=0;j<2&&full;j++)for(let i=0;i<2;i++){const xx=x+ox+i,yy=y+oy+j;if(!(xx===x&&yy===y)&&!isRoad(xx,yy)){full=false;break;}}if(full)return true;}return false;}
@@ -5003,7 +5167,11 @@ function validAt(t,x,y){if(!inb(x,y))return false;const i=idx(x,y),k=W.kind[i],t
     case'theme':if(!toolOn(t)||(!freeBuild&&(W.st.pop<t.popReq||themeBuilt(subSel.theme))))return false;{const sz=t.size;for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++){if(!inb(x+dx,y+dy))return false;const j=idx(x+dx,y+dy);if(W.kind[j]!==0||W.terrain[j]===1)return false;}}return true;
     case'bulldoze':return k!==0||W.trees[i]>0;
     case'road':{const nk=k===0||(k===K.RAIL&&crossOk(x,y,false));mixBlocked=nk&&mixBad(x,y,false);roadBlocked=nk&&!mixBlocked&&roadWouldPave(x,y);bridgeBlocked=k===0&&!mixBlocked&&!roadBlocked&&bridgeBad(x,y);return k===K.ROAD||(nk&&!mixBlocked&&!roadBlocked&&!bridgeBlocked);}
-    case'avenue':mixBlocked=(k===0||k===K.ROAD&&!W.level[i])&&mixBad(x,y,true);roadBlocked=k===0&&!mixBlocked&&roadWouldPave(x,y);bridgeBlocked=k===0&&!mixBlocked&&!roadBlocked&&bridgeBad(x,y);
+    case'avenue':if(wideMap.has(i)||!W.level[i]){const code=wideMap.get(i)??(aveExpand([[x,y]]),wideMap.get(i));if(code==null)return false;
+        const w={ax:code>=4?1:0,h:(code-2)%2},[px,py]=widePartner(x,y,w),pc=2+(1-w.h)+2*w.ax;mixBlocked=false;roadBlocked=false;bridgeBlocked=false;
+        const okHere=wideTileOk(x,y,code),okThere=inb(px,py)&&(wideTileOk(px,py,pc)||W.kind[idx(px,py)]===K.ROAD&&W.level[idx(px,py)]===pc);
+        if(!okHere||!okThere){if(DIRS.some(([dx,dy])=>isRoad(x+dx,y+dy)&&!W.level[idx(x+dx,y+dy)]))mixBlocked=true;else bridgeBlocked=W.terrain[i]===1;return false;}return true;}
+      mixBlocked=(k===0||k===K.ROAD&&!W.level[i])&&mixBad(x,y,true);roadBlocked=k===0&&!mixBlocked&&roadWouldPave(x,y);bridgeBlocked=k===0&&!mixBlocked&&!roadBlocked&&bridgeBad(x,y);
       return!mixBlocked&&((k===0&&!roadBlocked&&!bridgeBlocked)||(k===K.ROAD&&!W.level[i]));
     default:{if(!toolOn(t))return false;if(!freeBuild&&t.popReq&&W.st.pop<t.popReq)return false;if(t.landmark&&((!freeBuild&&W.st.pop<t.landmark)||builtCount(t.kind)))return false;if(t.wonder!=null&&((!freeBuild&&!goalsDone())||W.wb||builtCount(t.kind)))return false;const sz=t.size||1;
       for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++){if(!inb(x+dx,y+dy))return false;const j=idx(x+dx,y+dy);if(W.kind[j]!==0||W.terrain[j]===1)return false;}
@@ -5029,12 +5197,12 @@ function tilesFor(t,a,b){const out=[];if(!a)return out;b=b||a;
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)out.push([x,y]);}
   else out.push(a);
   return out.filter(([x,y])=>inb(x,y));}
-function planCost(t,tiles){let c=0,n=0;for(const[x,y]of tiles)if(validAt(t,x,y)){c+=costAt(t,x,y);n++;}return{c:freeBuild?0:c,n};}
+function planCost(t,tiles){if(t.id==='avenue')tiles=aveExpand(tiles);let c=0,n=0;for(const[x,y]of tiles)if(validAt(t,x,y)){c+=costAt(t,x,y);n++;}return{c:freeBuild?0:c,n};}
 function zoneBlock(k,x,y){const i=idx(x,y);let road=false;for(let dy=-2;dy<=2&&!road;dy++)for(let dx=-2;dx<=2;dx++)if(inb(x+dx,y+dy)&&W.kind[idx(x+dx,y+dy)]===K.ROAD){road=true;break;}
   if(W.era<3&&!(W.cov[i]>0))return W.era===0?'fire':'water';if(W.era>=3&&W.kind[i]===k&&!W.powered[i])return'power';if(!road)return'road';
   const d=k===K.RES?W.st.dR:k===K.COM?W.st.dC:W.st.dI;return d<=0?'demand':'';}
 const ZONE_MSG={fire:'모닥불에서 5칸 안이어야 집이 생겨요. 모닥불(6)을 가까이 피워 주세요.',water:'우물에서 7칸 안이어야 집이 생겨요. 우물(6)을 가까이 파 주세요.',power:'전기가 닿지 않아요. 발전소와 길로 이어 주세요.',road:'길에서 2칸 안이어야 집이 생겨요. 길(R)을 가까이 깔아 주세요.',demand:'지금은 이 구역을 원하는 사람이 없어요. 왼쪽 아래 주·상·공 막대가 위로 올라간 구역을 지어 보세요.'};
-function applyTool(t,tiles){const{c,n}=planCost(t,tiles);if(!n){const why=whyNot(t);if(why)toast(why,'info');sfx('err');return;}
+function applyTool(t,tiles){if(t.id==='avenue')tiles=aveExpand(tiles);const{c,n}=planCost(t,tiles);if(!n){const why=whyNot(t);if(why)toast(why,'info');sfx('err');return;}
   if(c>W.funds){toast(`자금이 부족합니다. ${money(c)}이 필요해요.${window.DotIAP?' 자금 칸을 누르면 충전할 수 있어요.':''}`,'warn');sfx('err');return;}
   W.funds-=c;let puffs=0;
   for(const[x,y]of tiles){if(!validAt(t,x,y))continue;
@@ -5048,7 +5216,7 @@ function applyTool(t,tiles){const{c,n}=planCost(t,tiles);if(!n){const why=whyNot
     else if(t.id==='rail'){const i=idx(x,y);if(!W.rail[i]){if(W.kind[i]===0)placeRaw(K.RAIL,x,y);W.rail[i]=1;}}
     else if(t.id==='sup'){placeRaw(K.SUP,x,y);W.level[idx(x,y)]=subSel.sup;dust(x+.5,y+.5,'#f2c140');sfx('win');setTimeout(renderSub,0);}   // refresh the n/3 count
     else if(t.id==='theme'){placeRaw(K.THEME,x,y);W.level[idx(x,y)]=subSel.theme;dust(x+1,y+1,'#d8cfc0');askReview(3000);}
-    else if(t.id==='avenue'){if(W.kind[idx(x,y)]!==K.ROAD)placeRaw(K.ROAD,x,y);W.level[idx(x,y)]=1;}
+    else if(t.id==='avenue'){if(W.kind[idx(x,y)]!==K.ROAD)placeRaw(K.ROAD,x,y);W.level[idx(x,y)]=wideMap.get(idx(x,y))||1;}
     else{placeRaw(t.kind,x,y);if(t.landmark)askReview(3500);if(canTurn(t))W.flip[idx(x,y)]=buildFlip;if(puffs++<12&&!t.drag)dust(x+((t.size||1)-1)/2,y+((t.size||1)-1)/2,'#d8cfc0');}}
   if(t.wonder!=null){const tt=tiles.find(([x,y])=>W.kind[idx(x,y)]===t.kind)||tiles[0];W.wb={a:W.anchor[idx(tt[0],tt[1])],k:t.kind,start:Date.now(),dur:ERAS[W.era].build*3600000};toast(`${tn(t)} 공사를 시작했어요. ${hrs(ERAS[W.era].build)} 뒤 완공돼요. 목표 창에서 광고를 보면 앞당길 수 있어요. 게임을 꺼 둬도 공사는 계속돼요.`,'good');save();setTool('inspect');}
   recompute();
@@ -5404,7 +5572,10 @@ const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
 function isRoad(x,y){return inb(x,y)&&W.kind[idx(x,y)]===K.ROAD;}
 // traffic lights at the four-way crossings of present-day and future streets: a 14 s cycle, one axis green 6 s then amber 1 s,
 // each crossing on its own offset. sigState: 0 x-axis green, 1 x amber, 2 y-axis green, 3 y amber
-function hasSignal(x,y){if(!isRoad(x,y))return false;const i=idx(x,y);return W.te[i]>=4&&W.terrain[i]!==1&&roadMask(x,y)===15&&!roadArea(x,y);}
+function hasSignal(x,y){if(!isRoad(x,y))return false;const i=idx(x,y);if(W.te[i]<4||W.terrain[i]===1)return false;const w=wideOf(i);
+  if(w){if(!wideJunction(x,y,w))return false;const f=wideFwd(w),dx=DIRS[f][0],dy=DIRS[f][1],past=s2=>{let a=x,b=y;for(let k=0;k<4;k++){a+=dx*s2;b+=dy*s2;const j=inb(a,b)&&wideOf(idx(a,b));if(!isRoad(a,b))return false;if(!j||j.ax!==w.ax||!wideJunction(a,b,j))return true;}return false;};
+    return past(1)&&past(-1);}   // a boulevard gets lights where a street crosses or joins it and it carries on beyond; a corner has none
+  return roadMask(x,y)===15&&!roadArea(x,y);}
 function sigState(x,y){const t=(now/1000+hash(x,y,123)*14)%14;return t<6?0:t<7?1:t<13?2:3;}
 const sigGo=(x,y,d)=>{const s2=sigState(x,y);return DIRS[d][0]?s2===0:s2===2;};
 // Mask used for drawing: two roads laid side by side are parallel lanes, not a row of junctions,
@@ -5445,7 +5616,7 @@ function underOk(b,x,y){if(b.sail&&(isBridge(x,y)||isRailBr(x,y)))return false;c
   const fm=b.port!=null?fleetAt(b.port):null,sp=(fm!=null&&SP.fleetB[fm]?SP.fleetB[fm]:SP.boat[Math.min(5,b.e)])[0];return lo>=boatTop(sp)-1;}
 function isBridge(x,y){return isRoad(x,y)&&W.terrain[idx(x,y)]===1;}
 const dry=(x,y)=>inb(x,y)&&W.terrain[idx(x,y)]!==1;
-function bridgeKey(x,y){const ax=isRoad(x+1,y)||isRoad(x-1,y)?0:isRoad(x,y+1)||isRoad(x,y-1)?1:dry(x+1,y)||dry(x-1,y)?0:dry(x,y+1)||dry(x,y-1)?1:0;
+function bridgeKey(x,y){const wd=wideOf(idx(x,y)),ax=wd?wd.ax:isRoad(x+1,y)||isRoad(x-1,y)?0:isRoad(x,y+1)||isRoad(x,y-1)?1:dry(x+1,y)||dry(x-1,y)?0:dry(x,y+1)||dry(x,y-1)?1:0;
   const[dl,dh]=bridgeEnds(x,y,ax,isBridge);return ax*9+dl*3+dh;}
 // a bridge runs straight: after laying (x,y), no water road tile around it may link both along x and along y
 function bridgeBad(x,y){const r=(xx,yy)=>(xx===x&&yy===y)||isRoad(xx,yy);
@@ -5512,15 +5683,18 @@ function stepCars(dt){if(dolBusy()){if(cars.length)cars=cars.filter(c=>c.em>=0);
   dispatchPolice(dt);fightSet.clear();for(const c of cars)if(c.st==='work'&&c.fire!=null)fightSet.add(c.fire);
   if(cars.length<target&&Math.random()<.5)spawnCar();if(cars.length>target&&Math.random()<.08)for(let n=cars.length-1;n>=0;n--)if(!cars[n].path){cars.splice(n,1);break;}   // thin out gently
   for(let n=cars.length-1;n>=0;n--){const c=cars[n];if(!isRoad(c.x,c.y)){cars.splice(n,1);continue;}
-    if(c.path){stepTruck(c,dt);if(c.gone)cars.splice(n,1);continue;}if(c.ttl!=null&&(c.ttl-=dt)<=0){cars.splice(n,1);continue;}
+    if(c.path){stepTruck(c,dt);if(c.gone)cars.splice(n,1);continue;}if(!c.ped)wideTurn(c);if(c.ttl!=null&&(c.ttl-=dt)<=0){cars.splice(n,1);continue;}
     let slow=1;if(oxCarts.length){const gx=c.x+.5+DIRS[c.d][0]*c.t,gy=c.y+.5+DIRS[c.d][1]*c.t;let near=false;   // walkers and handcarts step to the edge and slow while an ox cart goes by
       for(const o of oxCarts)if(o.fx!=null&&Math.hypot(o.fx-gx,o.fy-gy)<1.5){near=true;break;}c.dodge=(c.dodge||0)+((near?1:0)-(c.dodge||0))*Math.min(1,dt*3);if(near)slow=.25;}
     c.t+=dt*slow*c.sp*wxCar()/(c.ped?1:1+2.2*Math.max(0,W.traf[idx(c.x,c.y)]-.6));
     if(!c.ped&&c.e>=4&&c.t>.28){const nx=c.x+DIRS[c.d][0],ny=c.y+DIRS[c.d][1];if(hasSignal(nx,ny)&&!hasSignal(c.x,c.y)&&!sigGo(nx,ny,c.d)&&c.t<.5)c.t=.28;}   // wait at the stop line
     if(c.t>.28&&c.t<.62&&xShut(c.x+DIRS[c.d][0],c.y+DIRS[c.d][1],c.ped)&&!xShut(c.x,c.y,c.ped))c.t=.28;   // cars and people wait at a closed level crossing
-    while(c.t>=1){c.t-=1;const nx=c.x+DIRS[c.d][0],ny=c.y+DIRS[c.d][1];if(!isRoad(nx,ny)){c.d=(c.d+2)%4;continue;}c.x=nx;c.y=ny;
-      const opts=[0,1,2,3].filter(d=>d!==(c.d+2)%4&&isRoad(c.x+DIRS[d][0],c.y+DIRS[d][1]));
-      c.d=opts.length?(opts.includes(c.d)&&Math.random()<.55?c.d:opts[(Math.random()*opts.length)|0]):(c.d+2)%4;}}}
+    while(c.t>=1){c.t-=1;const nx=c.x+DIRS[c.d][0],ny=c.y+DIRS[c.d][1];if(!isRoad(nx,ny)){c.d=(c.d+2)%4;if(!c.ped)wideTurn(c);continue;}c.x=nx;c.y=ny;
+      const opts=[0,1,2,3].filter(d=>d!==(c.d+2)%4&&isRoad(c.x+DIRS[d][0],c.y+DIRS[d][1])&&(c.ped||wideStep(c.x,c.y,d)));
+      c.d=opts.length?(opts.includes(c.d)&&Math.random()<.55?c.d:opts[(Math.random()*opts.length)|0]):(c.d+2)%4;if(!c.ped)wideTurn(c);}}}
+// a car facing against its carriageway (spawned that way, or turning back at a dead end) crosses the median to the other half
+function wideTurn(c){const w=wideOf(idx(c.x,c.y));if(!w)return;const along=w.ax?(c.d&1):!(c.d&1);if(!along||c.d===wideFwd(w))return;
+  const[px,py]=widePartner(c.x,c.y,w),pw=inb(px,py)&&wideOf(idx(px,py));if(pw&&wideFwd(pw)===c.d){c.x=px;c.y=py;}else c.d=wideFwd(w);}
 
 // stone-age wildlife and hunters as ASCII pixel art (right-facing; flipped for left)
 const HUNT_ART=(()=>{
@@ -5749,7 +5923,7 @@ function farmStage(){return stageOf(farmMonth());}
 function fieldStage(i){const m=farmMonth()+(hash(i%N,i/N|0,61)-.5)*1.6;return stageOf((m+12)%12);}   // each field runs a little ahead of or behind the season
 const roadNextTo=i=>{for(const[x,y]of aroundOf(i))if(isRoad(x,y))return idx(x,y);return -1;};
 function roadPath(a,b){if(a<0||b<0)return null;const prev=new Map([[a,-1]]),q=[a];for(let h=0;h<q.length&&q.length<4000;h++){const i=q[h];if(i===b)break;const x=i%N,y=i/N|0;
-    for(const[dx,dy]of DIRS){const xx=x+dx,yy=y+dy;if(!isRoad(xx,yy))continue;const j=idx(xx,yy);if(!prev.has(j)){prev.set(j,i);q.push(j);}}}
+    for(let d=0;d<4;d++){const xx=x+DIRS[d][0],yy=y+DIRS[d][1];if(!isRoad(xx,yy)||!wideStep(x,y,d))continue;const j=idx(xx,yy);if(!prev.has(j)){prev.set(j,i);q.push(j);}}}
   if(!prev.has(b))return null;const p=[];for(let i=b;i>=0;i=prev.get(i))p.push(i);return p.reverse();}
 function newCartTrip(force){const mk=[],hm=[];for(let i=0;i<N*N;i++){if(!isBld(i)||!isRoot(i))continue;if(W.kind[i]===K.COM)mk.push(i);else if(W.kind[i]===K.RES)hm.push(i);}
   if(!mk.length||!hm.length)return null;for(let n=0;n<12;n++){const m=mk[(Math.random()*mk.length)|0],h=hm[(Math.random()*hm.length)|0],p=roadPath(roadNextTo(h),roadNextTo(m));
@@ -6666,7 +6840,13 @@ function stepPlanes(dt){const list=W.st.apts||[];for(const a of[...planes.keys()
     else if(p.ph==='land'){const v=p.u<-8?3.2:p.u<.8?1.8:Math.max(.3,1.8-(p.u-.8)*.55);p.u+=v*dt;p.alt=Math.min(planeCap(p.e),Math.max(0,(.8-p.u)*7));if(p.u>=3.7){p.u=3.7;p.ph='park';p.t=4+Math.random()*3;}}
     else if(p.ph==='park'&&p.t<=0){p.ph='takeoff';p.dir=-1;p.v=.2;}
     else if(p.ph==='takeoff'){p.v=Math.min(p.u<-8?3.6:2.8,p.v+dt*(p.e>=5?1.4:.9));p.u-=p.v*dt;p.alt=Math.min(planeCap(p.e)+20,Math.max(0,(2.0-p.u)*(p.e>=5?11:8)));if(p.u<-FAR){p.ph='wait';p.t=4+Math.random()*6;}}}}
-function drawPlanes(c){for(const[a,p]of planes){if(p.ph==='wait')continue;const ax=a%N,ay=a/N|0,fa=W.flip[a],gx=fa?ax+4.52:ax+p.u,gy=fa?ay+p.u:ay+4.52,sx=Math.round((gx-gy)*16-X0),sy=Math.round((gx+gy)*8-Y0),alt=Math.round(p.alt);
+// A plane over the map is drawn in depth order with the town (planeItems puts it in the tile bucket under it), so a building standing in
+// front of the runway hides it instead of the plane seeming to land on that building's roof. Far out, off the map, it is drawn on top.
+function planeGrid(a,p){const ax=a%N,ay=a/N|0,fa=W.flip[a];return fa?[ax+4.52,ay+p.u]:[ax+p.u,ay+4.52];}
+function planeItems(){const out=[];for(const[a,p]of planes){p.inb=false;if(p.ph==='wait')continue;const[gx,gy]=planeGrid(a,p);if(!inb(Math.floor(gx),Math.floor(gy)))continue;
+  p.inb=true;out.push({k:'dolm',fx:gx,fy:gy,draw:c=>drawPlane(c,a,p)});}return out;}
+function drawPlanes(c){for(const[a,p]of planes)if(p.ph!=='wait'&&!p.inb)drawPlane(c,a,p);}
+function drawPlane(c,a,p){{const ax=a%N,ay=a/N|0,fa=W.flip[a],gx=fa?ax+4.52:ax+p.u,gy=fa?ay+p.u:ay+4.52,sx=Math.round((gx-gy)*16-X0),sy=Math.round((gx+gy)*8-Y0),alt=Math.round(p.alt);
     const sp0=SP.plane[p.e>=5?1:0][p.dir>0?0:1],sp=fa?flipped(sp0):sp0,fade=Math.max(0,Math.min(1,(p.u+FAR)/10)),ga0=c.globalAlpha;c.globalAlpha=ga0*fade;    if(!sp.sil){const cv=document.createElement('canvas');cv.width=sp.w;cv.height=sp.h;const g=cv.getContext('2d');g.drawImage(sp.c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#121630';g.fillRect(0,0,sp.w,sp.h);sp.sil=cv;}
     {const ga=c.globalAlpha;c.globalAlpha=.28*(1-Math.min(.8,alt/70))*(1-nightF*.7)*fade;c.drawImage(sp.sil,sx+sp.ox+Math.round(alt*.35),sy+sp.oy+3+Math.round(alt*.15));c.globalAlpha=ga;}   // its shadow on the ground
     if(p.e>=5&&p.ph==='takeoff'&&p.v>.6){const nx=sp.ox+sp.nose[0],ny=sp.oy+sp.nose[1],tx=sx-nx*.92,ty=sy-alt-ny*.92-8,dx=fa?p.dir*2:-p.dir*2,dy=-p.dir;   // rocket exhaust
@@ -6880,11 +7060,11 @@ function meadowLv(i){if(!meadowL||meadowL.length!==N*N){meadowL=new Uint8Array(N
 function groundOf(i,x,y,lo){const w=W,k=w.kind[i],e=Math.min(5,w.te[i]),v=w.vari[i]&1;
   if(k===K.BDECO||k===K.SUP||k===K.BPARK||((k===K.POLICE||k===K.FIRE||k===K.HOSP)&&w.anchor[i]>=0))return w.terrain[i]===2?SP.sand[(x*7+y)&1]:SP.grass[w.gv[i]+8*meadowLv(i)];   // lots whose lawn is see-through
   if(k===K.RAIL)return(HD===2&&!lo?SP.railH:SP.rail)[Math.max(3,e)][railMask(x,y)];
-  if(k===K.ROAD){if(roadArea(x,y))return SP.lotR[e][roadMask(x,y)];return(w.level[i]&&e>=3?(e>=5?SP.aveF:SP.ave):e>=5?SP.roadF:e>=4?SP.road:SP.roadE[e])[roadDrawMask(x,y)];}
+  if(k===K.ROAD){if(w.level[i]>=2&&w.terrain[i]!==1)return wideGround(x,y,i);if(roadArea(x,y))return SP.lotR[e][roadMask(x,y)];return(w.level[i]&&e>=3?(e>=5?SP.aveF:SP.ave):e>=5?SP.roadF:e>=4?SP.road:SP.roadE[e])[roadDrawMask(x,y)];}
   if(k>=K.RES&&k<=K.IND){if(w.build[i]>0)return SP.dirt;if(!w.level[i])return SP.zone[k];
     if(e<3)return k===K.IND?(e===0?SP.lotOld.dirt[v]:SP.lotOld.farm[v]):SP.lotOld[k][v];return SP.lot[k][v];}
   if(k===K.PARK)return e<=1?SP.grass[w.gv[i]]:e<=2||e>=5?SP.parkG:SP.parkGV[0][W.flip[anc(i)]?1:0];if(k===K.POLICE)return e<3?SP.lotOld[K.COM][0]:SP.plaza;
-  if(k===K.DISC)return discGround(i);if(k===K.FIREPIT||k===K.WELL||k===K.CHIEF||k===K.JEONG)return SP.lotOld.dirt[v];if(k===K.HOSP)return e<3?SP.lotOld[K.COM][0]:SP.plaza;if(k===K.PORT)return e<3?SP.lotOld.dirt[v]:SP.plaza;if(k===K.DEPOT)return SP.plaza;if(k===K.YEOK)return SP.lotOld.dirt[v];if(k===K.AIRPORT){const a=w.anchor[i],dx=i%N-a%N,dy=(i/N|0)-(a/N|0),f=w.flip[a],g=SP.tarmac[Math.min(5,Math.max(4,w.te[a]))-4][f?dx*5+dy:dy*5+dx]||SP.plaza;return f?flipped(g):g;}if(k===K.DECO){if(w.level[i]===12)return SP.sand[(x*7+y)&1];if(w.level[i]===3||w.level[i]===11||w.level[i]===8||w.level[i]===9||w.level[i]===10)return e<3?SP.lotOld.dirt[v]:SP.plaza;return w.terrain[i]===2?SP.sand[(x*7+y)&1]:SP.grass[w.gv[i]];}if(k===K.DOLMEN||k===K.MOUND)return SP.grass[w.gv[i]];if(k===K.PALACE||k===K.STATION||k===K.ELEV)return SP.plaza;
+  if(k===K.DISC)return discGround(i);if(k===K.FIREPIT||k===K.WELL||k===K.CHIEF||k===K.JEONG)return SP.lotOld.dirt[v];if(k===K.HOSP)return e<3?SP.lotOld[K.COM][0]:SP.plaza;if(k===K.PORT)return e<3?SP.lotOld.dirt[v]:SP.plaza;if(k===K.DEPOT)return SP.plaza;if(k===K.YEOK)return SP.lotOld.dirt[v];if(k===K.AIRPORT){const a=w.anchor[i],dx=i%N-a%N,dy=(i/N|0)-(a/N|0),f=w.flip[a],g=SP.tarmac[Math.min(5,Math.max(4,w.te[a]))-4][f?dx*5+dy:dy*5+dx]||SP.plaza;return f?flipped(g):g;}if(k===K.DECO){if(w.level[i]===12)return SP.sand[(x*7+y)&1];if(w.level[i]===11||w.level[i]===8||w.level[i]===9||w.level[i]===10)return e<3?SP.lotOld.dirt[v]:SP.plaza;return w.terrain[i]===2?SP.sand[(x*7+y)&1]:SP.grass[w.gv[i]];}if(k===K.DOLMEN||k===K.MOUND)return SP.grass[w.gv[i]];if(k===K.PALACE||k===K.STATION||k===K.ELEV)return SP.plaza;
   if(k===K.SCHOOL&&w.te[w.anchor[i]]<3)return SP.lotOld[K.COM][0];if(k===K.WIND)return SP.grass[w.gv[i]];if(k===K.COAL)return SP.lot[K.IND][0];
   if(k===K.SCHOOL){const a=w.anchor[i],dx=i%N-a%N,dy=(i/N|0)-(a/N|0),f=w.flip[a];const g=SP.field[f?dx*2+dy:dy*2+dx]||SP.plaza;return f?flipped(g):g;}if(k===K.STADIUM)return SP.lot[K.COM][1];if(k>=K.FIRE)return SP.plaza;
   if(w.terrain[i]===2)return SP.sand[(x*7+y)&1];return SP.grass[w.gv[i]+8*meadowLv(i)];}
@@ -7121,15 +7301,17 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
   const tl=T(tool);let ghost=null;
   const tileSp=(sp,x,y)=>c.drawImage(sp.c,(x-y)*16-X0-16,(x+y)*8-Y0);
   if(tl.id!=='inspect'){const tiles=drag&&drag.mode==='build'?tilesFor(tl,drag.a,drag.b):(hover?(tl.drag==='rect'?tilesFor(tl,hover,hover):[hover]):[]);
-    if((tl.id==='road'||tl.id==='avenue')&&drag&&drag.mode==='build'){const set=new Set(tiles.filter(([x,y])=>validAt(tl,x,y)).map(([x,y])=>idx(x,y)));c.globalAlpha=.85;
+    if(tl.id==='avenue'&&drag&&drag.mode==='build'){const tw=aveExpand(tiles),set=new Set(tw.filter(([x,y])=>validAt(tl,x,y)).map(([x,y])=>idx(x,y)));c.globalAlpha=.85;
+      for(const[x,y]of tw){if(!set.has(idx(x,y))){tileSp(SP.hl.bad,x,y);continue;}const code=wideMap.get(idx(x,y));tileSp(SP.wide[W.era>=5?1:0][code>=4?1:0][(code-2)%2][3],x,y);tileSp(SP.hl.road,x,y);}c.globalAlpha=1;}
+    else if((tl.id==='road'||tl.id==='avenue')&&drag&&drag.mode==='build'){const set=new Set(tiles.filter(([x,y])=>validAt(tl,x,y)).map(([x,y])=>idx(x,y)));c.globalAlpha=.85;
       for(const[x,y]of tiles){if(!set.has(idx(x,y))){tileSp(SP.hl.bad,x,y);continue;}tileSp((tl.id==='avenue'||W.level[idx(x,y)]&&W.kind[idx(x,y)]===K.ROAD?(W.era>=5?SP.aveF:SP.ave):W.era>=5?SP.roadF:W.era>=4?SP.road:SP.roadE[W.era])[roadMask(x,y,set)],x,y);tileSp(SP.hl.road,x,y);}c.globalAlpha=1;}
     else for(const[x,y]of tiles){const ok=validAt(tl,x,y);
       if(tl.size>1){for(let dy=0;dy<tl.size;dy++)for(let dx=0;dx<tl.size;dx++)if(inb(x+dx,y+dy))tileSp(ok?SP.hl.build:SP.hl.bad,x+dx,y+dy);}
       else tileSp(ok?SP.hl[tl.hl]:(tl.id==='bulldoze'?SP.outline:SP.hl.bad),x,y);
       if(ok&&!tl.drag)ghost=[x,y];}}
   else if(hover&&inb(...hover))tileSp(SP.outline,hover[0],hover[1]);
-  if(target){const[x,y]=target.g,ok=validAt(tl,x,y)&&costAt(tl,x,y)<=W.funds,sz=tl.size||1;
-    for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++)if(inb(x+dx,y+dy))tileSp(ok?SP.tgt.ok:SP.tgt.bad,x+dx,y+dy);
+  if(target){const[x,y]=target.g,sz=tl.size||1,ok=tgtOk(tl,x,y);
+    for(const[tx,ty]of tgtTiles(tl,x,y,sz))tileSp(ok?SP.tgt.ok:SP.tgt.bad,tx,ty);
     if(ok&&(tl.kind>=K.POLICE||tl.id==='deco'))ghost=[x,y];
   }
   if(selected)tileSp(SP.sel,selected[0],selected[1]);
@@ -7137,7 +7319,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
   // objects, back to front
   const tbk=new Map();for(const tr of trains)for(const tc of trainCars(tr)){const k=idx(Math.floor(tc.gx),Math.floor(tc.gy));let a=tbk.get(k);if(!a)tbk.set(k,a=[]);a.push(tc);}
   const bbk=new Map();for(const b of boats){if(b.fx==null)continue;const k=idx(Math.floor(b.fx),Math.floor(b.fy));let a=bbk.get(k);if(!a)bbk.set(k,a=[]);a.push(b);}
-  const fbk=new Map();for(const o of fauna)put2(fbk,o);for(const o of hunters)if(o.st!=='home')put2(fbk,o);for(const o of oxCarts)if(o.fx!=null)put2(fbk,o);for(const o of couriers)if(o.fx!=null&&!o.rest)put2(fbk,o);if(jang&&!jangNight()){for(const o of jang.stalls)put2(fbk,o);for(const o of jang.people)put2(fbk,o);}for(const o of farmers)put2(fbk,o);if(naru.length)for(const o of naruObjs())put2(fbk,o);if(jc&&jc.ok)put2(fbk,jc.proxy);if(dn&&dn.ok)put2(fbk,dn.proxy);if(dolEv)for(const m of dolItems(dolEv))put2(fbk,m);if(paradeEv)for(const m of paradeItems())put2(fbk,m);for(const m of kiteItems())put2(fbk,m);for(const m of fwItems())put2(fbk,m);if(scoutEv&&scoutEv.gp){const g=scoutEv.gp;put2(fbk,{k:'dolm',fx:g.fx,fy:g.fy,draw:c=>scoutGround(c,g)});}
+  const fbk=new Map();for(const o of fauna)put2(fbk,o);for(const o of hunters)if(o.st!=='home')put2(fbk,o);for(const o of oxCarts)if(o.fx!=null)put2(fbk,o);for(const o of couriers)if(o.fx!=null&&!o.rest)put2(fbk,o);if(jang&&!jangNight()){for(const o of jang.stalls)put2(fbk,o);for(const o of jang.people)put2(fbk,o);}for(const o of farmers)put2(fbk,o);if(naru.length)for(const o of naruObjs())put2(fbk,o);if(jc&&jc.ok)put2(fbk,jc.proxy);if(dn&&dn.ok)put2(fbk,dn.proxy);if(dolEv)for(const m of dolItems(dolEv))put2(fbk,m);if(paradeEv)for(const m of paradeItems())put2(fbk,m);for(const m of kiteItems())put2(fbk,m);for(const m of fwItems())put2(fbk,m);for(const m of planeItems())put2(fbk,m);if(scoutEv&&scoutEv.gp){const g=scoutEv.gp;put2(fbk,{k:'dolm',fx:g.fx,fy:g.fy,draw:c=>scoutGround(c,g)});}
   const bucket=new Map();for(const car of cars){const gx=car.x+.5+DIRS[car.d][0]*car.t,gy=car.y+.5+DIRS[car.d][1]*car.t;const k=idx(Math.floor(gx),Math.floor(gy));let a=bucket.get(k);if(!a)bucket.set(k,a=[]);a.push(car);}
   const oa=overlay?.28:1;c.globalAlpha=oa;{const t=Math.max(0,Math.min(1,((W.snow||0)-.25)/.5));capA=overlay?0:t*t*(3-2*t)*(1-nightF*.45);}const blinkOn=(now/520|0)%2===0;castSh=!overlay;shA=.28*(1-nightF)*(1-.4*duskF);sunB=sunOf(clockT);
   if(castSh&&shA>.01&&shRec.length){const key=shHash+'|'+X0+'|'+Y0+'|'+lw+'|'+lh+'|'+sunB;
@@ -7159,12 +7341,17 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
       for(const[dx,dy]of[[0,0],[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!isRailBr(xx,yy)||(dx||dy)&&!ts)continue;const f=SP.railBr[Math.max(3,Math.min(5,w.te[idx(xx,yy)]))][railBridgeKey(xx,yy)].front;
         if(f)drawSpr(c,f,sx+(dx-dy)*16,sy+(dx+dy)*8);}c.globalAlpha=ga;}
     if(k===K.RAIL)continue;
-    if(k===K.ROAD){if(w.terrain[i]===1){const e=Math.min(5,w.te[i]),ga=c.globalAlpha;c.globalAlpha=1;drawSpr(c,(w.level[i]?SP.bridgeA[Math.max(3,e)]:SP.bridge[e])[bridgeKey(x,y)],sx,sy);c.globalAlpha=ga;
+    if(k===K.ROAD){if(w.terrain[i]===1){const e=Math.min(5,w.te[i]),ga=c.globalAlpha;c.globalAlpha=1;drawSpr(c,(w.level[i]>=2?SP.bridgeW[Math.max(3,e)][wideOf(i).h]:w.level[i]?SP.bridgeA[Math.max(3,e)]:SP.bridge[e])[bridgeKey(x,y)],sx,sy);c.globalAlpha=ga;
         // a bridge deck is raised, so it would cover the front of a cart or walker still on the road tile behind it: draw those again on top
         for(const[dx,dy]of[[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!isRoad(xx,yy))continue;const j=idx(xx,yy),cb=bucket.get(j),fb=fbk.get(j),all=[];
           if(cb)for(const car of cb)all.push([carDepth(car),car,0]);if(fb)for(const o of fb)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}}
       const cs=bucket.get(i);if(fs){const all=[];if(cs)for(const car of cs)all.push([carDepth(car),car,0]);for(const o of fs)all.push([o.fx+o.fy,o,1]);all.sort((p,q)=>p[0]-q[0]);for(const[,o,f]of all)f?drawFaunaObj(c,o):drawCar(c,o);}
-      else if(cs)for(const car of cs)drawCar(c,car);if(hasSignal(x,y))drawSignals(c,x,y,sx,sy);if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);if(lanternOn&&w.terrain[i]!==1)lanternStreet(c,x,y,sx,sy,i);continue;}
+      else if(cs)for(const car of cs)drawCar(c,car);
+      {const wd=w.level[i]>=2&&w.terrain[i]!==1&&wideOf(i);if(wd&&!wd.h&&!wideJunction(x,y,wd))wideMedian(c,x,y,wd);}
+      {const ga=c.globalAlpha;c.globalAlpha=1;   // the near railing of this bridge tile and, on a bridge, of the bridge tiles just behind it: the traffic behind was just drawn again over this deck
+        for(const[dx,dy]of[[0,0],[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;const j=idx(xx,yy);if(w.terrain[j]!==1||w.kind[j]!==K.ROAD||(dx||dy)&&w.terrain[i]!==1)continue;
+          const f=(w.level[j]>=2?SP.bridgeW[Math.max(3,Math.min(5,w.te[j]))][wideOf(j).h]:w.level[j]?SP.bridgeA[Math.max(3,Math.min(5,w.te[j]))]:SP.bridge[Math.min(5,w.te[j])])[bridgeKey(xx,yy)].front;if(f)drawSpr(c,f,sx+(dx-dy)*16,sy+(dx+dy)*8);}c.globalAlpha=ga;}
+      if(hasSignal(x,y))drawSignals(c,x,y,sx,sy);if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);if(lanternOn&&w.terrain[i]!==1)lanternStreet(c,x,y,sx,sy,i);continue;}
     if(k===K.NONE){const t=w.trees[i];if(t){const pts=[];for(let j=0;j<t;j++)pts.push([.2+.6*hash(x,y,j*3+1),.2+.6*hash(x,y,j*3+2),(hash(x,y,j+40)*SP.tree.length)|0]);
         pts.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);const ph=now/(stormy?420:1700)+x*.9+y*.45;for(let j=0;j<pts.length;j++){const[u,v,s]=pts[j];bendDX=Math.round(Math.sin(ph+j*1.7)*(stormy?2.6:.8)+(stormy?.9:0));drawSpr(c,treeLook(s,x,y,j),sx+(u-v)*16,sy+(u+v)*8);}bendDX=0;}}
     else if(k>=K.RES&&k<=K.IND){const L=w.level[i];let sp=null;const ba=L>=2&&!w.build[i]?bigAt(x,y):-1;
@@ -7178,13 +7365,13 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
     else if(k===K.FIREPIT){drawSpr(c,FL(SP.firepit,i),sx,sy);campfire(c,sx,sy);emit(SP.firepit,sx,sy);}
     else if(k===K.WELL){const sp=FL(SP.well,i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);wellAnim(c,sp,sx,sy,i);}
     else if(k===K.DISC){const a=w.anchor[i];if(a>=0&&i===a+N+1){const ax=a%N,ay=a/N|0;drawDisc(c,a,(ax-ay)*16-X0,(ax+ay)*8-Y0);fronts(a,2);}}
-    else if(k===K.DECO){const sp=decoSprite(i),oy=sp.gp?8:0;drawSpr(c,sp,sx,sy+oy);if(sp.seats)benchSit(c,sp,sx,sy+oy,i);extras(c,sp,sx,sy+oy,blinkOn);emit(sp,sx,sy+oy);if(sp.fount)fountAnim(c,sp,sx,sy+oy,i);if(sp.xm)xmasAnim(c,sp,sx,sy+oy);}
+    else if(k===K.DECO){const sp=decoSprite(i),oy=sp.gp?8:0;drawSpr(c,sp,sx,sy+oy);if(sp.seats)benchSit(c,sp,sx,sy+oy,i);extras(c,sp,sx,sy+oy,blinkOn);emit(sp,sx,sy+oy);if(sp.fount)fountAnim(c,sp,sx,sy+oy,i);if(sp.xm)xmasAnim(c,sp,sx,sy+oy);if(sp.jang)jangAnim(c,sp,sx,sy+oy,i);if(sp.sot)sotAnim(c,sp,sx,sy+oy,i);}
     else if((k===K.DEPOT||k===K.PORT)&&w.anchor[i]<0){const e=Math.min(5,w.te[i]),sp=FL(k===K.DEPOT?SP.depot[Math.max(3,e)]:SP.port[e],i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
     else if((k===K.POLICE||k===K.FIRE||k===K.HOSP)&&w.anchor[i]>=0){const a=w.anchor[i];if(i===a+N+1){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=FL(civSprite(k,Math.max(3,w.te[a])),a);drawSpr(c,sp,asx,asy);extras(c,sp,asx,asy,blinkOn);sirenBlink(c,sp,k,asx,asy);fronts(a,2);}}
-    else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);if(k===K.HOSP&&w.te[i]<2)herbAnim(c,sp,sx,sy,i);}
+    else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);if(k===K.HOSP&&w.te[i]<2)herbAnim(c,sp,sx,sy,i);if(sp.guards)guardAnim(c,sp,sx,sy,i);}
     else if(k===K.WIND){drawSpr(c,SP.wind,sx,sy);blades(c,sx,sy,i);}
     else if(k===K.TOWER){const sp=FL(civSprite(K.TOWER,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
-    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=k===K.PORT&&w.te[a]<2&&SP.port2r?SP.port2r[w.te[a]][portRot(a)]:FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO){if(w.level[a]===10)clockAnim(c,asx,asy,a);else bigDecoAnim(c,asx,asy,a);}if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);if(k===K.PORT&&w.te[a]<2)portAnim(c,asx,asy,a);}fronts(a,sz);}}
+    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=k===K.PORT&&w.te[a]===2&&SP.harbor8?SP.harbor8[harborPick(a)]:k===K.PORT&&w.te[a]<2&&SP.port2r?SP.port2r[w.te[a]][portRot(a)]:FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO){if(w.level[a]===10)clockAnim(c,asx,asy,a);else bigDecoAnim(c,asx,asy,a);}if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(sp.school)schoolAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);if(k===K.PORT&&w.te[a]<2)portAnim(c,asx,asy,a);if(k===K.PORT&&w.te[a]===2)harborAnim(c,asx,asy,a);}fronts(a,sz);}}
     if(w.fire[i])flames(c,i,sx,sy);
     const cs=bucket.get(i);if(cs)for(const car of cs)drawCar(c,car);}
   c.globalAlpha=1;castSh=false;capA=0;
@@ -7208,8 +7395,8 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
   if(dolEv){for(const m of dolItems(dolEv))if(m.fx>N)m.draw(c);}   // the procession itself is drawn with the town (houses in front hide it); only its call-out goes on top
   funFx(c);drawHuntTop(c);scoutFx(c);festFx(c,lw,lh);drawPlanes(c);sky(c,lw,lh);weatherFx(c,lw,lh);
   // the picked tile's edge and pin go on top of trees and buildings
-  if(target){const[x,y]=target.g,ok=validAt(tl,x,y)&&costAt(tl,x,y)<=W.funds,sz=tl.size||1;
-    for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++)if(inb(x+dx,y+dy))tileSp(SP.tgt.edge,x+dx,y+dy);
+  if(target){const[x,y]=target.g,sz=tl.size||1,ok=tgtOk(tl,x,y);
+    for(const[tx,ty]of tgtTiles(tl,x,y,sz))tileSp(SP.tgt.edge,tx,ty);
     const bx=(x-y)*16-X0,by=(x+y)*8-Y0+8*sz-7-(tl.id==='deco'?14:0)-Math.round(Math.abs(Math.sin(now/220))*4),fc=ok?'#ffd21f':'#ff3030';
     const row=(yy,x0,w,colr)=>{c.fillStyle=colr;c.fillRect(bx+x0,by+yy,w,1);};
     for(let r=0;r<7;r++){row(r-6,-4,9,'#1a1404');}for(let r=0;r<5;r++)row(r-5,-3,7,fc);
@@ -7227,7 +7414,7 @@ const DECO_ROT={1:2,3:2,4:4,5:2,6:4,7:2,9:2,10:2,12:2};let decoRot=0;
 function flipped(sp){if(sp._f)return sp._f;const fl=src=>{if(!src)return null;const cv=document.createElement('canvas');cv.width=src.width;cv.height=src.height;const g=cv.getContext('2d');g.translate(src.width,0);g.scale(-1,1);g.drawImage(src,0,0);return cv;};
   const mx=v=>v&&v.map(a=>[sp.w-1-a[0],...a.slice(1)]);
   const m1=v=>v&&[sp.w-1-v[0],...v.slice(1)];
-  return sp._f=Object.assign({},sp,{c:fl(sp.c),n:fl(sp.n),ox:-sp.ox-sp.w,sh:undefined,sil:null,id:0,_f:null,lights:mx(sp.lights),blink:mx(sp.blink),em:mx(sp.em),torches:mx(sp.torches),work:sp.work&&Object.assign({},sp.work,{at:m1(sp.work.at),fur:m1(sp.work.fur),fl:!sp.work.fl}),crew:sp.crew&&Object.assign({},sp.crew,{at:m1(sp.crew.at),fl:!sp.crew.fl}),siren:m1(sp.siren),nose:m1(sp.nose),head:m1(sp.head),hub:m1(sp.hub)});}
+  return sp._f=Object.assign({},sp,{c:fl(sp.c),n:fl(sp.n),ox:-sp.ox-sp.w,sh:undefined,sil:null,id:0,_f:null,lights:mx(sp.lights),blink:mx(sp.blink),em:mx(sp.em),torches:mx(sp.torches),work:sp.work&&Object.assign({},sp.work,{at:m1(sp.work.at),fur:m1(sp.work.fur),fl:!sp.work.fl}),crew:sp.crew&&Object.assign({},sp.crew,{at:m1(sp.crew.at),fl:!sp.crew.fl}),siren:m1(sp.siren),nose:m1(sp.nose),head:m1(sp.head),hub:m1(sp.hub),mir:!sp.mir});}
 // 건물 돌리기: any building can be mirrored (W.flip on its anchor tile); multi-tile ground art is mirrored with it
 const anc=i=>W.anchor[i]>=0?W.anchor[i]:i,FL=(sp,i)=>sp&&W.flip[anc(i)]?flipped(sp):sp;
 let buildFlip=0;const canTurn=t=>t&&!t.items&&t.kind>=K.POLICE&&t.kind!==K.WIND&&t.kind!==K.DECO&&t.kind!==K.AD;
@@ -7478,7 +7665,11 @@ function personSpr(o){const key=JSON.stringify(o);let sp=psCache.get(key);if(sp)
     if(pose==='pesDn'){P(6,6,skin);P(1,6,skin);for(let k=3;k<=10;k++)P(7,k,col('#9a7448',k%3?0:-.1));}
     if(pose==='sit'||pose==='sit2'){const u=pose==='sit2'?1:0;P(6,5+dn-u,skin);P(7,6+dn-u,skin);P(1,6+dn,skin);}
     if(pose==='carry'){const it=o.item||'#8a5a34';P(1,5,skin);P(5,5,skin);for(let x=2;x<=4;x++){P(x,5,col(it));P(x,6,col(it,-.15));}}
-    if(pose==='bend'&&o.item){P(6,7,col(o.item));P(7,7,col(o.item,-.2));}}
+    if(pose==='bend'&&o.item){P(6,7,col(o.item));P(7,7,col(o.item,-.2));}
+    if(o.podol&&!dn){const K2=col('#16161c'),K3=col('#26262e'),R=col('#c0392b'),RD=col('#962a20');   // 포졸: black 전립 with a red tassel, black 쾌자 with a white badge, red sash, white trousers
+      for(let x=0;x<=6;x++)P(x+bx,1,x===0||x===6?K3:K2);P(2+bx,0,K2);P(3+bx,0,K2);P(4+bx,0,K3);P(3+bx,-1,R);P(4+bx,-1,RD);P(3+bx,-2,R);
+      P(2+bx,4,K2);P(3+bx,4,K2);P(4+bx,4,K3);P(2+bx,5,K2);P(3+bx,5,col('#f2ede0'));P(4+bx,5,K3);P(2,6,R);P(3,6,R);P(4,6,RD);
+      const WT=col('#e8e2d4'),WD=col('#c8c0b0');P(2,7,WT);P(3,7,WT);P(4,7,WD);P(2,8,col('#f4f0e6'));P(4,8,col('#d8d2c4'));}}
   sp=mk(pb,-X-3,-Y-10);sp.g=0;psCache.set(key,sp);return sp;}
 function drawPerson(c,o,x,y,fl){const sp=personSpr(o);drawSpr(c,fl?flipped(sp):sp,Math.round(x),Math.round(y));}
 // traders at the stone-age trading posts and bronze-age markets, by day: the seller ('v') beside the counter now and then holds up
@@ -7740,6 +7931,31 @@ function bigDecoAnim(c,ax,ay,a){const L=W.level[a],sp=SP.bigD[L],m=sp&&sp.bd;if(
   c.globalAlpha=ga;}
 // people on a decoration bench by day: each seat is taken now and then by someone who sits a while (now and then lifting a
 // hand, a cup or a page), then the seat is empty again; nobody sits there at night
+// 장독대 life: the sun glinting on a jar now and then by day, and a grandmother who walks up, lifts a lid, looks in, puts it back and walks off.
+function jangAnim(c,sp,X,Y,i){const m=sp.jang,F=sp.mir?-1:1,t=now/1000,ga=c.globalAlpha,ox=X+sp.ox,oy=Y+sp.oy,cx=ox+16,cy=oy+sp.h-8;
+  if(nightF<.5){const g=m.glints[((t*.5+hash(i%N,i/N|0,68)*9)|0)%m.glints.length],f=(t*.5)%1;if(f<.25){c.globalAlpha=ga*(1-Math.abs(f-.125)*8)*(1-nightF);c.fillStyle='#fffbe8';
+    const gx=F>0?cx+g[0]:cx-g[0]-1;c.fillRect(gx,cy+g[1],1,1);c.fillRect(gx-1,cy+g[1],1,1);c.fillRect(gx+1,cy+g[1],1,1);c.fillRect(gx,cy+g[1]-1,1,1);c.fillRect(gx,cy+g[1]+1,1,1);}}
+  c.globalAlpha=ga;if(!(clockT>=7&&clockT<18))return;const per=46,q=t/per+hash(i%N,i/N|0,69),s=(q-(q|0))*per;if(s>15)return;   // one 15 s visit every 46 s
+  const sx=F>0?cx+m.nan[0]:cx-m.nan[0]-1,sy=cy+m.nan[1],G=SP.walker('#ece6d5','#3a3e52'),step=((t*4)|0)%2;
+  if(s<3||s>12){const u=s<3?1-s/3:(s-12)/3,di=F>0?(s<3?3:1):(s<3?2:0);drawSpr(c,step?G[di].alt:G[di],Math.round(sx-u*12*F),Math.round(sy+u*6));c.globalAlpha=ga;return;}   // walks in, walks off
+  // she lifts the lid off the jar beside her and sets it down on the grass, leans over the open jar (a wisp of its smell rising), then puts the lid back
+  const[jx0,jy0,js]=m.jar,jx=F>0?cx+jx0:cx-jx0-1,jtop=cy+jy0-Math.round(6.5*js),off=s>5.2&&s<9.2,pose=s>4.4&&s<10?'bend':'stand',N2=nightF*.6;
+  const lidOn=[jx,jtop-1],lidDown=[jx+5*F,cy+jy0+3],u=s<4.8?0:s<5.2?(s-4.8)/.4:s<9.2?1:s<9.6?1-(s-9.2)/.4:0;
+  if(u>0){c.fillStyle=nightCss('#8a5a3c',N2);c.fillRect(jx-2,jtop,5,1);c.fillRect(jx-1,jtop-1,3,1);c.fillStyle=nightCss('#140804',N2);c.fillRect(jx-1,jtop,3,1);}   // the open mouth
+  if(off)for(let k=0;k<3;k++){const f=((t*.45+k/3)%1),y=jtop-2-Math.round(f*9),x=jx+Math.round(Math.sin(t*2+k*2+f*5)*1.5);c.globalAlpha=ga*(1-f)*.9;c.fillStyle='#fffaf0';c.fillRect(x,y,1,2);}   // a wisp of smell
+  c.globalAlpha=ga;drawPerson(c,{body:'#ece6d5',pants:'#3a3e52',pose,seed:3,hair:'#5a5560'},sx,sy,F<0);   /* grey hair, the same as her walking figure */
+  if(u>0){const lx=Math.round(lidOn[0]+(lidDown[0]-lidOn[0])*u),ly=Math.round(lidOn[1]+(lidDown[1]-lidOn[1])*u-Math.sin(u*Math.PI)*4);                  // the lid, lifted off and set on the grass
+    c.fillStyle=nightCss('#3a2216',N2);c.fillRect(lx-2,ly,5,1);c.fillStyle=nightCss('#6a4232',N2);c.fillRect(lx-1,ly-1,3,1);c.fillStyle=nightCss('#b08868',N2);c.fillRect(lx,ly-2,1,1);}
+  c.globalAlpha=ga;}
+// 솟대 life: five-colour cloth strips fluttering from the tallest pole, and a magpie that lands beside one of the ducks for a while.
+function sotAnim(c,sp,X,Y,i){const m=sp.sot,F=sp.mir?-1:1,t=now/1000,ga=c.globalAlpha,ox=X+sp.ox,oy=Y+sp.oy,cx=ox+16,cy=oy+sp.h-8,nt=nightF;
+  ['#e04a3a','#f2c140','#ffffff','#3a6fd0','#3a9a5a'].forEach((cl,k)=>{c.fillStyle=nightCss(cl,nt*.6);const bx=F>0?cx+m.strips[k]:cx-m.strips[k]-1,L=[5,7,6,7,5][k];   // strips hanging from the rope, swaying
+    for(let j=1;j<=L;j++){const w=Math.round(Math.sin(t*3.2+k*1.3+j*.5)*(j/L)*1.6);c.fillRect(bx+w,cy+m.rope+j,1,1);}});
+  const q=t/37+hash(i%N,i/N|0,70),cyc=q|0,f=q-cyc;if(f>.55||nt>.6)return;const p0=m.perch[cyc%m.perch.length],p=[F>0?p0[0]:-p0[0]-1,p0[1],p0[2]*F],px=cx+p[0]+p[2]*-1,py=cy+p[1]-1;
+  let ax=px,ay=py;if(f<.06){const u=1-f/.06;ax+=Math.round(u*14*p[2]);ay-=Math.round(u*12);}else if(f>.49){const u=(f-.49)/.06;ax-=Math.round(u*14*p[2]);ay-=Math.round(u*10);}
+  const fly=f<.06||f>.49,flap=((t*12)|0)%2;c.globalAlpha=ga*(1-nt*.5);c.fillStyle='#1a1a22';c.fillRect(ax-1,ay-1,3,1);c.fillRect(ax+p[2]*2,ay-2,1,1);c.fillRect(ax-p[2]*2,ay-1,1,1);
+  c.fillStyle='#f2f2f2';c.fillRect(ax,ay-1,1,1);if(fly){c.fillStyle='#1a1a22';c.fillRect(ax-1,ay-2-flap,1,1);c.fillRect(ax+1,ay-2-flap,1,1);}else{c.fillStyle='#1a1a22';c.fillRect(ax+(((t*2)|0)%3===0?p[2]:0),ay,1,1);}
+  c.globalAlpha=ga;}
 function benchSit(c,sp,X,Y,i){if(!(clockT>=7&&clockT<19.5))return;const t=now/1000,ga=c.globalAlpha,pal=W.era<2?['#8a6a44','#a37b4c','#c9b896']:W.era<3?['#e8dcc0','#c0392b','#3a6fa0','#e8e2d0']:['#3a6fa0','#c0392b','#f2c140','#4a8a4a','#e86a8a','#8a6a9a','#f2efe8'];
   for(let k=0;k<2;k++){const per=38+k*17,q=t/per+hash(i,k,71),cyc=q|0,f=q-cyc;if(f>(k?.45:.62)||hash(i,k*7+cyc,72)<.18)continue;
     const[px,py]=sp.seats[k],kid=hash(i,cyc,73)<.15,seed=(hash(i,cyc*3+k,74)*200)|0,pose=kid?'kid':((t*.35+k)%4<.5?'sit2':'sit');
@@ -7758,6 +7974,32 @@ function portAnim(c,ax,ay,a){const e=Math.min(5,W.te[a]),base=SP.port2[e];if(!ba
   {const[x,y]=LT(.6,.22);drawPerson(c,{body:'#c9b896',pants:'#6a5236',pose:((t*.6)%1)<.3?'sit2':'sit',seed:sd},x-4,y+5,1);}
   const q=(t*.07)%1,go=q<.5,s=go?q/.5:(1-q)/.5,[x0,y0]=LT(.86,.82),[x1,y1]=LT(.2,.72),x=x0+(x1-x0)*s,y=y0+(y1-y0)*s;
   drawPerson(c,{body:'#a37b4c',pants:'#5a4a3a',pose:go?'carry':'stand',item:base.pfx?'#7a4a2a':'#c9d2dc',seed:sd+5},x,y,go?(x1<x0):(x0<x1));}
+// which of the water corner's two edges the 포구 jetty runs out from (0: the turned u edge, 1: the v edge), so it always reaches the river
+function harborPick(a){const x=a%N,y=a/N|0,r=portRot(a),wet=(i,j)=>inb(i,j)&&W.terrain[idx(i,j)]===1?1:0,
+    U=r<2?wet(x+2,y)+wet(x+2,y+1):wet(x-1,y)+wet(x-1,y+1),V=r===0||r===3?wet(x,y+2)+wet(x+1,y+2):wet(x,y-1)+wet(x+1,y-1);return r*2+(V>U?1:0);}
+// the 포구 at work by day: a porter carries rice sacks from the jetty up to the 객주 warehouse and walks back for more, the merchant
+// stands at his door and now and then calls out, and the boatman sits in the moored boat. The warehouse is laid again over anyone
+// walking behind it.
+function harborAnim(c,ax,ay,a){if(!(clockT>=6.5&&clockT<19))return;const h=harborPick(a),sp=SP.harbor8[h],m=sp.hb,t=now/1000+hash(a%N,a/N|0,85)*9,
+    S=([px,py])=>[ax+sp.ox+px,ay+sp.oy+py],sd=(hash(a%N,a/N|0,86)*90)|0,ga=c.globalAlpha,L=[],[,wy]=S(m.wh);
+  {const[x,y]=S(m.boat);drawPerson(c,{body:'#d8ccb0',pants:'#6a5a44',pose:((t*.4)%1)<.25?'sit2':'sit',seed:sd+3},x,y+2,1);}
+  {const[x,y]=S(m.gate);L.push([y,()=>drawPerson(c,{body:'#3a4a6a',pants:'#e8e2d4',pose:((t/6)%1)<.15?'call':'stand',seed:sd+1,hat:'#2a2420'},x,y,1)]);}
+  // the porter walks the yard along its grid lines (taking the corner that keeps him clear of the warehouse), with a sack on his
+  // shoulder on the way up, stooping to set it down at the door and to pick up the next one at the jetty
+  const[x0,y0]=S(m.pier),[x1,y1]=S(m.door),dx=x1-x0,dy=y1-y0,ka=(dx/2+dy)/2,kb=(dy-dx/2)/2,cA=[x0+2*ka,y0+ka],cB=[x0-2*kb,y0+kb],[wxs,wys]=S([m.wh[0],m.wh[1]-6]),far=([px,py])=>Math.hypot(px-wxs,(py-wys)*2),C=far(cA)>=far(cB)?cA:cB,
+    l1=Math.hypot(C[0]-x0,C[1]-y0),l2=Math.hypot(x1-C[0],y1-C[1]),wt=(l1+l2)/9,P2=wt*2+3,q=(t%P2),G=SP.walker('#e8dec2','#5a4a3a'),
+    dirOf=(vx,vy)=>vy>=0?(vx>=0?0:1):(vx<0?2:3),at=s=>{const d=s*(l1+l2);if(d<=l1){const f=l1?d/l1:1;return[x0+(C[0]-x0)*f,y0+(C[1]-y0)*f,dirOf(C[0]-x0,C[1]-y0)];}
+      const f=l2?(d-l1)/l2:1;return[C[0]+(x1-C[0])*f,C[1]+(y1-C[1])*f,dirOf(x1-C[0],y1-C[1])];};
+  {let x,y,fr=null,bend=null,load;
+    if(q<1.5){[x,y]=[x0,y0];bend=q>.4&&q<1.1;load=q>.8;}                                   // at the jetty, lifting a sack
+    else if(q<1.5+wt){const r=at((q-1.5)/wt);[x,y]=r;fr=r[2];load=1;}                       // up to the warehouse with it
+    else if(q<3+wt){[x,y]=[x1,y1];bend=q-1.5-wt>.4&&q-1.5-wt<1.1;load=q-1.5-wt<.8;}           // setting it down at the door
+    else{const r=at(1-(q-3-wt)/wt);[x,y]=r;fr=(r[2]+2)%4;load=0;}                            // and back down for the next
+    x=Math.round(x);y=Math.round(y);const step=((t*4)|0)%2;
+    L.push([y,()=>{if(fr!=null)drawSpr(c,step&&G[fr].alt?G[fr].alt:G[fr],x,y);else drawPerson(c,{body:'#e8dec2',pants:'#5a4a3a',pose:bend?'bend':'stand',seed:12,hair:'#2a1d14'},x,y,x1<x0);   /* the same hair and skin as his walking figure */
+      if(load&&!bend){const nt=nightF*.8,bx=x-2,by=y-(fr!=null?12:13);c.fillStyle=nightCss('#c9a86a',nt);c.fillRect(bx,by,5,2);c.fillStyle=nightCss('#8a6a3e',nt);c.fillRect(bx,by+2,5,1);c.fillRect(bx+2,by,1,2);}}]);}
+  L.push([wy,()=>drawSpr(c,SP.harborWH8[h],ax,ay)]);L.sort((p,q)=>p[0]-q[0]);for(const[,f]of L)f();
+  c.globalAlpha=ga;}
 // the well at work by day: a woman winds the windlass, the bucket comes up out of the water and goes down again; another villager
 // carries a full jar away and comes back with it empty
 function wellAnim(c,sp,sx,sy,i){const base=SP.well;if(!base.wellAt)return;const fl=W.flip[anc(i)],F=fl?-1:1,X=sx,Y=sy+8,cx=16,cy=base.h-8,t=now/1000+hash(i%N,i/N|0,83)*9,day=clockT>=6.5&&clockT<19;
@@ -7769,6 +8011,21 @@ function wellAnim(c,sp,sx,sy,i){const base=SP.well;if(!base.wellAt)return;const 
   const g=(t*.06)%1,go=g<.5,s=go?g/.5:(1-g)/.5;drawPerson(c,{body:'#c0392b',pants:'#5a4a3a',pose:'carry',item:'#6a3e28',seed:(hash(i,2,84)*90)|0},X+(-6-s*10)*F,Y+5+s*4,go?!fl:fl);}
 // the healer at work, by day: grinding herbs in the mortar (stone age) or stirring the cauldron with steam rising (bronze age); a
 // patient rests on a mat or sits on the bench waiting. Mirrored huts mirror them.
+// 포졸 at the 포도청 gate: drawn as the town's own people (navy coat, black felt hat with a red tassel), each holding a spear, and now and then
+// one shifts his weight or turns to look down the street
+function guardAnim(c,sp,sx,sy,i){const t=now/1000,ga=c.globalAlpha;for(const[gx,gy,fl]of sp.guards){const X=sx+sp.ox+(sp.mir?sp.w-1-gx:gx),Y=sy+sp.oy+gy,f=(fl?1:0)^(sp.mir?1:0),
+    q=(t/7+hash(i%N,gx,71))%1,pose=q<.12?'call':'stand';
+    drawPerson(c,{body:'#4a5470',pants:'#e8e2d4',pose,seed:4+gx,podol:1},X,Y,!!f);
+    const hx=X+(f?-3:3),nt=nightF*.6;c.fillStyle=nightCss('#7a5a3a',nt);c.fillRect(hx,Y-11,1,10);c.fillStyle=nightCss('#d8dce2',nt);c.fillRect(hx,Y-13,1,2);c.fillStyle=nightCss('#c0392b',nt);c.fillRect(hx,Y-11,1,1);}   // spear with a red tassel
+  c.globalAlpha=ga;}
+// 서당 life: by day the teacher (white robe, black gat) sits on the floor while four pupils in a row rock back and forth over their
+// books; for a few minutes in each lesson the children run out to play in the yard, kicking a 제기. At night the floor is empty.
+function schoolAnim(c,sp,X0s,Y0s,a){if(!(clockT>=8&&clockT<17))return;const m=sp.school,t=now/1000,F=sp.mir?-1:1,ox=X0s+sp.ox,oy=Y0s+sp.oy,P=(px,py)=>[ox+(sp.mir?sp.w-1-px:px),oy+py],
+    rec=((t/60+hash(a%N,a/N|0,72))%1)<.22,E=(d)=>P(m.edge[0]+d,m.edge[1]+Math.round(d/2)+3);   // a point d px along the open front
+  {const[tx,ty]=E(13);drawPerson(c,{body:'#f2ede0',pants:'#e0dacc',pose:'sit',seed:6,hat:'#16161a'},tx,ty,F>0);}                            // the teacher, facing his pupils
+  if(!rec){for(let k=0;k<3;k++){const[x,y]=E(4+k*3),rock=((t*1.6+k*.7)%2)<1;drawPerson(c,{body:['#e8dcc0','#c9d8e8','#e8d0d0'][k],pants:'#6a5a4a',pose:rock?'sit2':'sit',seed:11+k},x,y,F<0);}}   // pupils reading
+  else for(let k=0;k<3;k++){const ph=t*1.2+k*1.9,[x,y]=P(m.yard[0]+Math.round(Math.sin(ph)*4)+k*3-5,m.yard[1]+Math.round(Math.cos(ph*.8)*2)+k);drawPerson(c,{body:['#e8dcc0','#c9d8e8','#e8d0d0','#d8e8c8'][k],pants:'#6a5a4a',pose:'kid',seed:11+k},x,y,Math.sin(ph)<0);
+    if(k===0){const j=Math.abs(Math.sin(t*3.2));c.fillStyle='#f2d24a';c.fillRect(x,y-8-Math.round(j*7),1,1);c.fillStyle='#e04a3a';c.fillRect(x,y-9-Math.round(j*7),1,1);}}}   // a 제기 kicked up and down
 function herbAnim(c,sp,sx,sy,i){const e=Math.min(5,W.te[i]),base=SP.hosp[e];if(!base||base.herb==null)return;const F=W.flip[anc(i)]?-1:1,X=sx,Y=sy+8,t=now/1000+hash(i%N,i/N|0,85)*9,day=clockT>=6.5&&clockT<19.5,sd=(hash(i,1,86)*90)|0;
   if(base.herb===1){for(let k=0;k<3;k++){const q=((t*.5+k/3)%1);c.globalAlpha=(1-q)*.6;c.fillStyle=nightCss('#f2f2ee',nightF*.6);c.fillRect(Math.round(X+(-4+Math.sin(t*2+k)*1.5)*F),Math.round(Y-12-q*9),1,1);}c.globalAlpha=1;}   // steam
   if(!day)return;
@@ -7884,11 +8141,20 @@ function bigParkAnim(c,sp,ax,ay,a){const t=now/1000,fl=!!W.flip[a],seed=hash(a%N
       drawPerson(c,{body:['#e9eef4','#5fe6f2'][k-4],pants:'#2a2e3a',pose:'stand',seed:50+k},x,y-1,(x1<x0)!==(q>=.5));}
     if(nightF>.3)for(let k=0;k<5;k++){const an=t*.6+k*1.3+seed*5;dot(mx+Math.cos(an)*14,my-36+Math.sin(an*1.3)*5,'#fff6a0',.5+.5*Math.sin(t*5+k));}}}
 // torch flames flicker: a tip that leaps and sways over the static flame, brighter at night, with a rising spark now and then
-function torchFlicker(c,sp,x,y){const ga=c.globalAlpha;for(const[lx,ly]of sp.torches){const X=Math.round(x+sp.ox+lx),Y=Math.round(y+sp.oy+ly),q=now/95+lx*1.7+ly*.9,h=Math.sin(q)+Math.sin(q*2.3+1)*.6;
-    if(nightF>.05){c.globalCompositeOperation='lighter';c.globalAlpha=ga*nightF*(.42+.08*h);c.drawImage(glowTexOf('warm'),X-24,Y-10);c.globalCompositeOperation='source-over';c.globalAlpha=ga;}
-    c.fillStyle=nightF>.3?'#ffe9a0':'#f6c860';c.fillRect(X+(Math.sin(q*.7)>0?1:0),Y-(h>.4?1:0),1,1);if(h>1)c.fillRect(X+(Math.sin(q*.9)>0?0:1),Y-2,1,1);
-    c.fillStyle=nightF>.3?'#ff9a3a':'#e0682a';c.fillRect(X+(h>0?0:1),Y+2,1,1);
-    const ph=((now/900+lx*.37+ly*.13)%1);if(ph<.5){c.globalAlpha=ga*(1-ph*2);c.fillStyle='#ffd27a';c.fillRect(X+Math.round(Math.sin(q*.5)*1.5),Math.round(Y-3-ph*10),1,1);c.globalAlpha=ga;}}}
+// a living torch flame: layered tongues (deep red outside, orange, yellow, a white-hot core at night) that sway and flicker on their own
+// rhythm, embers that spit up and drift off, a thin wisp of smoke, and at night a breathing glow round the flame
+function torchFlicker(c,sp,x,y){const ga=c.globalAlpha,t=now/1000,nf=nightF;for(const[lx,ly,gh]of sp.torches){const X=Math.round(x+sp.ox+lx),Y=Math.round(y+sp.oy+ly),sd=lx*1.7+ly*.9,
+    fl=.78+.22*(Math.sin(t*11+sd)*.5+Math.sin(t*17.3+sd*2)*.3+Math.sin(t*4.7+sd*.5)*.2),bx=X+1,by=Y+3,h=4.5+2.2*fl;
+    if(nf>.05){const gt=glowTexOf('warm');c.globalCompositeOperation='lighter';c.globalAlpha=ga*nf*(.32+.16*fl);c.drawImage(gt,Math.round(bx-gt.width/2),Math.round(by-3-gt.height/2));c.globalCompositeOperation='source-over';   // centred on the flame whatever the glow texture's size
+      softGlow(c,bx,by-3,7+3*fl,'rgba(255,170,90,1)',ga*nf*.35);c.globalAlpha=ga;}   // the glow round the flame (no separate pool on the ground: torches stand on walls, stands and steps as well as on the ground)
+    for(let k=0;k<2;k++){const f=(t*.55+k*.5+sd*.13)%1,sx2=Math.round(bx+Math.sin(t*1.3+k*2+f*4)*1.5+f*2),sy2=Math.round(by-h-2-f*9);c.globalAlpha=ga*(1-f)*(.35-nf*.15);c.fillStyle=k?'#8a8a8a':'#6a6a6a';c.fillRect(sx2,sy2,1,1);}   // a wisp of smoke
+    c.globalAlpha=ga;
+    flameTongue(c,bx,by,h,1.7,sd,['#c8321a','#e0582a','#f07a2a'],t);                                                       // outer flame
+    flameTongue(c,bx,by,h*.78,1.15,sd+1.3,['#ff8a2a','#ffa83a','#ffc24a'],t);                                               // body
+    flameTongue(c,bx,by,h*.5,.65,sd+2.1,nf>.3?['#fff6c8','#ffe9a0']:['#ffe08a','#ffd060'],t);                              // hot core
+    for(let k=0;k<3;k++){const p=(t*(.9+k*.23)+sd*.31+k*.37)%1;if(p>.6)continue;const u=p/.6,ex=Math.round(bx+Math.sin(sd+k*2.4+t*2)*(1+u*3)),ey=Math.round(by-h*.6-u*12);   // embers
+      c.globalAlpha=ga*(1-u)*(((t*20+k)|0)%3?1:.4);c.fillStyle=u<.4?'#ffd27a':'#ff8a3a';c.fillRect(ex,ey,1,1);}
+    c.globalAlpha=ga;}}
 function extras(c,sp,x,y,blinkOn){if(sp.blink&&blinkOn)for(const[bx,by,bc]of sp.blink){c.fillStyle=bc;c.fillRect(x+sp.ox+bx,y+sp.oy+by,1,1);}
   if(sp.torches)torchFlicker(c,sp,x,y);
   if(sp.lights&&nightF>.05)drawGlows(c,sp,x,y);}
@@ -7923,11 +8189,28 @@ function bigAt(x,y){const ax=x&~1,ay=y&~1;if(ax+1>=N||ay+1>=N||hash(ax,ay,5)>.6)
   const dyn=W.te[a]===2&&k===K.IND,mL=dyn?3:k===K.IND?2:3;   // modern blocks, and dynasty master workshops (into a kiln village)
   for(const j of[a,a+1,a+N,a+N+1])if(W.kind[j]!==k||W.te[j]!==(dyn?2:4)||W.level[j]<mL||W.build[j]||W.fire[j])return-1;return a;}
 function bigSprite(a){const k=W.kind[a];if(W.te[a]===2&&SP.d3big)return SP.d3big;let mn=9;for(const j of[a,a+1,a+N,a+N+1])mn=Math.min(mn,W.level[j]);const arr=SP.big[k][k!==K.IND&&mn>=4?1:0];return arr[(hash(a%N,a/N|0,6)*arr.length)|0];}
-const carLat=car=>car.ped?(.36+.1*(car.dodge||0))*car.side:.16+.26*(car.dodge||0);
+const carLat=car=>{const w=inb(car.x,car.y)&&wideOf(idx(car.x,car.y));
+  if(w&&!(w.ax?!(car.d&1):(car.d&1))){const pd=w.ax?-DIRS[car.d][1]:DIRS[car.d][0];   // on a boulevard: two lanes per carriageway, walkers on the outer pavement
+    if(car.ped){const l=w.h?.95:.05,lo=w.ax?(l-.5)/pd:(l-.5)/pd;return lo;}if(car.lane==null)car.lane=Math.random()<.5?1:0;const inr=car.lane?.29:.7,l=w.h?inr:1-inr;return(l-.5)/pd;}
+  return car.ped?(.36+.1*(car.dodge||0))*car.side:.16+.26*(car.dodge||0);};
 function carDepth(car){const gx=car.x+.5+DIRS[car.d][0]*car.t,gy=car.y+.5+DIRS[car.d][1]*car.t,lo=carLat(car);return gx+gy+(DIRS[car.d][0]-DIRS[car.d][1])*lo;}
+// the boulevard ground for one half: which neighbours it meets decides ends, side streets and junctions
+function wideGround(x,y,i){const w=wideOf(i),f=w.ax?1:0,ahead=isRoad(x+DIRS[f][0],y+DIRS[f][1]),behind=isRoad(x-DIRS[f][0],y-DIRS[f][1]),[ox,oy]=wideOuter(x,y,w);
+  const jn=wideJunction(x,y,w),jAt=(a,b)=>{const j=inb(a,b)&&wideOf(idx(a,b));return!!j&&(jn?j.ax===w.ax:true)&&wideJunction(a,b,j);};   // in a junction: its own neighbours; on an arm: the junction it runs into
+  return SP.wide[W.te[i]>=5||W.era>=5?1:0][w.ax][w.h][(ahead?1:0)|(behind?2:0)|(isRoad(ox,oy)?4:0)|(wideJunction(x,y,w)?8:0)|(jAt(x+DIRS[f][0],y+DIRS[f][1])?16:0)|(jAt(x-DIRS[f][0],y-DIRS[f][1])?32:0)];}
+// the boulevard's planted median, drawn from the back half after its traffic: a street tree, two clipped shrubs and, every other tile, a double lamp post
+function wideMedian(c,x,y,w){const along=w.ax?y:x,f=wideFwd(w),nj=(a,b)=>{const j=inb(a,b)&&wideOf(idx(a,b));return!!j&&wideJunction(a,b,j);},
+    nearJ=nj(x+DIRS[f][0],y+DIRS[f][1])||nj(x-DIRS[f][0],y-DIRS[f][1]),items=nearJ?[[.5,'shrub']]:[[.32,'tree'],[.62,'shrub'],[.84,'shrub']];   // just short of a junction only a low shrub, so drivers see the lights
+  if(!nearJ&&along%2===0)items.unshift([.02,'lamp']);
+  for(const[a,k]of items){const gx=w.ax?x+1:x+a,gy=w.ax?y+a:y+1,X=Math.round((gx-gy)*16-X0),Y=Math.round((gx+gy)*8-Y0),h=hash(x*5+Math.round(a*10),y,437);
+    if(k==='tree'){const ga=c.globalAlpha;c.globalAlpha=ga*.22*(1-nightF*.6);c.fillStyle='#0c1a10';c.beginPath();c.ellipse(X+4,Y+1,6,2.5,0,0,6.283);c.fill();c.globalAlpha=ga;drawSpr(c,SP.medTree[(h*3)|0],X,Y);}
+    else if(k==='shrub')drawSpr(c,SP.medShrub[h<.3?1:0],X,Y);
+    else{drawSpr(c,SP.medLamp,X,Y);if(nightF>.05)for(const s2 of[-1,1])softGlow(c,X+s2*4,Y-17,12,'#ffe8b0',.45*nightF);}}}
 function drawCar(c,car){const gx=car.x+.5+DIRS[car.d][0]*car.t,gy=car.y+.5+DIRS[car.d][1]*car.t,pd=[-DIRS[car.d][1],DIRS[car.d][0]];
-  const lo=carLat(car),lx=gx+pd[0]*lo,ly=gy+pd[1]*lo,sx=Math.round((lx-ly)*16-X0);let sy=Math.round((lx+ly)*8-Y0);
-  const tx=Math.floor(gx),ty=Math.floor(gy);if(isBridge(tx,ty)){const bk=bridgeKey(tx,ty),ax=bk>=9?1:0,r=bk%9;sy-=Math.round(bridgeLift(Math.min(5,W.te[idx(tx,ty)]),r/3|0,r%3,ax?gy-ty:gx-tx));}let sp=car.set?car.set[car.d]:car.em>=0&&SP.emer[car.e]?SP.emer[car.e][car.em][car.d]:(SP.veh[car.e]||SP.car)[car.c][car.d];if(sp.alt&&((now/(car.ped?260:190)+car.x*3+car.y*5)|0)%2)sp=sp.alt;drawSpr(c,sp,sx,sy);if(nightF>.15&&car.e>=3&&!car.ped)carLights(c,car,sx,sy);if(sp.ped&&car.e>=2&&(photoWx??W.wx)===1)umbrella(c,car,sp,sx,sy);
+  const tx=Math.floor(gx),ty=Math.floor(gy),lo=carLat(car);let lift=0,nx=0,ny=0;
+  if(isBridge(tx,ty)){const bk=bridgeKey(tx,ty),ax=bk>=9?1:0,r=bk%9,e=Math.min(5,W.te[idx(tx,ty)]);lift=bridgeLift(e,r/3|0,r%3,ax?gy-ty:gx-tx);
+    if(!car.ped&&e>=3&&!wideOf(idx(tx,ty))){const f=Math.min(1,lift/Math.max(1,BRIDGE_H[e]));if(ax)nx=.07*f;else ny=.07*f;}}   // a car keeps its lane and rises with the deck; drawn a touch nearer so its roof stays off the far railing (never across the centre line)
+  const lx=gx+pd[0]*lo+nx,ly=gy+pd[1]*lo+ny,sx=Math.round((lx-ly)*16-X0);let sy=Math.round((lx+ly)*8-Y0)-Math.round(lift);let sp=car.set?car.set[car.d]:car.em>=0&&SP.emer[car.e]?SP.emer[car.e][car.em][car.d]:(SP.veh[car.e]||SP.car)[car.c][car.d];if(sp.alt&&((now/(car.ped?260:190)+car.x*3+car.y*5)|0)%2)sp=sp.alt;drawSpr(c,sp,sx,sy);if(nightF>.15&&car.e>=3&&!car.ped)carLights(c,car,sx,sy);if(sp.ped&&car.e>=2&&(photoWx??W.wx)===1)umbrella(c,car,sp,sx,sy);
   if(car.st==='work'&&car.fire!=null){const f=car.fire,tx=(f%N-(f/N|0))*16-X0,ty=((f%N)+(f/N|0))*8+8-Y0-8,x0=sx,y0=sy-5;   // water arc onto the fire
     for(let k=0;k<16;k++){const u=((now/420+k/16)%1),x=x0+(tx-x0)*u,y=y0+(ty-y0)*u-Math.sin(u*Math.PI)*14;c.fillStyle=nightCss(k%2?'#8fd0ff':'#ffffff',nightF*.4,.95);c.fillRect(Math.round(x),Math.round(y),2,k%3?1:2);}
     if(SPEEDS[speed]&&Math.random()<.25&&parts.length<700)parts.push({x:tx+X0+(Math.random()-.5)*10,y:ty+Y0,vx:(Math.random()-.5)*6,vy:-6-Math.random()*4,life:0,max:1.6,sz:2,kind:'steam',g:0});}
@@ -7947,11 +8230,11 @@ function drawGates(c,i,x,y,sx,sy,part){const g=xGate.get(i)||0,alongU=!!(railMas
     P(px-1,top+5,3,1,'#f4f4f4');P(px,top+4,1,3,'#f4f4f4');                                                       // crossbuck
     if(on&&nf>.05){c.fillStyle=`rgba(255,70,40,${.35*nf})`;c.fillRect(Math.round(px+(fl?-3:1)),top+1,3,4);}
     for(let k=0;k<=len;k+=.5){const ax=px+.5+bx*k,ay=top+.5+by*k;P(ax-.5,ay-.5,1,1,((k/3)|0)%2?'#e33b2e':'#f6f2ea');}}}
-function drawSignals(c,x,y,sx,sy){const st=sigState(x,y),nf=nightF,P=(px,py,w,h,cl,a)=>{c.fillStyle=nightCss(cl,nf*.85,a==null?1:a);c.fillRect(px,py,w,h);};
+function drawSignals(c,x,y,sx,sy){const wj=wideOf(idx(x,y)),useL=!wj||!hasSignal(x-1,y)&&!hasSignal(x,y+1),useR=!wj||!hasSignal(x+1,y)&&!hasSignal(x,y-1);if(!useL&&!useR)return;const st=sigState(x,y),nf=nightF,P=(px,py,w,h,cl,a)=>{c.fillStyle=nightCss(cl,nf*.85,a==null?1:a);c.fillRect(px,py,w,h);};
   // post-mounted signals on each corner, at about the height of a two-storey house: a small base, a grey pole with a cap, a black
   // head of three lamps under visors on the road side, a pedestrian box (standing red / walking green) and a push button.
   // The lit lamp glows after dusk.
-  for(const[px,py,ax,dir]of[[sx-12,sy+9,1,1],[sx+11,sy+9,0,-1]]){const s2=ax?(st>=2?st-2:2):(st<2?st:2),walk=s2===2,top=py-12;
+  for(const[px,py,ax,dir]of[[sx-12,sy+9,1,1],[sx+11,sy+9,0,-1]]){if(ax?!useL:!useR)continue;const s2=ax?(st>=2?st-2:2):(st<2?st:2),walk=s2===2,top=py-12;
     P(px-2,py,5,1,'#8a8478');P(px-1,py-1,3,1,'#b4ae9e');                                                       // base
     P(px,top,1,py-top-1,'#c4ccd6');P(px+1,top,1,py-top-1,'#6a727c');P(px,top-1,2,1,'#5a616c');                // pole and cap
     const hx=dir>0?px+2:px-4,hy=top;P(dir>0?px+1:px-1,hy+2,1,1,'#3a3f48');                                    // bracket
@@ -8290,8 +8573,12 @@ function endPointer(e){pointers.delete(e.pointerId);view.classList.remove('panni
 view.addEventListener('pointerup',endPointer);view.addEventListener('pointercancel',endPointer);
 view.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;$('#cost').hidden=true;}});
 function clearTarget(){target=null;const el=$('#tconf');if(el)el.hidden=true;}
-function showTarget(){const el=$('#tconf');if(!target){el.hidden=true;return;}const t=T(tool),[x,y]=target.g,ok=validAt(t,x,y),c=ok?costAt(t,x,y):0,rich=c<=W.funds;
-  $('#tcRot').hidden=!((t.id==='deco'&&DECO_ROT[subSel.deco])||canTurn(t));
+// the tiles a tap would build on (a boulevard pair for an avenue), whether all of them can be built, and what it costs
+function tgtTiles(t,x,y,sz){if(t.id==='avenue')return aveExpand([[x,y]]);const out=[];for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++)if(inb(x+dx,y+dy))out.push([x+dx,y+dy]);return out;}
+function tgtCost(t,x,y){return t.id==='avenue'?planCost(t,[[x,y]]).c:costAt(t,x,y);}
+function tgtOk(t,x,y){if(t.id==='avenue'){const tw=aveExpand([[x,y]]);return tw.length===2&&tw.every(([a,b])=>validAt(t,a,b))&&tgtCost(t,x,y)<=W.funds;}return validAt(t,x,y)&&costAt(t,x,y)<=W.funds;}
+function showTarget(){const el=$('#tconf');if(!target){el.hidden=true;return;}const t=T(tool),[x,y]=target.g,ok=t.id==='avenue'?aveExpand([[x,y]]).every(([a,b])=>validAt(t,a,b)):validAt(t,x,y),c=ok?tgtCost(t,x,y):0,rich=c<=W.funds;
+  $('#tcRot').hidden=!((t.id==='deco'&&DECO_ROT[subSel.deco])||canTurn(t)||t.id==='avenue');
   el.classList.toggle('bad',!ok||!rich);el.hidden=false;
   $('#tcOk').hidden=!ok||!rich;$('#tcOk').innerHTML=`${t.id==='bulldoze'?'철거':(t.id==='road'||t.id==='avenue')&&W.terrain[idx(x,y)]===1&&W.kind[idx(x,y)]!==K.ROAD?'다리 놓기':'여기에 짓기'}${c?` <small>${money(c)}</small>`:''}`;
   const warn=ok&&rich&&t.kind>=K.RES&&t.kind<=K.IND?zoneBlock(t.kind,x,y):'';
@@ -8349,11 +8636,11 @@ $('#mBook').addEventListener('click',()=>{closeMenu();openBook();sfx('click');})
 {const mr=$('#mRate');if(mr)mr.addEventListener('click',()=>{sfx('click');try{localStorage.setItem('dotcity.review',String(Date.now()));}catch(e){}const pf=window.Capacitor&&window.Capacitor.getPlatform?window.Capacitor.getPlatform():'';location.href=pf==='android'?'https://play.google.com/store/apps/details?id=com.eyisyun.dotcity&showAllReviews=true':'https://apps.apple.com/app/id6822133637?action=write-review';});}$('#bookClose').addEventListener('click',()=>{$('#book').hidden=true;});$('#book').addEventListener('click',e=>{if(e.target.id==='book')$('#book').hidden=true;});
 $('#fundsBtn').addEventListener('click',()=>{openShop();sfx('click');});$('#shopClose').addEventListener('click',closeShop);$('#shop').addEventListener('click',e=>{if(e.target.id==='shop')closeShop();});
 $('#flClose').addEventListener('click',closeFleet);$('#fleet').addEventListener('click',e=>{if(e.target.id==='fleet')closeFleet();});
-$('#tcOk').addEventListener('click',()=>commitTarget());$('#tcRot').addEventListener('click',()=>{const t=T(tool);if(canTurn(t))buildFlip^=1;else{const n=DECO_ROT[subSel.deco]||1;decoRot=(decoRot+1)%n;renderSub();}sfx('click');showTarget();});$('#tcX').addEventListener('click',()=>{clearTarget();sfx('click');});
+$('#tcOk').addEventListener('click',()=>commitTarget());$('#tcRot').addEventListener('click',()=>{const t=T(tool);if(t.id==='avenue')aveTapAx^=1;else if(canTurn(t))buildFlip^=1;else{const n=DECO_ROT[subSel.deco]||1;decoRot=(decoRot+1)%n;renderSub();}sfx('click');showTarget();});$('#tcX').addEventListener('click',()=>{clearTarget();sfx('click');});
 ['pointerdown','pointerup'].forEach(ev=>$('#tconf').addEventListener(ev,e=>e.stopPropagation()));
 /* ---------------- main loop ---------------- */
 let last=0,miniT=0;
-function frame(t){frameDt=Math.min(.1,(t-(last||t))/1000);last=t;now=t;if(!document.hidden){playSec+=frameDt;if((playSec|0)%30===0&&frameDt>0&&((playSec-frameDt)|0)%30!==0)try{localStorage.setItem('dotcity.play',String(playSec|0));}catch(e){}}const dt=frameDt,mul=SPEEDS[speed]*warp;
+function frame(t){frameDt=Math.max(0,Math.min(.1,(t-(last||t))/1000));last=t;now=t;if(!document.hidden){playSec+=frameDt;if((playSec|0)%30===0&&frameDt>0&&((playSec-frameDt)|0)%30!==0)try{localStorage.setItem('dotcity.play',String(playSec|0));}catch(e){}}const dt=frameDt,mul=SPEEDS[speed]*warp;
   if(mul){simAcc+=dt*mul;let steps=0;while(simAcc>=DAY&&steps<8){simAcc-=DAY;simDay(false);steps++;}if(steps>=8)simAcc=0;
     if(dayMode==='auto'){const nt=(W.tod+dt*mul*24/150)%24;if(nt<W.tod)W.vday=(W.vday||0)+1;W.tod=nt;}}
   const td=dayMode==='dusk'?18.3:W.tod;nightF=dayMode==='day'?0:dayMode==='night'?1:(td>=7&&td<17.5?0:td<20&&td>=17.5?(td-17.5)/2.5:td>=20||td<5?1:1-(td-5)/2);
@@ -8475,7 +8762,7 @@ function start(data){resize();const gen=buildSpritesGen();let n=0;
   requestAnimationFrame(()=>setTimeout(step));}
 function start2(data){
   for(const sp of[...SP.tree,...Object.values(SP.treeS).flat()]){sp.g=0;sp.still=true;}for(const set of[SP.car,...SP.veh,...SP.boat,...SP.fleetB,...SP.fleetT,...SP.emer.filter(Boolean)])for(const a of set)for(const sp of[].concat(a))sp.g=0;
-  for(const e of SP.train)if(e)for(const t of e)for(const sp of t)sp.g=0;for(const set of[...SP.bridge,...SP.bridgeA,...SP.railBrA,...SP.railBrB])if(set)for(const sp of set)sp.noSh=true;
+  for(const e of SP.train)if(e)for(const t of e)for(const sp of t)sp.g=0;for(const set of[...SP.bridge,...SP.bridgeA,...SP.railBrA,...SP.railBrB,...SP.bridgeW.flat()])if(set)for(const sp of set)if(sp)sp.noSh=true;
   let loaded=false;
   try{const s=data&&data.save||localStorage.getItem(KEY);if(s){W=deserialize(s);recompute();loaded=true;}}catch(e){W=null;}
   if(!loaded){W=blankWorld((Math.random()*1e9)|0);genTerrain(W);starterStone();save();}

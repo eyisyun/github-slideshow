@@ -403,3 +403,61 @@ All December, every roof in Dot City lights up. Trees and snowmen are December o
 Free on the App Store 👉 https://apps.apple.com/app/id6822133637
 #DotCity #pixelart #indiegame
 ```
+
+---
+
+# Google Play 출시 편
+
+`dotcity-googleplay-ko.mp4` / `-en.mp4`: 1080×1920, 26초, 무음. 만들기: `node scripts/make-social-promo.cjs googleplay ko|en`
+Google Play 링크: https://play.google.com/store/apps/details?id=com.eyisyun.dotcity
+
+## 인스타그램 릴스 · 유튜브 쇼츠
+```
+🎉 도트시티가 Google Play에 출시됐어요!
+
+이제 안드로이드에서도 나만의 픽셀 도시를 키울 수 있어요.
+모닥불 곁 움집 몇 채에서 시작해 한옥 마을, 불빛 가득한 대도시,
+네온으로 빛나는 미래 도시까지 시대를 건너며 자라는 도시.
+시대마다 열리는 축제, 가끔 찾아오는 외계 손님,
+12월엔 크리스마스 이벤트까지 🎄
+
+📱 도트시티 | Google Play · App Store 무료 (프로필 링크)
+
+#도트시티 #구글플레이 #안드로이드게임 #픽셀아트 #도시건설 #힐링게임 #인디게임 #모바일게임 #pixelart #indiegame #citybuilder
+```
+
+## 틱톡
+```
+도트시티 드디어 안드로이드 출시 🎉 움집에서 미래 도시까지 #도트시티 #안드로이드게임 #픽셀아트 #힐링게임 #게임추천 #fyp
+```
+
+## X (한국어)
+```
+🎉 도트시티가 Google Play에 출시됐어요! 이제 안드로이드에서도 움집부터 미래 도시까지 키워 보세요.
+Google Play 👉 https://play.google.com/store/apps/details?id=com.eyisyun.dotcity
+App Store 👉 https://apps.apple.com/app/id6822133637
+#도트시티 #픽셀아트 #인디게임
+```
+
+## Instagram / YouTube Shorts (English)
+```
+🎉 Dot City is now on Google Play!
+
+Build your own pixel city on Android too.
+Start with a few huts by a campfire and grow through a hanok town
+and a city of lights, all the way to a neon future.
+Festivals in every age, the odd alien visitor,
+and Christmas all December 🎄
+
+📱 Dot City | Free on Google Play and the App Store (link in bio)
+
+#DotCity #GooglePlay #AndroidGames #pixelart #indiegame #citybuilder #cozygames
+```
+
+## X (English)
+```
+🎉 Dot City is now on Google Play! Grow a pixel city from Stone Age huts to a neon future, now on Android too.
+Google Play 👉 https://play.google.com/store/apps/details?id=com.eyisyun.dotcity
+App Store 👉 https://apps.apple.com/app/id6822133637
+#DotCity #pixelart #indiegame
+```
