@@ -7987,7 +7987,7 @@ function harborAnim(c,ax,ay,a){if(!(clockT>=6.5&&clockT<19))return;const h=harbo
   // the porter walks the yard along its grid lines (taking the corner that keeps him clear of the warehouse), with a sack on his
   // shoulder on the way up, stooping to set it down at the door and to pick up the next one at the jetty
   const[x0,y0]=S(m.pier),[x1,y1]=S(m.door),dx=x1-x0,dy=y1-y0,ka=(dx/2+dy)/2,kb=(dy-dx/2)/2,cA=[x0+2*ka,y0+ka],cB=[x0-2*kb,y0+kb],[wxs,wys]=S([m.wh[0],m.wh[1]-6]),far=([px,py])=>Math.hypot(px-wxs,(py-wys)*2),C=far(cA)>=far(cB)?cA:cB,
-    l1=Math.hypot(C[0]-x0,C[1]-y0),l2=Math.hypot(x1-C[0],y1-C[1]),wt=(l1+l2)/9,P2=wt*2+3,q=(t%P2),G=SP.walker('#e8dcc0','#5a4a3a'),
+    l1=Math.hypot(C[0]-x0,C[1]-y0),l2=Math.hypot(x1-C[0],y1-C[1]),wt=(l1+l2)/9,P2=wt*2+3,q=(t%P2),G=SP.walker('#e8dec2','#5a4a3a'),
     dirOf=(vx,vy)=>vy>=0?(vx>=0?0:1):(vx<0?2:3),at=s=>{const d=s*(l1+l2);if(d<=l1){const f=l1?d/l1:1;return[x0+(C[0]-x0)*f,y0+(C[1]-y0)*f,dirOf(C[0]-x0,C[1]-y0)];}
       const f=l2?(d-l1)/l2:1;return[C[0]+(x1-C[0])*f,C[1]+(y1-C[1])*f,dirOf(x1-C[0],y1-C[1])];};
   {let x,y,fr=null,bend=null,load;
@@ -7996,7 +7996,7 @@ function harborAnim(c,ax,ay,a){if(!(clockT>=6.5&&clockT<19))return;const h=harbo
     else if(q<3+wt){[x,y]=[x1,y1];bend=q-1.5-wt>.4&&q-1.5-wt<1.1;load=q-1.5-wt<.8;}           // setting it down at the door
     else{const r=at(1-(q-3-wt)/wt);[x,y]=r;fr=(r[2]+2)%4;load=0;}                            // and back down for the next
     x=Math.round(x);y=Math.round(y);const step=((t*4)|0)%2;
-    L.push([y,()=>{if(fr!=null)drawSpr(c,step&&G[fr].alt?G[fr].alt:G[fr],x,y);else drawPerson(c,{body:'#e8dcc0',pants:'#5a4a3a',pose:bend?'bend':'stand',seed:sd+7},x,y,x1<x0);
+    L.push([y,()=>{if(fr!=null)drawSpr(c,step&&G[fr].alt?G[fr].alt:G[fr],x,y);else drawPerson(c,{body:'#e8dec2',pants:'#5a4a3a',pose:bend?'bend':'stand',seed:12,hair:'#2a1d14'},x,y,x1<x0);   /* the same hair and skin as his walking figure */
       if(load&&!bend){const nt=nightF*.8,bx=x-2,by=y-(fr!=null?12:13);c.fillStyle=nightCss('#c9a86a',nt);c.fillRect(bx,by,5,2);c.fillStyle=nightCss('#8a6a3e',nt);c.fillRect(bx,by+2,5,1);c.fillRect(bx+2,by,1,2);}}]);}
   L.push([wy,()=>drawSpr(c,SP.harborWH8[h],ax,ay)]);L.sort((p,q)=>p[0]-q[0]);for(const[,f]of L)f();
   c.globalAlpha=ga;}
