@@ -93,7 +93,7 @@ cd android
 결과 파일: `android/app/build/outputs/bundle/release/app-release.aab`
 (Android Studio에서 하려면 `npm run android` → **Build → Generate Signed App Bundle or APK → Android App Bundle → release**)
 
-☐ 버전: `android/app/build.gradle`의 `versionCode`(매 업로드마다 +1)와 `versionName`. 지금 `versionCode 16`, `versionName "1.1.6"` (iOS 1.1.6과 같은 내용).
+☐ 버전: `android/app/build.gradle`의 `versionCode`(매 업로드마다 +1)와 `versionName`. 지금 `versionCode 17`, `versionName "1.1.7"` (iOS 1.1.7과 같은 내용).
 
 ## 4. 내 폰에서 먼저 실행
 
@@ -245,3 +245,29 @@ A Christmas event runs all December.
 1. `git pull` → `npm run sync` → 3단계 grep 확인
 2. `build.gradle`의 `versionCode` +1, `versionName`은 iOS 버전과 맞춤
 3. `./gradlew bundleRelease` → Play Console **프로덕션 → 새 버전 만들기**
+
+### 1.1.7 (versionCode 17) 출시 노트
+Play Console → 프로덕션 → 새 버전 만들기 → `app-release.aab` 업로드 → 아래를 언어별로 붙여 넣기 (각 500자 이하).
+
+- 한국어 (ko-KR):
+  ```
+  - 대로가 2칸 넓이가 되었어요. 가운데 잔디 중앙분리대에 가로수와 관목이 자라요
+  - 다리가 넓어지고 난간이 높아졌어요. 차가 제 차선을 지키며 건너요
+  - 왕조시대 정자, 포도청, 혜민서, 서당, 포구를 새로 그렸어요
+  - 포졸, 서당 아이들, 포구 짐꾼과 황포돛배가 생겼어요
+  - 횃불에 살아 움직이는 불꽃이 타올라요
+  - 장독대와 솟대를 새로 그렸어요
+  - 비행기가 공항 앞 건물 뒤에 내려앉아요
+  - 가끔 게임이 멈추던 문제를 고쳤어요
+  ```
+- 영어 (en-US):
+  ```
+  - Avenues are two tiles wide, with a grass median of trees and shrubs
+  - Wider bridges with taller railings; cars keep their lane
+  - Dynasty pavilion, police office, clinic, school and river port redrawn
+  - Guards, pupils, porters and an ochre-sailed boat
+  - Torches burn with a living flame
+  - Jar terrace and bird poles redrawn
+  - Planes land behind the buildings in front of the airport
+  - Fixed a rare freeze
+  ```
