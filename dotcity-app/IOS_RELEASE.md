@@ -264,3 +264,30 @@ App Store Connect → 앱 → **＋ (iOS 버전 추가) → 1.0.1** → 빌드 3
   • A new box for naming your buildings
   • Bulldozing a building now asks first
   ```
+
+### 1.1.7
+Xcode → App 타깃 → General에서 **Version `1.1.7`**, Build는 **1.1.6 때 올린 번호 + 1**로 바꾼 뒤 `npm run sync` → `npm run ios` → Archive → 업로드.
+App Store Connect → 앱 → **＋ (iOS 버전 추가) → 1.1.7** → 새 빌드 선택 → "이번 버전의 새로운 기능"에 아래를 넣고 제출.
+
+- 이번 버전의 새로운 기능 (한국어):
+  ```
+  - 대로가 2칸 넓이가 되었어요. 가운데 잔디 중앙분리대에 가로수와 관목이 자라고, 교차로에는 신호등이 서요
+  - 다리가 넓어지고 난간이 높아졌어요. 차가 제 차선을 지키며 다리를 건너요
+  - 왕조시대 정자, 포도청, 혜민서, 서당, 포구를 새로 그렸어요
+  - 포도청 앞에는 포졸이, 서당에는 훈장님과 아이들이, 포구에는 짐꾼과 황포돛배가 있어요
+  - 횃불에 살아 움직이는 불꽃이 타올라요
+  - 장독대와 솟대를 새로 그렸어요. 할머니가 장독 뚜껑을 열어 보고, 솟대에 까치가 앉아요
+  - 비행기가 공항 앞 건물보다 뒤에 내려앉아요
+  - 가끔 게임이 멈추던 문제를 고쳤어요
+  ```
+- What's New (English):
+  ```
+  - Avenues are now two tiles wide, with a grass median of street trees and shrubs and traffic lights at crossings
+  - Bridges are wider with taller railings, and cars keep to their lane across them
+  - The Dynasty pavilion, police office, clinic, village school and river port are redrawn
+  - Guards stand at the police office, pupils study at the school, and porters work the port beside an ochre-sailed boat
+  - Torches burn with a living flame
+  - The jar terrace and bird poles are redrawn: a grandmother checks her jars and a magpie visits the poles
+  - Planes land behind the buildings in front of the airport
+  - Fixed a rare freeze
+  ```
