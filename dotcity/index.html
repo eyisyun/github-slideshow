@@ -4455,18 +4455,19 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         return[x0,y0,dir];};
       const back=A(1.2,.8)[1]<A(1.2,.32)[1],bt=hull(1.24,back?.8:.32,8,2.2,1);hull(1.2,back?.32:.8,5,1.5,0);   /* the sail boat on the far side, so its sail never hides the jetty */
       // the 객주 warehouse on the landward side
-      const[wx,wy]=A(.26,.36);items.push([wy+5,()=>{hanok(pb,wx,wy+3,10,8,611,true);giwa(pb,wx,wy-6,12,7);for(let k=0;k<5;k++)P(wx-2+k,wy-9+(k>>1),col('#2a2420'));for(let k=0;k<3;k++)P(wx-1+k,wy-8+(k>>1),col('#e8dcc0'));},1]);
+      const ws=A(.28,.8)[1]<A(.28,.2)[1]?.8:.2,o=1-ws,[wx,wy]=A(.28,ws);   /* the warehouse on whichever landward side sits further back on screen, so the yard and the porter's walk stay in view */
+      items.push([wy+5,()=>{hanok(pb,wx,wy+3,10,8,611,true);giwa(pb,wx,wy-6,12,7);for(let k=0;k<5;k++)P(wx-2+k,wy-9+(k>>1),col('#2a2420'));for(let k=0;k<3;k++)P(wx-1+k,wy-8+(k>>1),col('#e8dcc0'));},1]);
       // rice sacks in a pyramid with an A-frame carrier leaning on them, salt-fish jars, a salt heap
       const bag=(x,y)=>{pb.ell(x,y,2.4,(dx,dy)=>col('#c9a86a',(dx>.3?-.2:dx<-.4?.1:0)+(Math.abs(dy)<.15?-.15:0)));P(x-2,y,col('#8a6a3e'));P(x+2,y,col('#8a6a3e'));};
-      {const[x,y]=A(.56,.84);items.push([y+3,()=>{for(const[dx,dy]of[[-4,2],[0,4],[4,2],[-2,-1],[2,1],[0,-3]])bag(x+dx,y+dy);
+      {const[x,y]=A(.55,o);items.push([y+3,()=>{for(const[dx,dy]of[[-4,2],[0,4],[4,2],[-2,-1],[2,1],[0,-3]])bag(x+dx,y+dy);
         for(let i=0;i<9;i++){P(x+7+i*.2,y+4-i,col('#7a5232'));P(x+9+i*.2,y+4-i,col('#7a5232'));}P(x+8,y+1,col('#7a5232'));P(x+9,y-2,col('#7a5232'));}]);}
-      {const[x,y]=A(.56,.12);items.push([y+3,()=>{pots(pb,x-5,y+1,4,'#5a3a2a');pots(pb,x-2,y+4,3,'#6a3e28');}]);}
-      {const[x,y]=A(.3,.84);items.push([y+1,()=>{cone(pb,x,y,4,4,'#eeeae2');P(x-1,y-4,col('#ffffff'));}]);}
+      {const[x,y]=A(.62,ws);items.push([y+3,()=>{pots(pb,x-5,y+1,4,'#5a3a2a');pots(pb,x-2,y+4,3,'#6a3e28');}]);}
+      {const[x,y]=A(.24,o);items.push([y+1,()=>{cone(pb,x,y,4,4,'#eeeae2');P(x-1,y-4,col('#ffffff'));}]);}
       for(const w of[.42]){const[x,y]=A(.8,w);items.push([y,()=>{for(let i=0;i<12;i++)P(x,y-i,col('#5a3a22',i%4?0:-.1));P(x+1,y-11,col('#5a3a22'));
         for(let j=0;j<3;j++)for(let k=0;k<2;k++)P(x+1+k,y-10+j,j===1?[col('#c0392b'),col('#ff8a4a')]:[col('#8a2a1e'),col('#ff6a3a')]);}]);}
       const L=[...[.42].map(w=>{const[x,y]=A(.8,w);return[x+1,y-9];}),[wx-4,wy-2],[wx+4,wy-2]];
       items.sort((p,q)=>p[0]-q[0]);for(const[,f,wh]of items)if(!whOnly||wh)f();
-      return mk(pb,-42,32-92,true,whOnly?null:{lights:L,hb:{pier:A(.8,.56),door:[wx-7,wy+9],wh:[wx,wy+8],gate:[wx-2,wy+10],boat:[bt[0]-4,bt[1]-4*bt[2]*.5]}});};
+      return mk(pb,-42,32-92,true,whOnly?null:{lights:L,hb:{pier:A(.8,.56),door:[wx-8,wy+9],wh:[wx,wy+8],gate:[wx-1,wy+11],boat:[bt[0]-4,bt[1]-4*bt[2]*.5]}});};
     SP.port2=[
       landing(0,0),landing(1,0),
       harbor(0,0),
@@ -7976,16 +7977,27 @@ function portAnim(c,ax,ay,a){const e=Math.min(5,W.te[a]),base=SP.port2[e];if(!ba
 // which of the water corner's two edges the 포구 jetty runs out from (0: the turned u edge, 1: the v edge), so it always reaches the river
 function harborPick(a){const x=a%N,y=a/N|0,r=portRot(a),wet=(i,j)=>inb(i,j)&&W.terrain[idx(i,j)]===1?1:0,
     U=r<2?wet(x+2,y)+wet(x+2,y+1):wet(x-1,y)+wet(x-1,y+1),V=r===0||r===3?wet(x,y+2)+wet(x+1,y+2):wet(x,y-1)+wet(x+1,y-1);return r*2+(V>U?1:0);}
-// the 포구 at work by day: a porter carries rice sacks from the jetty up to the 객주 warehouse and walk back for more, the merchant
+// the 포구 at work by day: a porter carries rice sacks from the jetty up to the 객주 warehouse and walks back for more, the merchant
 // stands at his door and now and then calls out, and the boatman sits in the moored boat. The warehouse is laid again over anyone
 // walking behind it.
 function harborAnim(c,ax,ay,a){if(!(clockT>=6.5&&clockT<19))return;const h=harborPick(a),sp=SP.harbor8[h],m=sp.hb,t=now/1000+hash(a%N,a/N|0,85)*9,
     S=([px,py])=>[ax+sp.ox+px,ay+sp.oy+py],sd=(hash(a%N,a/N|0,86)*90)|0,ga=c.globalAlpha,L=[],[,wy]=S(m.wh);
   {const[x,y]=S(m.boat);drawPerson(c,{body:'#d8ccb0',pants:'#6a5a44',pose:((t*.4)%1)<.25?'sit2':'sit',seed:sd+3},x,y+2,1);}
   {const[x,y]=S(m.gate);L.push([y,()=>drawPerson(c,{body:'#3a4a6a',pants:'#e8e2d4',pose:((t/6)%1)<.15?'call':'stand',seed:sd+1,hat:'#2a2420'},x,y,1)]);}
-  const[x0,y0]=S(m.pier),[x1,y1]=S(m.door);
-  for(let n=0;n<1;n++){const q=(t*.09)%1,go=q<.5,s=go?q/.5:(1-q)/.5,ss=s*s*(3-2*s),x=x0+(x1-x0)*ss+0,y=y0+(y1-y0)*ss;
-    L.push([y,()=>drawPerson(c,{body:n?'#a37b4c':'#e8dcc0',pants:'#5a4a3a',pose:go?'carry':'stand',item:go?'#c9a86a':undefined,seed:sd+7+n},x,y,go?(x1<x0):(x0<x1))]);}
+  // the porter walks the yard along its grid lines (taking the corner that keeps him clear of the warehouse), with a sack on his
+  // shoulder on the way up, stooping to set it down at the door and to pick up the next one at the jetty
+  const[x0,y0]=S(m.pier),[x1,y1]=S(m.door),dx=x1-x0,dy=y1-y0,ka=(dx/2+dy)/2,kb=(dy-dx/2)/2,cA=[x0+2*ka,y0+ka],cB=[x0-2*kb,y0+kb],[wxs,wys]=S([m.wh[0],m.wh[1]-6]),far=([px,py])=>Math.hypot(px-wxs,(py-wys)*2),C=far(cA)>=far(cB)?cA:cB,
+    l1=Math.hypot(C[0]-x0,C[1]-y0),l2=Math.hypot(x1-C[0],y1-C[1]),wt=(l1+l2)/9,P2=wt*2+3,q=(t%P2),G=SP.walker('#e8dcc0','#5a4a3a'),
+    dirOf=(vx,vy)=>vy>=0?(vx>=0?0:1):(vx<0?2:3),at=s=>{const d=s*(l1+l2);if(d<=l1){const f=l1?d/l1:1;return[x0+(C[0]-x0)*f,y0+(C[1]-y0)*f,dirOf(C[0]-x0,C[1]-y0)];}
+      const f=l2?(d-l1)/l2:1;return[C[0]+(x1-C[0])*f,C[1]+(y1-C[1])*f,dirOf(x1-C[0],y1-C[1])];};
+  {let x,y,fr=null,bend=null,load;
+    if(q<1.5){[x,y]=[x0,y0];bend=q>.4&&q<1.1;load=q>.8;}                                   // at the jetty, lifting a sack
+    else if(q<1.5+wt){const r=at((q-1.5)/wt);[x,y]=r;fr=r[2];load=1;}                       // up to the warehouse with it
+    else if(q<3+wt){[x,y]=[x1,y1];bend=q-1.5-wt>.4&&q-1.5-wt<1.1;load=q-1.5-wt<.8;}           // setting it down at the door
+    else{const r=at(1-(q-3-wt)/wt);[x,y]=r;fr=(r[2]+2)%4;load=0;}                            // and back down for the next
+    x=Math.round(x);y=Math.round(y);const step=((t*4)|0)%2;
+    L.push([y,()=>{if(fr!=null)drawSpr(c,step&&G[fr].alt?G[fr].alt:G[fr],x,y);else drawPerson(c,{body:'#e8dcc0',pants:'#5a4a3a',pose:bend?'bend':'stand',seed:sd+7},x,y,x1<x0);
+      if(load&&!bend){const nt=nightF*.8,bx=x-2,by=y-(fr!=null?12:13);c.fillStyle=nightCss('#c9a86a',nt);c.fillRect(bx,by,5,2);c.fillStyle=nightCss('#8a6a3e',nt);c.fillRect(bx,by+2,5,1);c.fillRect(bx+2,by,1,2);}}]);}
   L.push([wy,()=>drawSpr(c,SP.harborWH8[h],ax,ay)]);L.sort((p,q)=>p[0]-q[0]);for(const[,f]of L)f();
   c.globalAlpha=ga;}
 // the well at work by day: a woman winds the windlass, the bucket comes up out of the water and goes down again; another villager
