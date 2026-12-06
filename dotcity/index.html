@@ -4430,14 +4430,46 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let i=0;i<=12;i++)for(let j=0;j<6;j++){const knot=(i+j)%3===0||(i-j+30)%3===0;P(x-6+i,y-6-i*.5+j,col(knot?'#8a7350':'#b8a47a',(j===0?.1:0)+(j===5?-.1:0)));}}
       for(const[u,v]of[[.62,.76],[.7,.84]]){const[x,y]=A(u,v);for(let k=0;k<5;k++)for(let j=-2+(k>>1);j<=2-(k>>1);j++)P(x+k,y-2+j*.5-k*.3,col('#b8944e',(k+j)%2?-.12:.05));}
       return 0;},(cx,cy)=>({pfx:e,prot:r}));
+    // 포구 (dynasty) as a working river port, turned to the water: r picks the water corner as for the landings and ed which of its two
+    // edges the jetty runs out from. A packed-earth yard with a stone quay along the water, a stone jetty straight out over the river
+    // with a 황포돛배 (ochre-sailed river boat) moored alongside and a little fishing boat on the other side, a 객주 warehouse with a tiled
+    // roof and its shop front open on goods, stacked straw rice sacks with an A-frame carrier, salt-fish jars, a salt heap, and red
+    // lanterns at the jetty root. whOnly draws the warehouse alone (laid over people walking behind it).
+    const harbor=(r,ed,whOnly)=>{const pb=new PB(84,106),cx=42,cy=76,R=PRot[r],A=(u,v)=>{const[a,b]=R(ed?v:u,ed?u:v);return[cx+(a-b)*32,cy-16+(a+b)*16];},
+        P=(x,y,c)=>pb.put(Math.round(x),Math.round(y),c),items=[];
+      // ground in the turned frame: earth, and stone where the turned u is past .78 (the water edge)
+      if(!whOnly)for(let y=0;y<92;y++)for(let x=0;x<84;x++){const dx=(x+.5-cx)/32,dy=(y+.5-cy)/16;if(Math.abs(dx)+Math.abs(dy)>1)continue;const a=(dy+dx)/2+.5,b=(dy-dx)/2+.5;
+        const inv=[[a,b],[a,1-b],[1-a,1-b],[1-a,b]][r],u=ed?inv[1]:inv[0],v=ed?inv[0]:inv[1];
+        const quay=u>.8,edge=u>.95;pb.put(x,y,quay?col(edge?'#8f897d':STONE,(edge?(y%2?-.06:0):((x%4===((y>>1)%2)*2||y%2===0)?-.1:((x>>2)+(y>>1))%3===0?.06:0))+(hash(x,y,9)<.08?-.06:0))
+          :col('#b49a6e',(hash(x,y,9)<.12?-.08:hash(x,y,8)<.06?.07:0)+(v>.94||u<.05||v<.05?-.05:0)));}
+      // the jetty: cut-stone blocks along u from the quay out over the river, stone mooring posts
+      for(let s=.74;s<=1.36;s+=.03)for(const w of[.5,.56,.62]){const[x,y]=A(s,w);items.push([y,()=>pb.box({cx:x,cy:y+1,hw:1.6,h:2,L:(a,b)=>col('#9a958a',b<1?-.14:0),R:()=>col('#9a958a',-.3),T:()=>col('#b8b2a4',(((s*33)|0)%2)?.05:-.03)})]);}
+      for(const s of[1.05,1.33])for(const w of[.46,.66]){const[x,y]=A(s,w);items.push([y+.1,()=>{for(let k=0;k<3;k++)P(x,y-k,col('#6e6a62',k===2?.14:0));P(x+1,y-1,col('#5a564e'));}]);}
+      // boats parallel to the jetty: the 황포돛배 on one side, a fishing boat on the other
+      const hull=(u,v,len,wd,sail)=>{const[x0,y0]=A(u,v),[x1,y1]=A(u+.1,v),dir=Math.sign((y1-y0)/(x1-x0||1))||1;
+        items.push([y0+2,()=>{for(let k=-len;k<=len;k++){const q=k/len,w=Math.max(0,wd*(1-Math.pow(Math.abs(q),2.2))),X=x0+k,Y=y0+k*dir*.5;
+          for(let j=-Math.ceil(w);j<=Math.ceil(w);j++){if(Math.abs(j)>w+.2)continue;const rim=Math.abs(j)>=w-.9||Math.abs(q)>.86;P(X,Y+j*.6,col(rim?'#6a4428':((k&3)===0?'#7a5232':'#9a7448'),(j<0?.1:-.12)));}
+          P(X,Y+Math.ceil(w)*.6+1,col('#4a2e1a',-.1));}
+          if(sail){const mx=Math.round(x0+1),my=y0+dir*.5;for(let i=0;i<18;i++)P(mx,my-1-i,col('#5a3a22',i%5?0:-.1));
+            for(let k=-3;k<=3;k++)for(let rr=0;rr<11;rr++){if(k===0)continue;const yy=my-17+rr+k*dir*.5;P(mx+k,yy,col(rr%4===0?'#8a6234':'#d6a24c',(k<0?.06:-.1)+(rr>8?-.05:0)+(hash(k,rr,5)<.08?-.06:0)));}}}]);
+        return[x0,y0,dir];};
+      const back=A(1.2,.8)[1]<A(1.2,.32)[1],bt=hull(1.24,back?.8:.32,8,2.2,1);hull(1.2,back?.32:.8,5,1.5,0);   /* the sail boat on the far side, so its sail never hides the jetty */
+      // the 객주 warehouse on the landward side
+      const[wx,wy]=A(.26,.36);items.push([wy+5,()=>{hanok(pb,wx,wy+3,10,8,611,true);giwa(pb,wx,wy-6,12,7);for(let k=0;k<5;k++)P(wx-2+k,wy-9+(k>>1),col('#2a2420'));for(let k=0;k<3;k++)P(wx-1+k,wy-8+(k>>1),col('#e8dcc0'));},1]);
+      // rice sacks in a pyramid with an A-frame carrier leaning on them, salt-fish jars, a salt heap
+      const bag=(x,y)=>{pb.ell(x,y,2.4,(dx,dy)=>col('#c9a86a',(dx>.3?-.2:dx<-.4?.1:0)+(Math.abs(dy)<.15?-.15:0)));P(x-2,y,col('#8a6a3e'));P(x+2,y,col('#8a6a3e'));};
+      {const[x,y]=A(.56,.84);items.push([y+3,()=>{for(const[dx,dy]of[[-4,2],[0,4],[4,2],[-2,-1],[2,1],[0,-3]])bag(x+dx,y+dy);
+        for(let i=0;i<9;i++){P(x+7+i*.2,y+4-i,col('#7a5232'));P(x+9+i*.2,y+4-i,col('#7a5232'));}P(x+8,y+1,col('#7a5232'));P(x+9,y-2,col('#7a5232'));}]);}
+      {const[x,y]=A(.56,.12);items.push([y+3,()=>{pots(pb,x-5,y+1,4,'#5a3a2a');pots(pb,x-2,y+4,3,'#6a3e28');}]);}
+      {const[x,y]=A(.3,.84);items.push([y+1,()=>{cone(pb,x,y,4,4,'#eeeae2');P(x-1,y-4,col('#ffffff'));}]);}
+      for(const w of[.42]){const[x,y]=A(.8,w);items.push([y,()=>{for(let i=0;i<12;i++)P(x,y-i,col('#5a3a22',i%4?0:-.1));P(x+1,y-11,col('#5a3a22'));
+        for(let j=0;j<3;j++)for(let k=0;k<2;k++)P(x+1+k,y-10+j,j===1?[col('#c0392b'),col('#ff8a4a')]:[col('#8a2a1e'),col('#ff6a3a')]);}]);}
+      const L=[...[.42].map(w=>{const[x,y]=A(.8,w);return[x+1,y-9];}),[wx-4,wy-2],[wx+4,wy-2]];
+      items.sort((p,q)=>p[0]-q[0]);for(const[,f,wh]of items)if(!whOnly||wh)f();
+      return mk(pb,-42,32-92,true,whOnly?null:{lights:L,hb:{pier:A(.8,.56),door:[wx-7,wy+9],wh:[wx,wy+8],gate:[wx-2,wy+10],boat:[bt[0]-4,bt[1]-4*bt[2]*.5]}});};
     SP.port2=[
       landing(0,0),landing(1,0),
-      // 포구 (dynasty): a stone quay, a hanok warehouse with a tiled roof, lanterns, jars and a moored boat
-      mk2(80,(pb,cx,cy)=>{pb.box({cx:cx+1,cy:cy-1,hw:27,h:3,L:(a,b)=>col(STONE,(((a|0)>>1)+(b|0))%2?-.08:0),R:()=>col(STONE,-.3),T:(u,v)=>col(STONE,((Math.floor(u*6)+Math.floor(v*6))&1)?.12:.04)});
-        pb.box({cx:cx-5,cy:cy-5,hw:13,h:9,L:(a,b)=>(a|0)%4===0||b<1?col(WOOD):b>3&&b<7&&(a|0)%4===2?[col('#3a2a1e'),col('#ffb04a')]:col(HW),R:(a,b)=>(a|0)%4===0||b<1?col(WOOD,-.25):Math.abs(a-6.5)<2&&b<7?col('#3a2a1e'):col(HW,-.25)});
-        giwa(pb,cx-5,cy-14,16,8);pots(pb,cx+8,cy-3,4,'#6a3e28');pots(pb,cx+12,cy,3,'#6a3e28');
-        for(const x of[cx-24,cx+24])for(let i=0;i<10;i++)pb.put(x,cy-1-i,col(WOOD));pb.put(cx-24,cy-11,[col('#c0392b'),col('#ff9a4a')]);pb.put(cx+24,cy-11,[col('#c0392b'),col('#ff9a4a')]);
-        pb.ell(cx+15,cy+12,7,(dx,dy)=>col('#6e4e2c',dx*dx+dy*dy<.4?-.3:0));return 0;},(cx,cy)=>({lights:[[cx-24,cy-11],[cx+24,cy-11],[cx-8,cy-8]]})),
+      harbor(0,0),
       // 항구 (early modern): a brick customs house with a clock, a goods shed, a crane, bollards and crates
       mk2(96,(pb,cx,cy)=>{pb.box({cx:cx+1,cy:cy-1,hw:27,h:3,L:()=>col('#8f897d'),R:()=>col('#8f897d',-.3),T:()=>col('#a9a49a')});
         pb.box({cx:cx-9,cy:cy-5,hw:11,h:16,L:(a,b,hw,h)=>b>=h-2?col('#e8dcc0'):(a|0)%4>=1&&(a|0)%4<3&&b>3&&b<h-4&&(b|0)%6<4?[col('#3e577c'),col('#ffd27a')]:brick('#a0523a',0)(a,b),R:(a,b,hw,h)=>Math.abs(a-5.5)<2&&b<8?col('#3a2a22'):brick('#a0523a',-.25)(a,b),T:()=>col('#5a5a62')});
@@ -4469,7 +4501,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let k=0;k<12;k++){const x=cx+2+k,y=cy+6+(k>>1);for(let d=0;d<4;d++)pb.put(x,y-3-d,d===0||d===3?neon(PINK):[col('#3a4a6a'),col('#9ff4ff')]);}
         vent(pb,cx+3,cy-8);
         return 0;},(cx,cy)=>({lights:[[cx-7,cy-6],[cx-24,cy-18]],blink:[[cx-7,cy-34,'#5fe6f2'],[cx+14,cy-6,'#ffd25f']]}))];
-    SP.port2r=[0,1].map(e=>[0,1,2,3].map(r=>r?landing(e,r):SP.port2[e]));
+    SP.port2r=[0,1].map(e=>[0,1,2,3].map(r=>r?landing(e,r):SP.port2[e]));SP.harbor8=[...Array(8)].map((_,k)=>k?harbor(k>>1,k&1):SP.port2[2]);SP.harborWH8=[...Array(8)].map((_,k)=>harbor(k>>1,k&1,1));
   }
   ;yield;
   SP.icoPow=mk(bitmapPB(["..##",".##.","####",".##.","##..","#..."],{'#':'#ffd23f'},'#2a1d05'),-3,0,false);
@@ -7338,7 +7370,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
     else if(k===K.POLICE||k===K.FIRE||k===K.HOSP){const sp=FL(smallStation(k,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);sirenBlink(c,sp,k,sx,sy);if(k===K.HOSP&&w.te[i]<2)herbAnim(c,sp,sx,sy,i);if(sp.guards)guardAnim(c,sp,sx,sy,i);}
     else if(k===K.WIND){drawSpr(c,SP.wind,sx,sy);blades(c,sx,sy,i);}
     else if(k===K.TOWER){const sp=FL(civSprite(K.TOWER,w.te[i]),i);drawSpr(c,sp,sx,sy);extras(c,sp,sx,sy,blinkOn);}
-    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=k===K.PORT&&w.te[a]<2&&SP.port2r?SP.port2r[w.te[a]][portRot(a)]:FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO){if(w.level[a]===10)clockAnim(c,asx,asy,a);else bigDecoAnim(c,asx,asy,a);}if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(sp.school)schoolAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);if(k===K.PORT&&w.te[a]<2)portAnim(c,asx,asy,a);}fronts(a,sz);}}
+    else if(k>=K.COAL){const a=w.anchor[i],sz=sizeOf(k);if(a>=0&&i===a+(sz-1)*(N+1)){const ax=a%N,ay=a/N|0,asx=(ax-ay)*16-X0,asy=(ax+ay)*8-Y0,sp=k===K.PORT&&w.te[a]===2&&SP.harbor8?SP.harbor8[harborPick(a)]:k===K.PORT&&w.te[a]<2&&SP.port2r?SP.port2r[w.te[a]][portRot(a)]:FL(civSprite(k,w.te[a],w.level[a]),a);if(w.wb&&w.wb.a===a){const ga=c.globalAlpha;c.globalAlpha=ga*(.25+.5*wbFrac());drawSpr(c,sp,asx,asy);c.globalAlpha=ga;const cs2=w.era<3?SP.consOld:SP.cons;for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]]){drawSpr(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8);if(cs2.crane)craneAnim(c,cs2,asx+(dx-dy)*16,asy+(dx+dy)*8,a+dy*N+dx,blinkOn);}}else{drawSpr(c,sp,asx,asy);emit(sp,asx,asy);extras(c,sp,asx,asy,blinkOn);if(k===K.CHIEF||k===K.JEONG)landmarkAnim(c,k,a,asx,asy);if(k===K.THEME)themeAnim(c,a,asx,asy+24);if(k===K.AD)adAnim(c,sp,asx,asy);if(k===K.BPARK)bigParkAnim(c,sp,asx,asy,a);if(k===K.SUP)supAnim(c,sp,asx,asy,a);if(k===K.BDECO){if(w.level[a]===10)clockAnim(c,asx,asy,a);else bigDecoAnim(c,asx,asy,a);}if(k===K.STADIUM)stadiumAnim(c,sp,asx,asy,a);if(sp.school)schoolAnim(c,sp,asx,asy,a);if(k===K.HALL)hallAnim(c,sp,asx,asy,a);if(k===K.PORT&&w.te[a]<2)portAnim(c,asx,asy,a);if(k===K.PORT&&w.te[a]===2)harborAnim(c,asx,asy,a);}fronts(a,sz);}}
     if(w.fire[i])flames(c,i,sx,sy);
     const cs=bucket.get(i);if(cs)for(const car of cs)drawCar(c,car);}
   c.globalAlpha=1;castSh=false;capA=0;
@@ -7941,6 +7973,21 @@ function portAnim(c,ax,ay,a){const e=Math.min(5,W.te[a]),base=SP.port2[e];if(!ba
   {const[x,y]=LT(.6,.22);drawPerson(c,{body:'#c9b896',pants:'#6a5236',pose:((t*.6)%1)<.3?'sit2':'sit',seed:sd},x-4,y+5,1);}
   const q=(t*.07)%1,go=q<.5,s=go?q/.5:(1-q)/.5,[x0,y0]=LT(.86,.82),[x1,y1]=LT(.2,.72),x=x0+(x1-x0)*s,y=y0+(y1-y0)*s;
   drawPerson(c,{body:'#a37b4c',pants:'#5a4a3a',pose:go?'carry':'stand',item:base.pfx?'#7a4a2a':'#c9d2dc',seed:sd+5},x,y,go?(x1<x0):(x0<x1));}
+// which of the water corner's two edges the 포구 jetty runs out from (0: the turned u edge, 1: the v edge), so it always reaches the river
+function harborPick(a){const x=a%N,y=a/N|0,r=portRot(a),wet=(i,j)=>inb(i,j)&&W.terrain[idx(i,j)]===1?1:0,
+    U=r<2?wet(x+2,y)+wet(x+2,y+1):wet(x-1,y)+wet(x-1,y+1),V=r===0||r===3?wet(x,y+2)+wet(x+1,y+2):wet(x,y-1)+wet(x+1,y-1);return r*2+(V>U?1:0);}
+// the 포구 at work by day: a porter carries rice sacks from the jetty up to the 객주 warehouse and walk back for more, the merchant
+// stands at his door and now and then calls out, and the boatman sits in the moored boat. The warehouse is laid again over anyone
+// walking behind it.
+function harborAnim(c,ax,ay,a){if(!(clockT>=6.5&&clockT<19))return;const h=harborPick(a),sp=SP.harbor8[h],m=sp.hb,t=now/1000+hash(a%N,a/N|0,85)*9,
+    S=([px,py])=>[ax+sp.ox+px,ay+sp.oy+py],sd=(hash(a%N,a/N|0,86)*90)|0,ga=c.globalAlpha,L=[],[,wy]=S(m.wh);
+  {const[x,y]=S(m.boat);drawPerson(c,{body:'#d8ccb0',pants:'#6a5a44',pose:((t*.4)%1)<.25?'sit2':'sit',seed:sd+3},x,y+2,1);}
+  {const[x,y]=S(m.gate);L.push([y,()=>drawPerson(c,{body:'#3a4a6a',pants:'#e8e2d4',pose:((t/6)%1)<.15?'call':'stand',seed:sd+1,hat:'#2a2420'},x,y,1)]);}
+  const[x0,y0]=S(m.pier),[x1,y1]=S(m.door);
+  for(let n=0;n<1;n++){const q=(t*.09)%1,go=q<.5,s=go?q/.5:(1-q)/.5,ss=s*s*(3-2*s),x=x0+(x1-x0)*ss+0,y=y0+(y1-y0)*ss;
+    L.push([y,()=>drawPerson(c,{body:n?'#a37b4c':'#e8dcc0',pants:'#5a4a3a',pose:go?'carry':'stand',item:go?'#c9a86a':undefined,seed:sd+7+n},x,y,go?(x1<x0):(x0<x1))]);}
+  L.push([wy,()=>drawSpr(c,SP.harborWH8[h],ax,ay)]);L.sort((p,q)=>p[0]-q[0]);for(const[,f]of L)f();
+  c.globalAlpha=ga;}
 // the well at work by day: a woman winds the windlass, the bucket comes up out of the water and goes down again; another villager
 // carries a full jar away and comes back with it empty
 function wellAnim(c,sp,sx,sy,i){const base=SP.well;if(!base.wellAt)return;const fl=W.flip[anc(i)],F=fl?-1:1,X=sx,Y=sy+8,cx=16,cy=base.h-8,t=now/1000+hash(i%N,i/N|0,83)*9,day=clockT>=6.5&&clockT<19;
