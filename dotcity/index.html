@@ -6841,9 +6841,10 @@ function stepPlanes(dt){const list=W.st.apts||[];for(const a of[...planes.keys()
     else if(p.ph==='park'&&p.t<=0){p.ph='takeoff';p.dir=-1;p.v=.2;}
     else if(p.ph==='takeoff'){p.v=Math.min(p.u<-8?3.6:2.8,p.v+dt*(p.e>=5?1.4:.9));p.u-=p.v*dt;p.alt=Math.min(planeCap(p.e)+20,Math.max(0,(2.0-p.u)*(p.e>=5?11:8)));if(p.u<-FAR){p.ph='wait';p.t=4+Math.random()*6;}}}}
 // A plane over the map is drawn in depth order with the town (planeItems puts it in the tile bucket under it), so a building standing in
-// front of the runway hides it instead of the plane seeming to land on that building's roof. Far out, off the map, it is drawn on top.
+// front of the runway hides it instead of the plane seeming to land on that building's roof. Only near the ground, though: higher up, or far
+// out off the map, it is drawn on top of the town.
 function planeGrid(a,p){const ax=a%N,ay=a/N|0,fa=W.flip[a];return fa?[ax+4.52,ay+p.u]:[ax+p.u,ay+4.52];}
-function planeItems(){const out=[];for(const[a,p]of planes){p.inb=false;if(p.ph==='wait')continue;const[gx,gy]=planeGrid(a,p);if(!inb(Math.floor(gx),Math.floor(gy)))continue;
+function planeItems(){const out=[];for(const[a,p]of planes){p.inb=false;if(p.ph==='wait'||p.alt>10)continue;   /* up in the air it flies over everything, a neighbouring airport included */const[gx,gy]=planeGrid(a,p);if(!inb(Math.floor(gx),Math.floor(gy)))continue;
   p.inb=true;out.push({k:'dolm',fx:gx,fy:gy,draw:c=>drawPlane(c,a,p)});}return out;}
 function drawPlanes(c){for(const[a,p]of planes)if(p.ph!=='wait'&&!p.inb)drawPlane(c,a,p);}
 function drawPlane(c,a,p){{const ax=a%N,ay=a/N|0,fa=W.flip[a],gx=fa?ax+4.52:ax+p.u,gy=fa?ay+p.u:ay+4.52,sx=Math.round((gx-gy)*16-X0),sy=Math.round((gx+gy)*8-Y0),alt=Math.round(p.alt);
