@@ -1,3 +1,4 @@
 node_modules/
 www/
 store/promo/*.mp4
+store/preview/*.mp4
