@@ -7355,7 +7355,16 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
       {const ga=c.globalAlpha;c.globalAlpha=1;   // the near railing of this bridge tile and, on a bridge, of the bridge tiles just behind it: the traffic behind was just drawn again over this deck
         for(const[dx,dy]of[[0,0],[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;const j=idx(xx,yy);if(w.terrain[j]!==1||w.kind[j]!==K.ROAD||(dx||dy)&&w.terrain[i]!==1)continue;
           const f=(w.level[j]>=2?SP.bridgeW[Math.max(3,Math.min(5,w.te[j]))][wideOf(j).h]:w.level[j]?SP.bridgeA[Math.max(3,Math.min(5,w.te[j]))]:SP.bridge[Math.min(5,w.te[j])])[bridgeKey(xx,yy)].front;if(f)drawSpr(c,f,sx+(dx-dy)*16,sy+(dx+dy)*8);}c.globalAlpha=ga;}
-      if(sig){drawSignals(c,x,y,sx,sy);for(;nb<all.length;nb++){const[,o,f]=all[nb];f?drawFaunaObj(c,o):drawCar(c,o);}}if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);if(lanternOn&&w.terrain[i]!==1)lanternStreet(c,x,y,sx,sy,i);continue;}
+      if(sig){drawSignals(c,x,y,sx,sy);for(;nb<all.length;nb++){const[,o,f]=all[nb];f?drawFaunaObj(c,o):drawCar(c,o);}}
+      // the road tile just behind along x or y is drawn first, yet something there in the near lane can stand nearer the viewer than
+      // something here in the far lane (people passing on opposite pavements, a cart and a walker): where the two overlap, draw the
+      // nearer one again, and whatever of this tile is nearer still over it
+      if(all.length)for(const[dx,dy]of[[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;const j=idx(xx,yy);if(w.kind[j]!==K.ROAD)continue;
+        const cb=bucket.get(j),fb=fbk.get(j);if(!cb&&!fb)continue;const back=[];if(cb)for(const o of cb)back.push([o._dp??carDepth(o),o,0]);if(fb)for(const o of fb)back.push([o.fx+o.fy,o,1]);
+        for(const[dX,X,fX]of back){if(sig&&dX<x+y+1)continue;const[px,py]=trafficAt(X,fX);
+          for(const[dY,Y,fY]of all){if(dY>=dX)continue;const[qx,qy]=trafficAt(Y,fY);if(Math.abs(px-qx)>34||Math.abs(py-qy)>20)continue;
+            c.save();c.beginPath();c.rect(qx-26,qy-30,52,38);c.clip();fX?drawFaunaObj(c,X):drawCar(c,X);for(const[dZ,Z,fZ]of all)if(dZ>dX)fZ?drawFaunaObj(c,Z):drawCar(c,Z);c.restore();}}}
+      if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);if(lanternOn&&w.terrain[i]!==1)lanternStreet(c,x,y,sx,sy,i);continue;}
     if(k===K.NONE){const t=w.trees[i];if(t){const pts=[];for(let j=0;j<t;j++)pts.push([.2+.6*hash(x,y,j*3+1),.2+.6*hash(x,y,j*3+2),(hash(x,y,j+40)*SP.tree.length)|0]);
         pts.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);const ph=now/(stormy?420:1700)+x*.9+y*.45;for(let j=0;j<pts.length;j++){const[u,v,s]=pts[j];bendDX=Math.round(Math.sin(ph+j*1.7)*(stormy?2.6:.8)+(stormy?.9:0));drawSpr(c,treeLook(s,x,y,j),sx+(u-v)*16,sy+(u+v)*8);}bendDX=0;}}
     else if(k>=K.RES&&k<=K.IND){const L=w.level[i];let sp=null;const ba=L>=2&&!w.build[i]?bigAt(x,y):-1;
@@ -8197,6 +8206,8 @@ const carLat=car=>{const w=inb(car.x,car.y)&&wideOf(idx(car.x,car.y));
   if(w&&!(w.ax?!(car.d&1):(car.d&1))){const pd=w.ax?-DIRS[car.d][1]:DIRS[car.d][0];   // on a boulevard: two lanes per carriageway, walkers on the outer pavement
     if(car.ped){const l=w.h?.95:.05,lo=w.ax?(l-.5)/pd:(l-.5)/pd;return lo;}if(car.lane==null)car.lane=Math.random()<.5?1:0;const inr=car.lane?.29:.7,l=w.h?inr:1-inr;return(l-.5)/pd;}
   return car.ped?(.36+.1*(car.dodge||0))*car.side:.16+.26*(car.dodge||0);};
+// where a car, walker or street animal stands on screen (before the town's scroll offset), for checking whether two of them overlap
+function trafficAt(o,f){const gx=f?o.fx:o.x+.5+DIRS[o.d][0]*o.t,gy=f?o.fy:o.y+.5+DIRS[o.d][1]*o.t;return[(gx-gy)*16-X0,(gx+gy)*8-Y0];}
 function carDepth(car){const gx=car.x+.5+DIRS[car.d][0]*car.t,gy=car.y+.5+DIRS[car.d][1]*car.t,lo=carLat(car);return gx+gy+(DIRS[car.d][0]-DIRS[car.d][1])*lo;}
 // the boulevard ground for one half: which neighbours it meets decides ends, side streets and junctions
 function wideGround(x,y,i){const w=wideOf(i),f=w.ax?1:0,ahead=isRoad(x+DIRS[f][0],y+DIRS[f][1]),behind=isRoad(x-DIRS[f][0],y-DIRS[f][1]),[ox,oy]=wideOuter(x,y,w);
