@@ -291,3 +291,22 @@ App Store Connect → 앱 → **＋ (iOS 버전 추가) → 1.1.7** → 새 빌�
   - Planes land behind the buildings in front of the airport
   - Fixed a rare freeze
   ```
+
+### 1.1.8
+Xcode → App 타깃 → General에서 **Version `1.1.8`**, Build는 **1.1.7 때보다 1 크게** 바꾼 뒤 `npm run sync` → `npm run ios` → Archive → 업로드.
+App Store Connect → 앱 → **＋ (iOS 버전 추가) → 1.1.8** → 새 빌드 선택 → 스크린샷(`store/screenshots/app store/`)과 앱 미리보기를 넣고 → "이번 버전의 새로운 기능"에 아래를 넣고 제출.
+
+- 이번 버전의 새로운 기능 (한국어):
+  ```
+  - 공항을 나란히 지었을 때 비행기가 옆 공항 건물에 가려지던 문제를 고쳤어요
+  - 신호등이나 길 위의 차와 사람이 앞뒤가 뒤바뀌어 가려지던 문제를 고쳤어요
+  - 물고기 덕장, 조 밭 같은 발견 건물의 일꾼들이 생선 광주리, 조 다발처럼 실제 짐을 날라요
+  - 포구 짐꾼이 지게에 쌀가마니를 지고 날라요
+  ```
+- What's New (English):
+  ```
+  - Planes no longer disappear behind a neighbouring airport
+  - Cars and people on the street no longer slip behind traffic lights or each other the wrong way
+  - Workers at the discovery buildings carry real goods, like baskets of fish and sheaves of millet
+  - The river port porter carries rice sacks on a wooden A-frame
+  ```

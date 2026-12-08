@@ -93,7 +93,7 @@ cd android
 결과 파일: `android/app/build/outputs/bundle/release/app-release.aab`
 (Android Studio에서 하려면 `npm run android` → **Build → Generate Signed App Bundle or APK → Android App Bundle → release**)
 
-☐ 버전: `android/app/build.gradle`의 `versionCode`(매 업로드마다 +1)와 `versionName`. 지금 `versionCode 17`, `versionName "1.1.7"` (iOS 1.1.7과 같은 내용).
+☐ 버전: `android/app/build.gradle`의 `versionCode`(매 업로드마다 +1)와 `versionName`. 지금 `versionCode 18`, `versionName "1.1.8"` (iOS 1.1.8과 같은 내용).
 
 ## 4. 내 폰에서 먼저 실행
 
@@ -270,4 +270,23 @@ Play Console → 프로덕션 → 새 버전 만들기 → `app-release.aab` 업
   - Jar terrace and bird poles redrawn
   - Planes land behind the buildings in front of the airport
   - Fixed a rare freeze
+  ```
+
+### 1.1.8 (versionCode 18) 출시 노트
+Play Console → 프로덕션 → 새 버전 만들기 → `app-release.aab` 업로드 → 아래를 언어별로 붙여 넣기 (각 500자 이하).
+스토어 스크린샷은 `store/screenshots/google play/`에 있어요 (이미 교체했으면 그대로).
+
+- 한국어 (ko-KR):
+  ```
+  - 공항을 나란히 지었을 때 비행기가 옆 공항 건물에 가려지던 문제를 고쳤어요
+  - 신호등이나 길 위의 차와 사람이 앞뒤가 뒤바뀌어 가려지던 문제를 고쳤어요
+  - 물고기 덕장, 조 밭 같은 발견 건물의 일꾼들이 생선 광주리, 조 다발처럼 실제 짐을 날라요
+  - 포구 짐꾼이 지게에 쌀가마니를 지고 날라요
+  ```
+- 영어 (en-US):
+  ```
+  - Planes no longer disappear behind a neighbouring airport
+  - Cars and people on the street no longer slip behind traffic lights or each other the wrong way
+  - Workers at the discovery buildings carry real goods, like baskets of fish and sheaves of millet
+  - The river port porter carries rice sacks on a wooden A-frame
   ```
