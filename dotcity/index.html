@@ -6678,6 +6678,23 @@ function discGround(i){const w=W,a=w.anchor[i]>=0?w.anchor[i]:i,dx=i%N-a%N,dy=(i
   return SP.discG[key]=G((u,v,x,y)=>{const U=u+dx,V=v+dy,edge=U<.09||V<.09||U>1.91||V>1.91,corner=(U<.2||U>1.8)&&(V<.2||V>1.8),h=hash(x+dx*40,y+dy*40,9);
     if(corner&&edge)return col(h<.5?'#f2c84a':'#d8a830');if(edge)return col(h<.3?'#9a948a':'#b4aea2');
     return st?col((((x+2*y)>>2)+((2*y-x)>>2))&1?'#c8beaa':'#bab09a',h<.1?-.05:0):col(Math.hypot(U-1,V-1)<.6?'#c8a878':'#b8946a',h<.12?-.06:h>.9?.04:0);});}
+// what a worker at a discovery building carries, drawn as the thing itself: a pot or a basket of fish or a stack of paper or books on
+// the head, a millet sheaf, bronze ingots, a rice sack or a cart wheel over the shoulder, a celadon vase held in the arms. (x,y) are the
+// feet; s is the side the walker faces (+1 right, -1 left).
+function discCarry(P,x,y,L,d,cl){const s=d===0||d===1?1:-1,away=d>=2;
+  if(L===13){P(x-2,y-13,cl,5,2);P(x-2,y-13,'#e8a878',1,2);P(x+2,y-13,'#9a5432',1,2);P(x-1,y-14,'#b8683e',3,1);P(x-1,y-15,'#7a3e22',3,1);P(x-1,y-11,'#9a5432',3,1);return;}   // a pot on the head
+  if(L===15){P(x-3,y-12,'#7a5a34',7,2);for(let k=0;k<7;k+=2)P(x-3+k,y-12,'#9a7448');P(x-3,y-12,'#9a7448');                                    // a basket of fish on the head
+    for(const fx of[-2,0,2]){P(x+fx,y-13,'#c8d4dc');P(x+fx-1,y-14,'#a8b4c0');P(x+fx+1,y-14,'#a8b4c0');}return;}
+  if(L===16){for(let k=0;k<9;k++){const px=x+s*(2-k*.55),py=y-4-k;P(px,py,'#8a9a3a');P(px+s,py,'#6a7a30');}P(x+s*.5,y-7,'#8a6a3e',2,1);   // a sheaf of millet over the shoulder,
+    for(let k=0;k<4;k++){const px=x-s*(3+k*.7),py=y-13+k;P(px,py,'#e0b840',2,1);P(px-s,py+1,'#c89a2a');}return;}                                 // the heads nodding behind
+  if(L===17){P(x+s*1-1,y-12,'#b8823a',4,1);P(x+s*1-1,y-11,'#8a5a22',4,1);P(x+s*1,y-14,'#d8a050',4,1);P(x+s*1,y-13,'#9a6a2a',4,1);return;}     // two bronze ingots on the shoulder
+  if(L===18){const cx=x+s*5,cy=y-7;for(const[dx,dy]of[[-1,-3],[0,-3],[1,-3],[-2,-2],[2,-2],[-3,-1],[3,-1],[-3,0],[3,0],[-3,1],[3,1],[-2,2],[2,2],[-1,3],[0,3],[1,3]])P(cx+dx,cy+dy,dy<0?'#8a6238':'#5a3a22');   // a cart wheel carried at the side:
+    P(cx-2,cy,'#9a7448',5,1);P(cx,cy-2,'#9a7448',1,5);P(cx,cy,'#3a2414');P(cx-s*3,cy-1,'#c9b896');return;}                                   // rim, spokes, hub and the hand on it
+  if(L===19){P(x+s-2,y-13,cl,5,3);P(x+s-3,y-12,cl,7,1);P(x+s-2,y-13,'#f0e4c0',2,1);P(x+s,y-13,'#8a7a50',1,3);P(x+s-3,y-11,'#a8987a',7,1);return;}   // a straw rice sack on the shoulder
+  if(L===21){for(let k=0;k<3;k++)P(x-3,y-11-k,k%2?'#d8d2c4':cl,7,1);P(x-3,y-14,'#ffffff',7,1);return;}                                         // a stack of paper on the head
+  if(L===22){const vx=away?x-s:x+s*3;P(vx-1,y-9,'#5a9a80',3,1);P(vx-2,y-8,cl,5,3);P(vx-2,y-8,'#a8dcc4',1,2);P(vx-1,y-5,'#5a9a80',3,1);P(vx,y-11,'#5a9a80',1,2);P(vx-1,y-12,cl,3,1);return;}   // a celadon vase in the arms
+  if(L===23){for(let k=0;k<3;k++){P(x-3+(k&1),y-12-k*1.5,cl,6,1);P(x-3+(k&1),y-11-k*1.5,'#e8e2d0',6,1);P(x-3+(k&1),y-12-k*1.5,'#c8a040');}return;}   // bound books on the head
+  P(x-2,y-14,cl,5,3);}
 // draw the complex: the building, its fire glow and flame, people at work in the front yard, the banner and the twinkles
 function drawDisc(c,a,asx,asy){const S=discSprites(),L=W.level[a],sp=S[L];if(!sp)return;const t=now/1000,P=(x,y,cl,w=1,h=1)=>{c.fillStyle=cl[0]==='#'?nightCss(cl,nightF*.8):cl;c.fillRect(Math.round(x),Math.round(y),w,h);};
   drawSpr(c,sp,asx,asy);emit(sp,asx,asy);const D=sp.disc;
@@ -6691,7 +6708,7 @@ function drawDisc(c,a,asx,asy){const S=discSprites(),L=W.level[a],sp=S[L];if(!sp
     const x=asx+(u-v)*16,y=asy+(u+v)*8,f=p.set[d];if(p.act==='hammer'||p.act==='hoe'||p.act==='scoop'||p.act==='stoke'||p.act==='shape'||p.act==='drum')bob=((t*3+u)|0)%2;
     drawSpr(c,step&&f.alt?f.alt:f,x,y);
     if(p.hat||(p.act==='stand'&&p.hat)){P(x-4,y-11,'#1a1a1e',9,1);P(x-1,y-13,'#1a1a1e',3,2);}
-    if(p.carry&&p.act==='walk')P(x-2,y-14,p.carry,5,3);
+    if(p.carry&&p.act==='walk')discCarry(P,x,y,L,d,p.carry);
     if(p.spear){P(x+4,y-16,'#6a4428',1,15);P(x+4,y-18,'#8a8a90',1,2);}
     const side=d===0||d===1?1:-1;
     if(p.act==='hammer'){P(x+side*4,y-10+bob*3,'#4a3020',1,4);P(x+side*4-1,y-11+bob*3,'#8a8a90',3,2);if(!bob)for(let k=0;k<4;k++)P(x+side*(6+hash(k,(t*8)|0,2)*5),y-3-hash(k,(t*8)|0,3)*5,k%2?'#ffd060':'#ff8a2a');}
