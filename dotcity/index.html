@@ -8004,6 +8004,13 @@ function portAnim(c,ax,ay,a){const e=Math.min(5,W.te[a]),base=SP.port2[e];if(!ba
   {const[x,y]=LT(.6,.22);drawPerson(c,{body:'#c9b896',pants:'#6a5236',pose:((t*.6)%1)<.3?'sit2':'sit',seed:sd},x-4,y+5,1);}
   const q=(t*.07)%1,go=q<.5,s=go?q/.5:(1-q)/.5,[x0,y0]=LT(.86,.82),[x1,y1]=LT(.2,.72),x=x0+(x1-x0)*s,y=y0+(y1-y0)*s;
   drawPerson(c,{body:'#a37b4c',pants:'#5a4a3a',pose:go?'carry':'stand',item:base.pfx?'#7a4a2a':'#c9d2dc',seed:sd+5},x,y,go?(x1<x0):(x0<x1));}
+// the 포구 porter's 지게 (A-frame carrier) on his back, a straw rice sack lashed to it when he is loaded. Facing the viewer the frame is
+// behind him (drawn before his figure, so only the uprights and the load show past his shoulders); facing away it is drawn over his back.
+function jige(c,x,y,load){const nt=nightF*.8,P=(px,py,w,h,cl)=>{c.fillStyle=nightCss(cl,nt);c.fillRect(px,py,w,h);};
+  P(x-3,y-13,1,10,'#6a4428');P(x+3,y-13,1,10,'#7a5232');P(x-3,y-14,1,1,'#9a7448');P(x+3,y-14,1,1,'#9a7448');   // the two uprights, their tips just over the shoulders
+  P(x-2,y-10,5,1,'#8a6238');P(x-2,y-5,5,1,'#6a4428');                                                            // cross bars
+  if(load){P(x-3,y-16,7,5,'#c9a86a');P(x-2,y-17,5,1,'#d8bc80');P(x-3,y-12,7,1,'#a8884e');P(x-1,y-17,1,6,'#8a6a3e');P(x+1,y-17,1,6,'#8a6a3e');P(x-3,y-14,7,1,'#8a6a3e');}   // the sack, roped on
+}   // the sack, roped
 // which of the water corner's two edges the 포구 jetty runs out from (0: the turned u edge, 1: the v edge), so it always reaches the river
 function harborPick(a){const x=a%N,y=a/N|0,r=portRot(a),wet=(i,j)=>inb(i,j)&&W.terrain[idx(i,j)]===1?1:0,
     U=r<2?wet(x+2,y)+wet(x+2,y+1):wet(x-1,y)+wet(x-1,y+1),V=r===0||r===3?wet(x,y+2)+wet(x+1,y+2):wet(x,y-1)+wet(x+1,y-1);return r*2+(V>U?1:0);}
@@ -8014,8 +8021,8 @@ function harborAnim(c,ax,ay,a){if(!(clockT>=6.5&&clockT<19))return;const h=harbo
     S=([px,py])=>[ax+sp.ox+px,ay+sp.oy+py],sd=(hash(a%N,a/N|0,86)*90)|0,ga=c.globalAlpha,L=[],[,wy]=S(m.wh);
   {const[x,y]=S(m.boat);drawPerson(c,{body:'#d8ccb0',pants:'#6a5a44',pose:((t*.4)%1)<.25?'sit2':'sit',seed:sd+3},x,y+2,1);}
   {const[x,y]=S(m.gate);L.push([y,()=>drawPerson(c,{body:'#3a4a6a',pants:'#e8e2d4',pose:((t/6)%1)<.15?'call':'stand',seed:sd+1,hat:'#2a2420'},x,y,1)]);}
-  // the porter walks the yard along its grid lines (taking the corner that keeps him clear of the warehouse), with a sack on his
-  // shoulder on the way up, stooping to set it down at the door and to pick up the next one at the jetty
+  // the porter walks the yard along its grid lines (taking the corner that keeps him clear of the warehouse), with a rice sack on his
+  // 지게 (A-frame carrier) on the way up, stooping to set it down at the door and to pick up the next one at the jetty
   const[x0,y0]=S(m.pier),[x1,y1]=S(m.door),dx=x1-x0,dy=y1-y0,ka=(dx/2+dy)/2,kb=(dy-dx/2)/2,cA=[x0+2*ka,y0+ka],cB=[x0-2*kb,y0+kb],[wxs,wys]=S([m.wh[0],m.wh[1]-6]),far=([px,py])=>Math.hypot(px-wxs,(py-wys)*2),C=far(cA)>=far(cB)?cA:cB,
     l1=Math.hypot(C[0]-x0,C[1]-y0),l2=Math.hypot(x1-C[0],y1-C[1]),wt=(l1+l2)/9,P2=wt*2+3,q=(t%P2),G=SP.walker('#e8dec2','#5a4a3a'),
     dirOf=(vx,vy)=>vy>=0?(vx>=0?0:1):(vx<0?2:3),at=s=>{const d=s*(l1+l2);if(d<=l1){const f=l1?d/l1:1;return[x0+(C[0]-x0)*f,y0+(C[1]-y0)*f,dirOf(C[0]-x0,C[1]-y0)];}
@@ -8026,8 +8033,9 @@ function harborAnim(c,ax,ay,a){if(!(clockT>=6.5&&clockT<19))return;const h=harbo
     else if(q<3+wt){[x,y]=[x1,y1];bend=q-1.5-wt>.4&&q-1.5-wt<1.1;load=q-1.5-wt<.8;}           // setting it down at the door
     else{const r=at(1-(q-3-wt)/wt);[x,y]=r;fr=(r[2]+2)%4;load=0;}                            // and back down for the next
     x=Math.round(x);y=Math.round(y);const step=((t*4)|0)%2;
-    L.push([y,()=>{if(fr!=null)drawSpr(c,step&&G[fr].alt?G[fr].alt:G[fr],x,y);else drawPerson(c,{body:'#e8dec2',pants:'#5a4a3a',pose:bend?'bend':'stand',seed:12,hair:'#2a1d14'},x,y,x1<x0);   /* the same hair and skin as his walking figure */
-      if(load&&!bend){const nt=nightF*.8,bx=x-2,by=y-(fr!=null?12:13);c.fillStyle=nightCss('#c9a86a',nt);c.fillRect(bx,by,5,2);c.fillStyle=nightCss('#8a6a3e',nt);c.fillRect(bx,by+2,5,1);c.fillRect(bx+2,by,1,2);}}]);}
+    L.push([y,()=>{const away=fr!=null&&fr>=2,ld=load&&!bend;if(!away)jige(c,x,y,ld);   /* the 지게 on his back: behind him facing us, over his back facing away */
+      if(fr!=null)drawSpr(c,step&&G[fr].alt?G[fr].alt:G[fr],x,y);else drawPerson(c,{body:'#e8dec2',pants:'#5a4a3a',pose:bend?'bend':'stand',seed:12,hair:'#2a1d14'},x,y,x1<x0);   /* the same hair and skin as his walking figure */
+      if(away)jige(c,x,y,ld);}]);}
   L.push([wy,()=>drawSpr(c,SP.harborWH8[h],ax,ay)]);L.sort((p,q)=>p[0]-q[0]);for(const[,f]of L)f();
   c.globalAlpha=ga;}
 // the well at work by day: a woman winds the windlass, the bucket comes up out of the water and goes down again; another villager
