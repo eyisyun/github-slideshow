@@ -7288,8 +7288,8 @@ function scoutFx(c){
   for(const m of e.marks){const x=m.i%N,y=m.i/N|0,bx=(x-y)*16-X0,by=(x+y)*8-Y0+objTop(m.i)-2,a=1-(now-m.t)/900;c.globalAlpha=a;c.fillStyle='#ff3a3a';
     c.fillRect(bx-3,by,2,1);c.fillRect(bx+2,by,2,1);c.fillRect(bx-3,by-4,2,1);c.fillRect(bx+2,by-4,2,1);c.fillRect(bx-3,by-3,1,2);c.fillRect(bx+3,by-3,1,2);c.fillRect(bx,by-2,1,1);}
   c.globalAlpha=1;}
-// finishing pass over the whole town view, by night and by day. Night: the town sinks into a cool blue while its lit windows, lamps
-// and neon bloom softly (the bright pixels, shrunk, blurred and added back). Day: colours a touch richer, and big soft cloud shadows
+// finishing pass over the whole town view, by night and by day. Night: lit windows, lamps and neon bloom softly (the bright, strongly
+// coloured pixels, shrunk, blurred and added back; white snow and pale walls are left out). Day: colours a touch richer, and big soft cloud shadows
 // drift over the town, fixed to the ground so they slide with the map. Dusk and dawn keep their own tint. The bloom and the richer
 // day colours are the costly parts: on a device where the pass takes too long they switch themselves off, and the rest stays.
 const FX={bloom:true,rich:true,ema:0,n:0};let fxA=null,fxB=null;
@@ -7298,16 +7298,18 @@ function postFx(c,lw,lh){const cv=c.canvas,W2=cv.width,H2=cv.height,t=now/1000,d
   const bloom=FX.bloom&&bl>.05;
   if(bloom){const sw=Math.max(1,W2>>2),sh=Math.max(1,H2>>2);if(!fxA){fxA=document.createElement('canvas');fxB=document.createElement('canvas');}
     if(fxA.width!==sw||fxA.height!==sh){fxA.width=fxB.width=sw;fxA.height=fxB.height=sh;}
-    const a=fxA.getContext('2d');a.clearRect(0,0,sw,sh);a.imageSmoothingEnabled=true;a.filter='brightness(.75) contrast(5) saturate(1.8)';a.drawImage(cv,0,0,sw,sh);a.filter='none';
+    const a=fxA.getContext('2d',{willReadFrequently:true});a.clearRect(0,0,sw,sh);a.imageSmoothingEnabled=true;a.drawImage(cv,0,0,sw,sh);
+    // keep only what gives off light: bright and strongly coloured (lit windows, lamps, neon), never white snow, pale walls or roads
+    const id=a.getImageData(0,0,sw,sh),d=id.data;for(let q=0;q<d.length;q+=4){const r=d[q],g=d[q+1],bb=d[q+2],mx=Math.max(r,g,bb),mn=Math.min(r,g,bb);
+      if(mx<160||(mx-mn)<mx*.3){d[q]=d[q+1]=d[q+2]=0;}else{const k=Math.min(1,(mx-160)/50);d[q]*=k;d[q+1]*=k;d[q+2]*=k;}}a.putImageData(id,0,0);
     const b=fxB.getContext('2d');b.clearRect(0,0,sw,sh);b.filter='blur(4px)';b.drawImage(fxA,0,0);b.filter='none';}
-  if(bl>.02){c.globalCompositeOperation='multiply';c.fillStyle=`rgba(120,135,205,${.55*bl})`;c.fillRect(0,0,W2,H2);}   // the night, deeper and cooler
   if(day>.3){if(FX.rich){c.globalCompositeOperation='copy';c.filter=`saturate(${1+.18*day}) contrast(${1+.06*day})`;c.drawImage(cv,0,0);c.filter='none';}   // the day, a touch richer
     c.globalCompositeOperation='multiply';const s=HD,P=1000;                                                                                  // cloud shadows
     for(let k=0;k<6;k++){const wx=((k*397+t*6)%P+P)%P,wy=(k*263)%P,ox=((wx-X0)%P+P)%P-260,oy=((wy-Y0)%P+P)%P-260;
       for(let gx=ox;gx<lw+260;gx+=P)for(let gy=oy;gy<lh+260;gy+=P){const r=120+(k%3)*50,g=c.createRadialGradient(gx*s,gy*s,0,gx*s,gy*s,r*s),d=.24*day;
         g.addColorStop(0,`rgba(120,130,160,${d})`);g.addColorStop(.55,`rgba(120,130,160,${d*.7})`);g.addColorStop(1,'rgba(120,130,160,0)');c.fillStyle=g;
         c.save();c.translate(gx*s,gy*s);c.scale(1.7,.85);c.translate(-gx*s,-gy*s);c.fillRect((gx-r)*s,(gy-r)*s,2*r*s,2*r*s);c.restore();}}}
-  if(bloom){c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;c.globalAlpha=.8*bl;c.drawImage(fxB,0,0,W2,H2);c.globalAlpha=.3*bl;c.drawImage(fxA,0,0,W2,H2);c.imageSmoothingEnabled=false;}
+  if(bloom){c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;c.globalAlpha=bl;c.drawImage(fxB,0,0,W2,H2);c.globalAlpha=.5*bl;c.drawImage(fxB,0,0,W2,H2);c.imageSmoothingEnabled=false;}
   c.restore();if(FX.bloom||FX.rich){const ms=performance.now()-t0;FX.ema=FX.ema?FX.ema*.95+ms*.05:ms;if(++FX.n>90&&FX.ema>6){FX.bloom=false;FX.rich=false;}}}
 function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.ev.fest.done&&W.ev.fest.k==='lantern');
   const c=wctx,s=cam.s,lw=Math.ceil(view.width/s)+2,lh=Math.ceil(view.height/s)+2;
