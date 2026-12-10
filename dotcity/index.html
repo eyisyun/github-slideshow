@@ -7288,6 +7288,27 @@ function scoutFx(c){
   for(const m of e.marks){const x=m.i%N,y=m.i/N|0,bx=(x-y)*16-X0,by=(x+y)*8-Y0+objTop(m.i)-2,a=1-(now-m.t)/900;c.globalAlpha=a;c.fillStyle='#ff3a3a';
     c.fillRect(bx-3,by,2,1);c.fillRect(bx+2,by,2,1);c.fillRect(bx-3,by-4,2,1);c.fillRect(bx+2,by-4,2,1);c.fillRect(bx-3,by-3,1,2);c.fillRect(bx+3,by-3,1,2);c.fillRect(bx,by-2,1,1);}
   c.globalAlpha=1;}
+// finishing pass over the whole town view, by night and by day. Night: the town sinks into a cool blue while its lit windows, lamps
+// and neon bloom softly (the bright pixels, shrunk, blurred and added back). Day: colours a touch richer, and big soft cloud shadows
+// drift over the town, fixed to the ground so they slide with the map. Dusk and dawn keep their own tint. The bloom and the richer
+// day colours are the costly parts: on a device where the pass takes too long they switch themselves off, and the rest stays.
+const FX={bloom:true,rich:true,ema:0,n:0};let fxA=null,fxB=null;
+function postFx(c,lw,lh){const cv=c.canvas,W2=cv.width,H2=cv.height,t=now/1000,day=(1-nightF)*(1-Math.min(1,duskF*1.5)),bl=nightF*(1-Math.min(1,duskF*1.5)),t0=performance.now();
+  c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
+  const bloom=FX.bloom&&bl>.05;
+  if(bloom){const sw=Math.max(1,W2>>2),sh=Math.max(1,H2>>2);if(!fxA){fxA=document.createElement('canvas');fxB=document.createElement('canvas');}
+    if(fxA.width!==sw||fxA.height!==sh){fxA.width=fxB.width=sw;fxA.height=fxB.height=sh;}
+    const a=fxA.getContext('2d');a.clearRect(0,0,sw,sh);a.imageSmoothingEnabled=true;a.filter='brightness(.75) contrast(5) saturate(1.8)';a.drawImage(cv,0,0,sw,sh);a.filter='none';
+    const b=fxB.getContext('2d');b.clearRect(0,0,sw,sh);b.filter='blur(4px)';b.drawImage(fxA,0,0);b.filter='none';}
+  if(bl>.02){c.globalCompositeOperation='multiply';c.fillStyle=`rgba(120,135,205,${.55*bl})`;c.fillRect(0,0,W2,H2);}   // the night, deeper and cooler
+  if(day>.3){if(FX.rich){c.globalCompositeOperation='copy';c.filter=`saturate(${1+.18*day}) contrast(${1+.06*day})`;c.drawImage(cv,0,0);c.filter='none';}   // the day, a touch richer
+    c.globalCompositeOperation='multiply';const s=HD,P=1000;                                                                                  // cloud shadows
+    for(let k=0;k<6;k++){const wx=((k*397+t*6)%P+P)%P,wy=(k*263)%P,ox=((wx-X0)%P+P)%P-260,oy=((wy-Y0)%P+P)%P-260;
+      for(let gx=ox;gx<lw+260;gx+=P)for(let gy=oy;gy<lh+260;gy+=P){const r=120+(k%3)*50,g=c.createRadialGradient(gx*s,gy*s,0,gx*s,gy*s,r*s),d=.24*day;
+        g.addColorStop(0,`rgba(120,130,160,${d})`);g.addColorStop(.55,`rgba(120,130,160,${d*.7})`);g.addColorStop(1,'rgba(120,130,160,0)');c.fillStyle=g;
+        c.save();c.translate(gx*s,gy*s);c.scale(1.7,.85);c.translate(-gx*s,-gy*s);c.fillRect((gx-r)*s,(gy-r)*s,2*r*s,2*r*s);c.restore();}}}
+  if(bloom){c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;c.globalAlpha=.8*bl;c.drawImage(fxB,0,0,W2,H2);c.globalAlpha=.3*bl;c.drawImage(fxA,0,0,W2,H2);c.imageSmoothingEnabled=false;}
+  c.restore();if(FX.bloom||FX.rich){const ms=performance.now()-t0;FX.ema=FX.ema?FX.ema*.95+ms*.05:ms;if(++FX.n>90&&FX.ema>6){FX.bloom=false;FX.rich=false;}}}
 function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.ev.fest.done&&W.ev.fest.k==='lantern');
   const c=wctx,s=cam.s,lw=Math.ceil(view.width/s)+2,lh=Math.ceil(view.height/s)+2;
   HD=s>=2&&!hdOff?2:1;if(wc.width!==lw*HD||wc.height!==lh*HD){wc.width=lw*HD;wc.height=lh*HD;}
@@ -7432,6 +7453,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
     for(let r=0;r<7;r++){row(r-6,-4,9,'#1a1404');}for(let r=0;r<5;r++)row(r-5,-3,7,fc);
     for(let r=0;r<6;r++){const w=11-2*r;row(r+1,-Math.floor(w/2),w,'#1a1404');if(w>2)row(r+1,-Math.floor(w/2)+1,w-2,fc);}
     c.fillStyle='#ffffff';c.fillRect(bx-2,by-4,2,2);}
+  postFx(c,lw,lh);
   if(duskF>.01){c.globalCompositeOperation='source-atop';c.fillStyle=`rgba(255,128,70,${.16*duskF})`;c.fillRect(0,0,lw,lh);c.globalCompositeOperation='source-over';}
   {const vo=(.62+.38*nightF).toFixed(2);if(vig.dataset.o!==vo){vig.dataset.o=vo;vig.style.opacity=vo;}}   // soft vignette (a CSS layer, free to draw)
   vctx.imageSmoothingEnabled=false;vctx.clearRect(0,0,view.width,view.height);const shk=shakeT>0?Math.min(1,shakeT)*3*DPR:0,shx=shk?Math.round((Math.random()-.5)*2*shk):0,shy=shk?Math.round((Math.random()-.5)*shk):0;   // earthquake
