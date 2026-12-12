@@ -4840,7 +4840,8 @@ let HD=1,hdOff=/Android/i.test(navigator.userAgent),hdEma=0,hdN=0,rEma=0,rN=0,sl
 // a slow device (drawing a frame takes long) falls back to 1 px per world px for the rest of the session; the 2x sprites are then
 // drawn scaled down, so nothing breaks
 function hdCost(ms){if(hdOff||HD<2)return;hdEma=hdEma?hdEma*.95+ms*.05:ms;if(++hdN>90&&hdEma>13){hdOff=true;}}
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);view.width=Math.round(innerWidth*DPR);view.height=Math.round(innerHeight*DPR);}
+const IS_ANDROID=/Android/i.test(navigator.userAgent);
+function resize(){DPR=Math.min(IS_ANDROID?1:2,window.devicePixelRatio||1);   /* Android draws the view at 1 canvas px per CSS px (the pixel art stays sharp, the canvas has a half to a quarter of the pixels) */view.width=Math.round(innerWidth*DPR);view.height=Math.round(innerHeight*DPR);}
 function toWorld(px,py){return[(px*DPR-view.width/2)/cam.s+cam.x,(py*DPR-view.height/2)/cam.s+cam.y];}
 function toGrid(px,py){const[wx,wy]=toWorld(px,py);return[Math.floor((wy/8+wx/16)/2),Math.floor((wy/8-wx/16)/2)];}
 function clampCam(){cam.x=clamp(cam.x,-N*16,N*16);cam.y=clamp(cam.y,0,N*16);}
@@ -5538,7 +5539,7 @@ function musicTick(){if(!AC||!W)return;try{wxAmbience();}catch(e){}const want=SN
   const tgt=want?SND.vol*.62*(1-.2*nightF):0;mBus.gain.setTargetAtTime(tgt,AC.currentTime,want?.8:.25);mLP.frequency.setTargetAtTime(2200+4400*(1-nightF),AC.currentTime,1);
   if(!want){mNext=0;return;}
   if(mNext<AC.currentTime)mNext=AC.currentTime+.08;
-  scheduleMusic(AC.currentTime+.35);}
+  scheduleMusic(AC.currentTime+(IS_ANDROID?1.5:.35));}   /* Android: notes booked further ahead, so a slow frame does not leave a gap in the music */
 // swung 8th-note sequencer over the 16-bar tune, played twice (vibes, then Rhodes with a soft vibes octave)
 function scheduleMusic(until){const e8=60/LJ.bpm/2*(1+.08*nightF),night=nightF>.5;
   while(mNext<until){const bar=Math.floor(mStep/8)%32,e=mStep%8,form=bar%16,pass=bar>=16,[root,voic]=LJ_CH[LJ_FORM[form]],[nroot,nvoic]=LJ_CH[LJ_FORM[(form+1)%16]],
