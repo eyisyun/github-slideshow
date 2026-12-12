@@ -5077,17 +5077,17 @@ function xmasDeco(c,sp,X,Y,i){if(xmT!==now){xmT=now;xmOK=xmasOn()||!!(W.ev&&W.ev
   const e=Math.min(5,W.te[i]),nt=nightF,pal=XM_PAL[e],ox=X+sp.ox,oy=Y+sp.oy,P=g.pts,mode=(hash(i,3,62)*4)|0,t=now/1000,ga=c.globalAlpha;
   const px=(x,y,col,a)=>{c.globalAlpha=ga*a;c.fillStyle=col;c.fillRect(Math.round(ox+x),Math.round(oy+y),1,1);};
   // the wire / garland itself: it never changes, so it is drawn once per house sprite and era and laid down in one go
-  {let wm=XM_WIRE.get(sp);if(!wm)XM_WIRE.set(sp,wm={});let wc2=wm[e];
+  let wm=XM_WIRE.get(sp);if(!wm)XM_WIRE.set(sp,wm={});let wc2=wm[e];{
     if(!wc2){wc2=document.createElement('canvas');wc2.width=sp.w;wc2.height=sp.h;const g2=wc2.getContext('2d');
       for(let n=1;n<P.length;n++){const[x0,y0]=P[n-1],[x1,y1]=P[n],st=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)));
         for(let s=1;s<st;s++){const x=x0+(x1-x0)*s/st,y=y0+(y1-y0)*s/st;g2.globalAlpha=e<2?.95:.75;g2.fillStyle=e<2?((s+n)%2?'#2f6a3a':'#3f8a48'):(e===5?'#3a3a5a':'#22301e');g2.fillRect(Math.round(x),Math.round(y),1,1);}}
       wm[e]=wc2;}
-    c.globalAlpha=ga;c.drawImage(wc2,ox,oy);}
+    }
   // the bulbs: drawn into a small layer per house sprite, era, blink pattern and blink step (and a dark or lit sky), then laid down
   // in one go, the glows added on top. Neighbouring houses with the same sprite get one of three bulb variants.
   {const ph=e===5?(t*6|0)%pal.length:mode===0?(t*3|0)%pal.length:mode===1?(t*2|0)%4:mode===2?(t*1.5|0)%2:0,fl=e<2?(t*4|0)%4:0,nq=nt>.1?(nt>.6?2:1):0,iv=hash(i,9,66)*3|0,
     key=e+'|'+mode+'|'+ph+'|'+fl+'|'+nq+'|'+iv;let bm=XM_BULB.get(sp);if(!bm)XM_BULB.set(sp,bm=new Map());let L2=bm.get(key);
-    if(!L2){if(bm.size>48)bm.clear();L2=xmBulbs(sp,P,e,pal,mode,ph,fl,nq,iv);bm.set(key,L2);}
+    if(!L2){if(bm.size>48)bm.clear();L2=xmBulbs(sp,P,e,pal,mode,ph,fl,nq,iv);L2.base.getContext('2d').globalCompositeOperation='destination-over';L2.base.getContext('2d').drawImage(wc2,4,4);bm.set(key,L2);}   /* the wire goes under the bulbs in the same layer */
     c.globalAlpha=ga;c.drawImage(L2.base,ox-4,oy-4);if(L2.glow){c.globalCompositeOperation='lighter';c.drawImage(L2.glow,ox-4,oy-4);c.globalCompositeOperation='source-over';}}
   // a topper on the peak of some buildings
   if(hash(i,7,65)<.28&&g.hgt>8){const[x,y]=g.peak,lx=Math.round(ox+x),ly=Math.round(oy+y);c.globalAlpha=ga;
@@ -7055,12 +7055,19 @@ function drawSpr(c,sp,x,y){if(castSh&&shA>.01&&!sp.noSh){const sh=shadowOf(sp.lo
       if(sp.g===0&&!sp.still){const a=c.globalAlpha;c.globalAlpha=a*shA;c.drawImage(sh.c,x+sp.ox+sh.dx,y+sp.oy);c.globalAlpha=a;}   // moving things: inline
       else{const wx=x-swayDX+sp.ox+sh.dx+X0,wy=y+sp.oy+Y0;shRec.push(sh.c,wx,wy);shHash=(Math.imul(shHash,31)+(sp.id||(sp.id=++spIds))*977+wx*7+wy*13+sunB*131)|0;}}}
   const blit=bendDX?bent:sp.hd?(img,X,Y)=>c.drawImage(img,X,Y,sp.w,sp.h):(img,X,Y)=>c.drawImage(img,X,Y);if(bendDX)bentC=c,bentH=sp.h;
-  blit(sp.c,x+sp.ox,y+sp.oy);if(nightF>.01&&sp.n){const a=c.globalAlpha;c.globalAlpha=a*nightF;blit(litNow?sp.n:nightDark(sp),x+sp.ox,y+sp.oy);c.globalAlpha=a;}
+  if(!(nightF>.995&&sp.n&&nCovers(sp)))blit(sp.c,x+sp.ox,y+sp.oy);if(nightF>.01&&sp.n){const a=c.globalAlpha;c.globalAlpha=a*nightF;blit(litNow?sp.n:nightDark(sp),x+sp.ox,y+sp.oy);c.globalAlpha=a;}   /* deep in the night the night sprite hides the day one: skip drawing it */
   if(capA>.01&&(sp.g!==0||sp.still)&&!sp.hd){const cp=capOf(sp);if(cp){const a=c.globalAlpha;c.globalAlpha=a*capA;blit(cp,x+sp.ox,y+sp.oy);c.globalAlpha=a;}}}
+// does the night sprite cover every pixel of the day one (so at full night the day one need not be drawn under it)? checked once per sprite
+const nCov=new WeakMap();function nCovers(sp){let v=nCov.get(sp);if(v!==undefined)return v;v=false;
+  try{const w=sp.c.width,h=sp.c.height;if(sp.n.width===w&&sp.n.height===h){const a=sp.c.getContext('2d').getImageData(0,0,w,h).data,b=sp.n.getContext('2d').getImageData(0,0,w,h).data;v=true;for(let i=3;i<a.length;i+=4)if(a[i]>0&&b[i]<a[i]){v=false;break;}}}catch(e){}
+  nCov.set(sp,v);return v;}
 // trees bend in the wind instead of sliding: the whole crown leans by bendDX pixels, the top of the trunk by half of it, the base and roots stay put
 let bentC=null,bentH=0;
-function bent(img,X,Y){const h=bentH,w=img.width,a=Math.round(h*.72),b=Math.round(h*.82),half=Math.trunc(bendDX/2);   // crown | upper trunk | base
-  bentC.drawImage(img,0,0,w,a,X+bendDX,Y,w,a);bentC.drawImage(img,0,a,w,b-a,X+half,Y+a,w,b-a);bentC.drawImage(img,0,b,w,h-b,X,Y+b,w,h-b);}
+const bentCache=new WeakMap();
+function bent(img,X,Y){const h=bentH,w=img.width,key=bendDX+'|'+h;let m=bentCache.get(img);if(!m)bentCache.set(img,m=new Map());let cv=m.get(key);   // one image per tree sprite and lean,
+  if(!cv){const a=Math.round(h*.72),b=Math.round(h*.82),half=Math.trunc(bendDX/2);cv=document.createElement('canvas');cv.width=w+8;cv.height=h;const g=cv.getContext('2d');   // drawn once:
+    g.drawImage(img,0,0,w,a,4+bendDX,0,w,a);g.drawImage(img,0,a,w,b-a,4+half,a,w,b-a);g.drawImage(img,0,b,w,h-b,4,b,w,h-b);m.set(key,cv);}                     // crown | upper trunk | base
+  bentC.drawImage(cv,X-4,Y);}
 // Homes, shops and workshops switch their lights on one by one between 17:30 and 19:30 and off again through the night; some
 // stay up all night (offices, night shifts), some homes light up again before dawn. A dark building uses its night colours
 // without the lit windows (the day sprite tinted the way nightOf tints it).
@@ -7635,9 +7642,14 @@ function winLights(sp){if(sp._wl)return sp._wl;let d=null;try{const cv=sp.n;if(c
     let k='warm';if((mx-mn)/mx>.22){let h=mx===r?((g-b)/(mx-mn)+6)%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h*=60;k=h<18||h>=345?'red':h<42?'warm':h<70?'gold':h<165?'green':h<205?'cyan':h<275?'white':'pink';}
     else if(b>=r)k='white';return[e[1]/n,e[2]/n,k,Math.min(1,n/8)];});
   return sp._wl=out;}
-function winGlow(c,sp,x,y){const L=winLights(sp);if(!L.length)return;const ga=c.globalAlpha;c.globalCompositeOperation='lighter';
-  for(const[lx,ly,k,str]of L){c.globalAlpha=ga*nightF*(GLOW_SOFT?.19+.24*str:.26+.32*str);c.drawImage(glowTexOf(k),Math.round(x+sp.ox+lx)-12,Math.round(y+sp.oy+ly)-6,24,12);}
-  c.globalCompositeOperation='source-over';c.globalAlpha=ga;}
+// the glow round each lit window, gathered into one layer per sprite (built once) and added in one go
+const wgCache=new WeakMap();
+function winGlow(c,sp,x,y){const L=winLights(sp);if(!L.length)return;let g=wgCache.get(sp);
+  if(!g||g.soft!==GLOW_SOFT){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[lx,ly]of L){x0=Math.min(x0,lx-12);y0=Math.min(y0,ly-6);x1=Math.max(x1,lx+12);y1=Math.max(y1,ly+6);}
+    const cv=document.createElement('canvas');cv.width=Math.max(1,x1-x0);cv.height=Math.max(1,y1-y0);const gx=cv.getContext('2d');gx.globalCompositeOperation='lighter';
+    for(const[lx,ly,k,str]of L){gx.globalAlpha=GLOW_SOFT?.19+.24*str:.26+.32*str;gx.drawImage(glowTexOf(k),Math.round(lx)-12-x0,Math.round(ly)-6-y0,24,12);}
+    g={cv,x0,y0,soft:GLOW_SOFT};wgCache.set(sp,g);}
+  const ga=c.globalAlpha;c.globalCompositeOperation='lighter';c.globalAlpha=ga*nightF;c.drawImage(g.cv,Math.round(x+sp.ox)+g.x0,Math.round(y+sp.oy)+g.y0);c.globalCompositeOperation='source-over';c.globalAlpha=ga;}
 function drawGlows(c,sp,x,y){const ga=c.globalAlpha,ks=lightKinds(sp),base=y+8;c.globalCompositeOperation='lighter';
   sp.lights.forEach(([lx,ly],n)=>{const k=ks[n],X=x+sp.ox+lx,Y=y+sp.oy+ly,fl=k==='warm'?.9+.1*Math.sin(now/170+lx*1.3+ly*.7):1;
     const gt=glowTexOf(k),pt=glowTexOf(k,1);c.globalAlpha=ga*nightF*(GLOW_SOFT?.86:.95)*fl;c.drawImage(gt,X-(gt.width>>1),Y-(gt.height>>1));
