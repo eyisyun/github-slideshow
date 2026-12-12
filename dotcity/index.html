@@ -4835,7 +4835,8 @@ const wc=document.createElement('canvas'),wctx=wc.getContext('2d');
 let DPR=1;const cam={x:0,y:N*8,s:4};
 // the world is drawn into wc at HD canvas pixels per world pixel (2 once zoomed in), so the 2x-detail sprites (sp.hd) keep their detail;
 // everything else is drawn in world units through the scale and looks exactly as before
-let HD=1,hdOff=false,hdEma=0,hdN=0,rEma=0,rN=0,slowR=false,frN=0;   // slowR: drawing every other frame because the device is slow
+let HD=1,hdOff=/Android/i.test(navigator.userAgent),hdEma=0,hdN=0,rEma=0,rN=0,slowR=false,frN=0;   // slowR: drawing every other frame because the device is slow. Android starts
+// at 1 px per world px: its web views draw far slower than iOS, and the half-pixel smoothness is not worth four times the pixels there
 // a slow device (drawing a frame takes long) falls back to 1 px per world px for the rest of the session; the 2x sprites are then
 // drawn scaled down, so nothing breaks
 function hdCost(ms){if(hdOff||HD<2)return;hdEma=hdEma?hdEma*.95+ms*.05:ms;if(++hdN>90&&hdEma>13){hdOff=true;}}
