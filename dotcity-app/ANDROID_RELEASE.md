@@ -93,7 +93,7 @@ cd android
 결과 파일: `android/app/build/outputs/bundle/release/app-release.aab`
 (Android Studio에서 하려면 `npm run android` → **Build → Generate Signed App Bundle or APK → Android App Bundle → release**)
 
-☐ 버전: `android/app/build.gradle`의 `versionCode`(매 업로드마다 +1)와 `versionName`. 지금 `versionCode 18`, `versionName "1.1.8"` (iOS 1.1.8과 같은 내용).
+☐ 버전: `android/app/build.gradle`의 `versionCode`(매 업로드마다 +1)와 `versionName`. 지금 `versionCode 19`, `versionName "1.1.9"` (안드로이드 속도 개선 먼저, iOS는 다음에 맞춤).
 
 ## 4. 내 폰에서 먼저 실행
 
@@ -289,4 +289,21 @@ Play Console → 프로덕션 → 새 버전 만들기 → `app-release.aab` 업
   - Cars and people on the street no longer slip behind traffic lights or each other the wrong way
   - Workers at the discovery buildings carry real goods, like baskets of fish and sheaves of millet
   - The river port porter carries rice sacks on a wooden A-frame
+  ```
+
+### 1.1.9 (versionCode 19) 출시 노트
+안드로이드 속도 개선을 먼저 내보내는 버전. 빌드할 때 `DOT_TEST=1` 없이 `npm run sync`.
+Play Console → 프로덕션 → 새 버전 만들기 → `app-release.aab` 업로드 → 아래를 언어별로 붙여 넣기 (각 500자 이하).
+
+- 한국어 (ko-KR):
+  ```
+  - 안드로이드에서 게임이 버벅거리던 문제를 크게 개선했어요
+  - 밤에는 창문과 가로등 불빛이 은은하게 번지고, 낮에는 색이 더 선명해지고 구름 그림자가 지나가요
+  - 크리스마스 전구 장식이 더 가볍게 그려져요
+  ```
+- 영어 (en-US):
+  ```
+  - Much smoother play on Android
+  - At night, windows and street lamps glow softly; by day colours are richer and cloud shadows drift by
+  - Christmas lights are lighter to draw
   ```
