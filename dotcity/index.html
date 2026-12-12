@@ -4835,7 +4835,8 @@ const wc=document.createElement('canvas'),wctx=wc.getContext('2d');
 let DPR=1;const cam={x:0,y:N*8,s:4};
 // the world is drawn into wc at HD canvas pixels per world pixel (2 once zoomed in), so the 2x-detail sprites (sp.hd) keep their detail;
 // everything else is drawn in world units through the scale and looks exactly as before
-let HD=1,hdOff=false,hdEma=0,hdN=0;
+let HD=1,hdOff=/Android/i.test(navigator.userAgent),hdEma=0,hdN=0,rEma=0,rN=0,slowR=false,frN=0;   // slowR: drawing every other frame because the device is slow. Android starts
+// at 1 px per world px: its web views draw far slower than iOS, and the half-pixel smoothness is not worth four times the pixels there
 // a slow device (drawing a frame takes long) falls back to 1 px per world px for the rest of the session; the 2x sprites are then
 // drawn scaled down, so nothing breaks
 function hdCost(ms){if(hdOff||HD<2)return;hdEma=hdEma?hdEma*.95+ms*.05:ms;if(++hdN>90&&hdEma>13){hdOff=true;}}
@@ -5053,31 +5054,42 @@ function xmGeo(sp){let g=XM_GEO.get(sp);if(g!==undefined)return g;g=null;
   XM_GEO.set(sp,g);return g;}
 const XM_PAL=[['#d83a2a','#e8c860','#d83a2a','#f0f0e8'],['#d8402a','#e8b040','#c83a6a','#f0e0a0'],['#e8402e','#f0c040','#e8402e','#f0c040'],
   ['#ff4a4a','#5fe06a','#ffd84a','#5fa8ff','#ff9a3a'],['#fff2c8','#ffd870','#fff2c8','#ff6a5a','#fff2c8','#7ad8ff'],['#ff4a6a','#ffffff','#4aff9a','#ffffff','#ffd84a','#ffffff']];
-let xmT=-1,xmOK=false;
+let xmT=-1,xmOK=false;const XM_WIRE=new WeakMap(),XM_BULB=new WeakMap();
+// one bulb layer for xmasDeco: the old per-frame bulb loop, run once into a base canvas and a glow canvas (4 px margin for the glows)
+function xmBulbs(sp,P,e,pal,mode,ph,fl,nq,iv){const W2=sp.w+8,H2=sp.h+8,b=document.createElement('canvas');b.width=W2;b.height=H2;const c=b.getContext('2d');
+  let gl=null,g=null;const nt=nq===2?1:nq?.5:0;if(nt>.1){gl=document.createElement('canvas');gl.width=W2;gl.height=H2;g=gl.getContext('2d');}
+  const px=(x,y,col,a)=>{c.globalAlpha=a;c.fillStyle=col;c.fillRect(Math.round(4+x),Math.round(4+y),1,1);},glow=(col,a,x,y,w,h)=>{g.globalAlpha=a;g.fillStyle=col;g.fillRect(x,y,w,h);};
+  for(let n=0;n<P.length;n++){const[x,y,hook]=P[n];let k=n%pal.length,on=1;
+    if(mode===0)k=(n+ph)%pal.length;                                         // chase
+    else if(mode===1)on=hash(iv,n,ph)>.25?1:.35;                             // twinkle
+    else if(mode===2)on=((n+ph)%2)?1:.4;                                     // alternate
+    if(e===5)k=(n+ph)%pal.length;
+    const col=pal[k],X=Math.round(4+x),Y=Math.round(4+y);
+    if(e<2){px(x,y,n%3?'#2f6a3a':'#d83a2a',1);if(n%3===0)px(x+1,y,'#d83a2a',1);
+      if(hook){px(x,y+1,'#6a4a2a',1);px(x,y+2,'#ffb84a',1);if(g)glow('#ff9a3a',.3*nt*(.8+.2*Math.sin(fl*1.6+n)),X-1,Y+1,3,3);}continue;}
+    if(e===2&&hook&&n%8===0){const lx=X,ly=Y+1;c.globalAlpha=1;c.fillStyle='#e8c048';c.fillRect(lx,ly,1,1);c.fillStyle=nt>.1?'#ff6a4a':'#d8382a';c.fillRect(lx-1,ly+1,3,2);c.fillStyle='#ffd870';c.fillRect(lx,ly+1,1,1);c.fillStyle='#e8c048';c.fillRect(lx,ly+3,1,1);
+      if(g)glow('#ff7a4a',.2*nt,lx-2,ly,5,4);continue;}
+    px(x,y,col,on>.5?1:.6);if(e===5)px(x+1,y,col,.7);
+    if(e===4&&hook&&hash(iv,n,63)>.4){px(x,y+1,'#e8f6ff',.9);if(hash(iv,n,64)>.5)px(x,y+2,'#e8f6ff',.55);}   // icicle drops
+    if(g){glow(col,.42*nt*on,X-1,Y,3,1);glow(col,.42*nt*on,X,Y-1,1,3);glow(col,.1*nt*on,X-2,Y-2,5,5);}}
+  return{base:b,glow:gl};}
 function xmasDeco(c,sp,X,Y,i){if(xmT!==now){xmT=now;xmOK=xmasOn()||!!(W.ev&&W.ev.fest&&!W.ev.fest.done&&W.ev.fest.k==='xmas');}
   if(!xmOK||!sp||hash(i%N,i/N|0,61)>.86)return;const g=xmGeo(sp);if(!g)return;
   const e=Math.min(5,W.te[i]),nt=nightF,pal=XM_PAL[e],ox=X+sp.ox,oy=Y+sp.oy,P=g.pts,mode=(hash(i,3,62)*4)|0,t=now/1000,ga=c.globalAlpha;
   const px=(x,y,col,a)=>{c.globalAlpha=ga*a;c.fillStyle=col;c.fillRect(Math.round(ox+x),Math.round(oy+y),1,1);};
-  // the wire / garland itself
-  for(let n=1;n<P.length;n++){const[x0,y0]=P[n-1],[x1,y1]=P[n],st=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)));
-    for(let s=1;s<st;s++){const x=x0+(x1-x0)*s/st,y=y0+(y1-y0)*s/st;if(e<2)px(x,y,(s+n)%2?'#2f6a3a':'#3f8a48',.95);else px(x,y,e===5?'#3a3a5a':'#22301e',.75);}}
-  for(let n=0;n<P.length;n++){const[x,y,hook]=P[n];let k=n%pal.length,on=1;
-    if(mode===0)k=(n+(t*3|0))%pal.length;                                   // chase
-    else if(mode===1)on=hash(i,n,t*2|0)>.25?1:.35;                           // twinkle
-    else if(mode===2)on=((n+(t*1.5|0))%2)?1:.4;                              // alternate
-    if(e===5)k=(n+(t*6|0))%pal.length;
-    const col=pal[k];
-    if(e<2){   // evergreen garland: berries, and a little oil lamp at each hook
-      px(x,y,n%3?'#2f6a3a':'#d83a2a',1);if(n%3===0)px(x+1,y,'#d83a2a',1);
-      if(hook){px(x,y+1,'#6a4a2a',1);px(x,y+2,'#ffb84a',1);if(nt>.1){c.globalCompositeOperation='lighter';c.globalAlpha=ga*.3*nt*(.8+.2*Math.sin(t*9+n));c.fillStyle='#ff9a3a';c.fillRect(Math.round(ox+x)-1,Math.round(oy+y)+1,3,3);c.globalCompositeOperation='source-over';}}
-      continue;}
-    if(e===2&&hook&&n%8===0){   // paper lantern: gold cap, red body, tassel
-      const lx=Math.round(ox+x),ly=Math.round(oy+y)+1;c.globalAlpha=ga;c.fillStyle='#e8c048';c.fillRect(lx,ly,1,1);c.fillStyle=nt>.1?'#ff6a4a':'#d8382a';c.fillRect(lx-1,ly+1,3,2);c.fillStyle='#ffd870';c.fillRect(lx,ly+1,1,1);c.fillStyle='#e8c048';c.fillRect(lx,ly+3,1,1);
-      if(nt>.1){c.globalCompositeOperation='lighter';c.globalAlpha=ga*.2*nt;c.fillStyle='#ff7a4a';c.fillRect(lx-2,ly,5,4);c.globalCompositeOperation='source-over';}continue;}
-    px(x,y,col,on>.5?1:.6);if(e===5)px(x+1,y,col,.7);
-    if(e===4&&hook&&hash(i,n,63)>.4){px(x,y+1,'#e8f6ff',.9);if(hash(i,n,64)>.5)px(x,y+2,'#e8f6ff',.55);}   // icicle drops
-    if(nt>.1){c.globalCompositeOperation='lighter';c.globalAlpha=ga*.42*nt*on;c.fillStyle=col;c.fillRect(Math.round(ox+x)-1,Math.round(oy+y),3,1);c.fillRect(Math.round(ox+x),Math.round(oy+y)-1,1,3);
-      c.globalAlpha=ga*.1*nt*on;c.fillRect(Math.round(ox+x)-2,Math.round(oy+y)-2,5,5);c.globalCompositeOperation='source-over';}}
+  // the wire / garland itself: it never changes, so it is drawn once per house sprite and era and laid down in one go
+  let wm=XM_WIRE.get(sp);if(!wm)XM_WIRE.set(sp,wm={});let wc2=wm[e];{
+    if(!wc2){wc2=document.createElement('canvas');wc2.width=sp.w;wc2.height=sp.h;const g2=wc2.getContext('2d');
+      for(let n=1;n<P.length;n++){const[x0,y0]=P[n-1],[x1,y1]=P[n],st=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)));
+        for(let s=1;s<st;s++){const x=x0+(x1-x0)*s/st,y=y0+(y1-y0)*s/st;g2.globalAlpha=e<2?.95:.75;g2.fillStyle=e<2?((s+n)%2?'#2f6a3a':'#3f8a48'):(e===5?'#3a3a5a':'#22301e');g2.fillRect(Math.round(x),Math.round(y),1,1);}}
+      wm[e]=wc2;}
+    }
+  // the bulbs: drawn into a small layer per house sprite, era, blink pattern and blink step (and a dark or lit sky), then laid down
+  // in one go, the glows added on top. Neighbouring houses with the same sprite get one of three bulb variants.
+  {const ph=e===5?(t*6|0)%pal.length:mode===0?(t*3|0)%pal.length:mode===1?(t*2|0)%4:mode===2?(t*1.5|0)%2:0,fl=e<2?(t*4|0)%4:0,nq=nt>.1?(nt>.6?2:1):0,iv=hash(i,9,66)*3|0,
+    key=e+'|'+mode+'|'+ph+'|'+fl+'|'+nq+'|'+iv;let bm=XM_BULB.get(sp);if(!bm)XM_BULB.set(sp,bm=new Map());let L2=bm.get(key);
+    if(!L2){if(bm.size>48)bm.clear();L2=xmBulbs(sp,P,e,pal,mode,ph,fl,nq,iv);L2.base.getContext('2d').globalCompositeOperation='destination-over';L2.base.getContext('2d').drawImage(wc2,4,4);bm.set(key,L2);}   /* the wire goes under the bulbs in the same layer */
+    c.globalAlpha=ga;c.drawImage(L2.base,ox-4,oy-4);if(L2.glow){c.globalCompositeOperation='lighter';c.drawImage(L2.glow,ox-4,oy-4);c.globalCompositeOperation='source-over';}}
   // a topper on the peak of some buildings
   if(hash(i,7,65)<.28&&g.hgt>8){const[x,y]=g.peak,lx=Math.round(ox+x),ly=Math.round(oy+y);c.globalAlpha=ga;
     if(e<2){c.fillStyle='#2f6a3a';c.fillRect(lx-1,ly-2,3,2);c.fillStyle='#d83a2a';c.fillRect(lx-1,ly,1,1);c.fillRect(lx+1,ly,1,1);c.fillRect(lx,ly-1,1,1);}   // pine bunch with a red bow
@@ -7044,12 +7056,19 @@ function drawSpr(c,sp,x,y){if(castSh&&shA>.01&&!sp.noSh){const sh=shadowOf(sp.lo
       if(sp.g===0&&!sp.still){const a=c.globalAlpha;c.globalAlpha=a*shA;c.drawImage(sh.c,x+sp.ox+sh.dx,y+sp.oy);c.globalAlpha=a;}   // moving things: inline
       else{const wx=x-swayDX+sp.ox+sh.dx+X0,wy=y+sp.oy+Y0;shRec.push(sh.c,wx,wy);shHash=(Math.imul(shHash,31)+(sp.id||(sp.id=++spIds))*977+wx*7+wy*13+sunB*131)|0;}}}
   const blit=bendDX?bent:sp.hd?(img,X,Y)=>c.drawImage(img,X,Y,sp.w,sp.h):(img,X,Y)=>c.drawImage(img,X,Y);if(bendDX)bentC=c,bentH=sp.h;
-  blit(sp.c,x+sp.ox,y+sp.oy);if(nightF>.01&&sp.n){const a=c.globalAlpha;c.globalAlpha=a*nightF;blit(litNow?sp.n:nightDark(sp),x+sp.ox,y+sp.oy);c.globalAlpha=a;}
+  if(!(nightF>.995&&sp.n&&nCovers(sp)))blit(sp.c,x+sp.ox,y+sp.oy);if(nightF>.01&&sp.n){const a=c.globalAlpha;c.globalAlpha=a*nightF;blit(litNow?sp.n:nightDark(sp),x+sp.ox,y+sp.oy);c.globalAlpha=a;}   /* deep in the night the night sprite hides the day one: skip drawing it */
   if(capA>.01&&(sp.g!==0||sp.still)&&!sp.hd){const cp=capOf(sp);if(cp){const a=c.globalAlpha;c.globalAlpha=a*capA;blit(cp,x+sp.ox,y+sp.oy);c.globalAlpha=a;}}}
+// does the night sprite cover every pixel of the day one (so at full night the day one need not be drawn under it)? checked once per sprite
+const nCov=new WeakMap();function nCovers(sp){let v=nCov.get(sp);if(v!==undefined)return v;v=false;
+  try{const w=sp.c.width,h=sp.c.height;if(sp.n.width===w&&sp.n.height===h){const a=sp.c.getContext('2d').getImageData(0,0,w,h).data,b=sp.n.getContext('2d').getImageData(0,0,w,h).data;v=true;for(let i=3;i<a.length;i+=4)if(a[i]>0&&b[i]<a[i]){v=false;break;}}}catch(e){}
+  nCov.set(sp,v);return v;}
 // trees bend in the wind instead of sliding: the whole crown leans by bendDX pixels, the top of the trunk by half of it, the base and roots stay put
 let bentC=null,bentH=0;
-function bent(img,X,Y){const h=bentH,w=img.width,a=Math.round(h*.72),b=Math.round(h*.82),half=Math.trunc(bendDX/2);   // crown | upper trunk | base
-  bentC.drawImage(img,0,0,w,a,X+bendDX,Y,w,a);bentC.drawImage(img,0,a,w,b-a,X+half,Y+a,w,b-a);bentC.drawImage(img,0,b,w,h-b,X,Y+b,w,h-b);}
+const bentCache=new WeakMap();
+function bent(img,X,Y){const h=bentH,w=img.width,key=bendDX+'|'+h;let m=bentCache.get(img);if(!m)bentCache.set(img,m=new Map());let cv=m.get(key);   // one image per tree sprite and lean,
+  if(!cv){const a=Math.round(h*.72),b=Math.round(h*.82),half=Math.trunc(bendDX/2);cv=document.createElement('canvas');cv.width=w+8;cv.height=h;const g=cv.getContext('2d');   // drawn once:
+    g.drawImage(img,0,0,w,a,4+bendDX,0,w,a);g.drawImage(img,0,a,w,b-a,4+half,a,w,b-a);g.drawImage(img,0,b,w,h-b,4,b,w,h-b);m.set(key,cv);}                     // crown | upper trunk | base
+  bentC.drawImage(cv,X-4,Y);}
 // Homes, shops and workshops switch their lights on one by one between 17:30 and 19:30 and off again through the night; some
 // stay up all night (offices, night shifts), some homes light up again before dawn. A dark building uses its night colours
 // without the lit windows (the day sprite tinted the way nightOf tints it).
@@ -7288,6 +7307,29 @@ function scoutFx(c){
   for(const m of e.marks){const x=m.i%N,y=m.i/N|0,bx=(x-y)*16-X0,by=(x+y)*8-Y0+objTop(m.i)-2,a=1-(now-m.t)/900;c.globalAlpha=a;c.fillStyle='#ff3a3a';
     c.fillRect(bx-3,by,2,1);c.fillRect(bx+2,by,2,1);c.fillRect(bx-3,by-4,2,1);c.fillRect(bx+2,by-4,2,1);c.fillRect(bx-3,by-3,1,2);c.fillRect(bx+3,by-3,1,2);c.fillRect(bx,by-2,1,1);}
   c.globalAlpha=1;}
+// finishing pass over the whole town view, by night and by day. Night: lit windows, lamps and neon bloom softly (the bright, strongly
+// coloured pixels, shrunk, blurred and added back; white snow and pale walls are left out). Day: colours a touch richer, and big soft cloud shadows
+// drift over the town, fixed to the ground so they slide with the map. Dusk and dawn keep their own tint. On a device where the pass
+// takes too long, the bloom, the richer day colours and the cloud shadows switch themselves off.
+const FX={bloom:true,rich:true,clouds:true,ema:0,n:0};let fxA=null,fxB=null;
+function postFx(c,lw,lh){const cv=c.canvas,W2=cv.width,H2=cv.height,t=now/1000,day=(1-nightF)*(1-Math.min(1,duskF*1.5)),bl=nightF*(1-Math.min(1,duskF*1.5)),t0=performance.now();
+  c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
+  const bloom=FX.bloom&&bl>.05;
+  if(bloom){const sw=Math.max(1,W2>>2),sh=Math.max(1,H2>>2);if(!fxA){fxA=document.createElement('canvas');fxB=document.createElement('canvas');}
+    if(fxA.width!==sw||fxA.height!==sh){fxA.width=fxB.width=sw;fxA.height=fxB.height=sh;}
+    const a=fxA.getContext('2d',{willReadFrequently:true});a.clearRect(0,0,sw,sh);a.imageSmoothingEnabled=true;a.drawImage(cv,0,0,sw,sh);
+    // keep only what gives off light: bright and strongly coloured (lit windows, lamps, neon), never white snow, pale walls or roads
+    const id=a.getImageData(0,0,sw,sh),d=id.data;for(let q=0;q<d.length;q+=4){const r=d[q],g=d[q+1],bb=d[q+2],mx=Math.max(r,g,bb),mn=Math.min(r,g,bb);
+      if(mx<160||(mx-mn)<mx*.3){d[q]=d[q+1]=d[q+2]=0;}else{const k=Math.min(1,(mx-160)/50);d[q]*=k;d[q+1]*=k;d[q+2]*=k;}}a.putImageData(id,0,0);
+    const b=fxB.getContext('2d');b.clearRect(0,0,sw,sh);b.filter='blur(4px)';b.drawImage(fxA,0,0);b.filter='none';}
+  if(day>.3){if(FX.rich){c.globalCompositeOperation='copy';c.filter=`saturate(${1+.18*day}) contrast(${1+.06*day})`;c.drawImage(cv,0,0);c.filter='none';}   // the day, a touch richer
+    if(FX.clouds){c.globalCompositeOperation='multiply';const s=HD,P=1000;                                                                    // cloud shadows
+    for(let k=0;k<6;k++){const wx=((k*397+t*6)%P+P)%P,wy=(k*263)%P,ox=((wx-X0)%P+P)%P-260,oy=((wy-Y0)%P+P)%P-260;
+      for(let gx=ox;gx<lw+260;gx+=P)for(let gy=oy;gy<lh+260;gy+=P){const r=120+(k%3)*50,g=c.createRadialGradient(gx*s,gy*s,0,gx*s,gy*s,r*s),d=.24*day;
+        g.addColorStop(0,`rgba(120,130,160,${d})`);g.addColorStop(.55,`rgba(120,130,160,${d*.7})`);g.addColorStop(1,'rgba(120,130,160,0)');c.fillStyle=g;
+        c.save();c.translate(gx*s,gy*s);c.scale(1.7,.85);c.translate(-gx*s,-gy*s);c.fillRect((gx-r)*s,(gy-r)*s,2*r*s,2*r*s);c.restore();}}}}
+  if(bloom){c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;c.globalAlpha=bl;c.drawImage(fxB,0,0,W2,H2);c.globalAlpha=.5*bl;c.drawImage(fxB,0,0,W2,H2);c.imageSmoothingEnabled=false;}
+  c.restore();if(FX.bloom||FX.rich||FX.clouds){const ms=performance.now()-t0;FX.ema=FX.ema?FX.ema*.95+ms*.05:ms;if(++FX.n>20&&FX.ema>4){FX.bloom=false;FX.rich=false;FX.clouds=false;}}}
 function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.ev.fest.done&&W.ev.fest.k==='lantern');
   const c=wctx,s=cam.s,lw=Math.ceil(view.width/s)+2,lh=Math.ceil(view.height/s)+2;
   HD=s>=2&&!hdOff?2:1;if(wc.width!==lw*HD||wc.height!==lh*HD){wc.width=lw*HD;wc.height=lh*HD;}
@@ -7432,6 +7474,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
     for(let r=0;r<7;r++){row(r-6,-4,9,'#1a1404');}for(let r=0;r<5;r++)row(r-5,-3,7,fc);
     for(let r=0;r<6;r++){const w=11-2*r;row(r+1,-Math.floor(w/2),w,'#1a1404');if(w>2)row(r+1,-Math.floor(w/2)+1,w-2,fc);}
     c.fillStyle='#ffffff';c.fillRect(bx-2,by-4,2,2);}
+  postFx(c,lw,lh);
   if(duskF>.01){c.globalCompositeOperation='source-atop';c.fillStyle=`rgba(255,128,70,${.16*duskF})`;c.fillRect(0,0,lw,lh);c.globalCompositeOperation='source-over';}
   {const vo=(.62+.38*nightF).toFixed(2);if(vig.dataset.o!==vo){vig.dataset.o=vo;vig.style.opacity=vo;}}   // soft vignette (a CSS layer, free to draw)
   vctx.imageSmoothingEnabled=false;vctx.clearRect(0,0,view.width,view.height);const shk=shakeT>0?Math.min(1,shakeT)*3*DPR:0,shx=shk?Math.round((Math.random()-.5)*2*shk):0,shy=shk?Math.round((Math.random()-.5)*shk):0;   // earthquake
@@ -7600,9 +7643,14 @@ function winLights(sp){if(sp._wl)return sp._wl;let d=null;try{const cv=sp.n;if(c
     let k='warm';if((mx-mn)/mx>.22){let h=mx===r?((g-b)/(mx-mn)+6)%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h*=60;k=h<18||h>=345?'red':h<42?'warm':h<70?'gold':h<165?'green':h<205?'cyan':h<275?'white':'pink';}
     else if(b>=r)k='white';return[e[1]/n,e[2]/n,k,Math.min(1,n/8)];});
   return sp._wl=out;}
-function winGlow(c,sp,x,y){const L=winLights(sp);if(!L.length)return;const ga=c.globalAlpha;c.globalCompositeOperation='lighter';
-  for(const[lx,ly,k,str]of L){c.globalAlpha=ga*nightF*(GLOW_SOFT?.19+.24*str:.26+.32*str);c.drawImage(glowTexOf(k),Math.round(x+sp.ox+lx)-12,Math.round(y+sp.oy+ly)-6,24,12);}
-  c.globalCompositeOperation='source-over';c.globalAlpha=ga;}
+// the glow round each lit window, gathered into one layer per sprite (built once) and added in one go
+const wgCache=new WeakMap();
+function winGlow(c,sp,x,y){const L=winLights(sp);if(!L.length)return;let g=wgCache.get(sp);
+  if(!g||g.soft!==GLOW_SOFT){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[lx,ly]of L){x0=Math.min(x0,lx-12);y0=Math.min(y0,ly-6);x1=Math.max(x1,lx+12);y1=Math.max(y1,ly+6);}
+    const cv=document.createElement('canvas');cv.width=Math.max(1,x1-x0);cv.height=Math.max(1,y1-y0);const gx=cv.getContext('2d');gx.globalCompositeOperation='lighter';
+    for(const[lx,ly,k,str]of L){gx.globalAlpha=GLOW_SOFT?.19+.24*str:.26+.32*str;gx.drawImage(glowTexOf(k),Math.round(lx)-12-x0,Math.round(ly)-6-y0,24,12);}
+    g={cv,x0,y0,soft:GLOW_SOFT};wgCache.set(sp,g);}
+  const ga=c.globalAlpha;c.globalCompositeOperation='lighter';c.globalAlpha=ga*nightF;c.drawImage(g.cv,Math.round(x+sp.ox)+g.x0,Math.round(y+sp.oy)+g.y0);c.globalCompositeOperation='source-over';c.globalAlpha=ga;}
 function drawGlows(c,sp,x,y){const ga=c.globalAlpha,ks=lightKinds(sp),base=y+8;c.globalCompositeOperation='lighter';
   sp.lights.forEach(([lx,ly],n)=>{const k=ks[n],X=x+sp.ox+lx,Y=y+sp.oy+ly,fl=k==='warm'?.9+.1*Math.sin(now/170+lx*1.3+ly*.7):1;
     const gt=glowTexOf(k),pt=glowTexOf(k,1);c.globalAlpha=ga*nightF*(GLOW_SOFT?.86:.95)*fl;c.drawImage(gt,X-(gt.width>>1),Y-(gt.height>>1));
@@ -8687,7 +8735,7 @@ function frame(t){frameDt=Math.max(0,Math.min(.1,(t-(last||t))/1000));last=t;now
   clockT=dayMode==='day'?14.5:dayMode==='night'?21.5:td;
   duskF=dayMode!=='auto'&&dayMode!=='dusk'?0:Math.max(0,1-Math.abs(td-18.4)/1.5)+Math.max(0,1-Math.abs(td-6.2)/1.2);
   const pan=600*dt*DPR/cam.s*2;if(keys.has('w')||keys.has('arrowup'))cam.y-=pan;if(keys.has('s')||keys.has('arrowdown'))cam.y+=pan;if(keys.has('a')||keys.has('arrowleft'))cam.x-=pan;if(keys.has('d')||keys.has('arrowright'))cam.x+=pan;if(keys.size)clampCam();
-  stepCars(dt*mul*1.1);stepBoats(dt*mul*1.1);stepHunt(dt*mul*1.1);stepOx(dt*mul*1.1);stepPabal(dt*mul*1.1);stepJang(dt*mul*1.1);stepMatch(dt*mul);stepDolmen(dt*mul*1.1);stepParade(dt*mul*1.1);stepJecheon(dt*mul*1.1);stepDano(dt*mul*1.1);stepNaru(dt*mul*1.1);stepTrains(dt*mul*1.1);stepPlanes(dt*Math.min(mul,2));stepParts(dt);{const t0=performance.now();render();hdCost(performance.now()-t0);}placeTarget();updateHud(false);evTick(dt);
+  stepCars(dt*mul*1.1);stepBoats(dt*mul*1.1);stepHunt(dt*mul*1.1);stepOx(dt*mul*1.1);stepPabal(dt*mul*1.1);stepJang(dt*mul*1.1);stepMatch(dt*mul);stepDolmen(dt*mul*1.1);stepParade(dt*mul*1.1);stepJecheon(dt*mul*1.1);stepDano(dt*mul*1.1);stepNaru(dt*mul*1.1);stepTrains(dt*mul*1.1);stepPlanes(dt*Math.min(mul,2));stepParts(dt);if(!(slowR&&(++frN&1))){const t0=performance.now();render();const ms=performance.now()-t0;hdCost(ms);rEma=rEma?rEma*.95+ms*.05:ms;if(!slowR&&++rN>90&&rEma>22&&(hdOff||HD<2))slowR=true;}   /* on a device that still can't keep up at low resolution, draw every other frame */placeTarget();updateHud(false);evTick(dt);
   if(t-miniT>300){miniT=t;drawMini();const a=mixHex('#2b3a66','#0d1226',nightF),b=mixHex('#141a30','#070a16',nightF);document.body.style.setProperty('--sky-a',a);document.body.style.setProperty('--sky-b',b);}
   requestAnimationFrame(frame);}
 
