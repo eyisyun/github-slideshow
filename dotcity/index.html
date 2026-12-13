@@ -209,8 +209,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .flag.ok{color:var(--good)}
 .flag.no{color:var(--bad)}
 
+#fsCard{position:fixed;left:12px;right:12px;max-width:440px;margin:0 auto;z-index:24;background:var(--panel,#1f2747);box-shadow:inset 0 0 0 2px var(--gold,#ffcc4d),0 4px 0 rgba(0,0,0,.45);padding:10px 12px 11px;color:var(--ink,#e8ecff);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+#fsCard .k{grid-row:span 2;width:34px;height:34px;display:grid;place-items:center;background:var(--gold,#ffcc4d);color:#1a1404;font-size:18px}
+#fsCard .t{font-size:18px;color:var(--gold,#ffcc4d)}#fsCard .h{font-size:13px;color:var(--ink-dim,#b9c1e6);grid-column:2}#fsCard .h b{color:#fff;font-weight:normal}
+#fsCard .r{grid-row:span 2;font-size:13px;color:#9aff6a;text-align:right}#fsCard .dots{grid-column:1/-1;display:flex;gap:4px;margin-top:8px;align-items:center}#fsCard .dots i{flex:1;height:4px;background:var(--panel-hi,#3a4470)}#fsCard .dots i.on{background:var(--gold,#ffcc4d)}
+#fsCard .x{flex:none;margin-left:6px;margin-top:-5px;font-size:12px;color:var(--ink-dim,#8a94c0);background:none;border:0;padding:2px 4px;cursor:pointer;font-family:inherit}
+.fs-ring{outline:3px solid var(--gold,#ffcc4d)!important;outline-offset:-3px;animation:fsPulse 1s ease-in-out infinite}@keyframes fsPulse{50%{outline-color:#fff3c4}}
+#fsDone{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:26;background:var(--panel,#1f2747);box-shadow:inset 0 0 0 2px #9aff6a,0 6px 0 rgba(0,0,0,.45);padding:14px 22px;text-align:center;color:#fff;font-size:22px;pointer-events:none;max-width:calc(100% - 48px)}
+#fsDone small{display:block;color:#9aff6a;font-size:16px;margin-top:4px}
 .modal{position:fixed;inset:0;z-index:30;background:rgba(8,10,22,.72);display:grid;place-items:center;padding:16px}
-.sheet{box-sizing:border-box;width:min(440px,100%);padding:20px 22px 22px;display:grid;gap:14px;max-height:calc(100% - 32px);overflow:auto}
+.sheet{box-sizing:border-box;width:min(440px,100%);padding:20px 22px 22px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-height:calc(100% - 32px);overflow:auto}
 .sheet h2{margin:0;font-weight:400;font-size:28px;color:var(--gold);letter-spacing:.02em}
 .sheet p{margin:0;color:var(--ink-dim);line-height:1.5;font-size:15px}
 .btns{display:grid;gap:8px}
@@ -496,7 +504,7 @@ if(LANG==='en'){document.documentElement.lang='en';
    DOT CITY — pixel isometric city builder
    ================================================================ */
 const N=96, SLAB=12;   // map size; saves from the old 64x64 map are moved into the middle on load (see deserialize)
-const O64=(N-64)>>1;   // offset of the old 64x64 layout (starter towns, migrated saves) inside the bigger map
+const O64=(N-64)>>1,MAPK=N*N/4096;   /* MAPK: per-day random samplers were tuned on 64x64; scale them so each tile is rolled as often */   // offset of the old 64x64 layout (starter towns, migrated saves) inside the bigger map
 const K={NONE:0,ROAD:1,RES:2,COM:3,IND:4,PARK:5,POLICE:6,WIND:7,COAL:8,FIRE:9,SCHOOL:10,HALL:11,STADIUM:12,TOWER:13,FIREPIT:14,WELL:15,DOLMEN:16,MOUND:17,PALACE:18,STATION:19,ELEV:20,HOSP:21,PORT:22,RAIL:23,DEPOT:24,DECO:25,AIRPORT:26,THEME:27,AD:28,YEOK:29,CHIEF:30,JEONG:31,DISC:32,BPARK:33,SUP:34,BDECO:35};
 const SIZE={[K.COAL]:2,[K.SCHOOL]:2,[K.HALL]:2,[K.STADIUM]:3,[K.DOLMEN]:2,[K.MOUND]:2,[K.PALACE]:2,[K.STATION]:2,[K.ELEV]:2,[K.AIRPORT]:5,[K.THEME]:3,[K.AD]:2,[K.DEPOT]:2,[K.PORT]:2,[K.YEOK]:2,[K.CHIEF]:3,[K.JEONG]:3,[K.DISC]:2,[K.BPARK]:2,[K.SUP]:2,[K.BDECO]:2,[K.POLICE]:2,[K.FIRE]:2,[K.HOSP]:2};const sizeOf=k=>SIZE[k]||1;
 const rootOf=i=>W.anchor[i]>=0?W.anchor[i]:i,isRoot=i=>W.anchor[i]===i||W.anchor[i]<0;
@@ -517,7 +525,7 @@ const THEMES=[
 const LANDMARK={[K.HALL]:1500,[K.STADIUM]:4000,[K.TOWER]:10000};
 // The city evolves through six eras. Each era caps building levels, swaps art, and ends with a wonder.
 const ERAS=[
-  {name:'석기시대',short:'석기',year:-8000,cur:'조개',costMul:.15,next:800,grow:.045,build:1.5,trip:.35,maxL:{2:2,3:1,4:1},
+  {name:'석기시대',short:'석기',year:-8000,cur:'조개',costMul:.15,next:400,grow:.045,build:1.5,trip:.35,maxL:{2:2,3:1,4:1},
    story:'사람들이 모닥불 곁에 모여 살기 시작했어요. 흙길을 내고 움집 터를 정해 부족을 키우세요.',
    unlock:['모닥불: 반경 5칸에 불씨를 나눠줘요. 움집은 불씨가 닿아야 자라요','움집 터 · 교역터 · 채집터','선돌: 주변 땅값을 올려요','약초 움막: 주민의 건강을 돌봐요 (G)'],goal:'목표를 모두 채우고 고인돌을 세우면 청동기시대로!'},
   {name:'청동기시대',short:'청동기',year:-2000,cur:'청동',costMul:.3,next:2500,grow:.015,build:4,trip:.45,maxL:{2:3,3:3,4:3},
@@ -540,8 +548,8 @@ const ERAS=[
 const lvAtLeast=(S,k,L)=>{const a=S.lvc&&S.lvc[k];if(!a)return 0;let n=0;for(let l=L;l<a.length;l++)n+=a[l];return n;};
 const cntOf=(S,...ks)=>ks.reduce((n,k)=>n+((S.cnt&&S.cnt[k])||0),0);
 const GOALS=[
-  [{t:'인구 800명',v:S=>S.pop,n:800},{t:'모닥불 4개',v:S=>cntOf(S,K.FIREPIT),n:4,tool:'firepit'},{t:'선돌 3곳',v:S=>cntOf(S,K.PARK),n:3,tool:'park'},
-   {t:'큰 움집 24채',v:S=>lvAtLeast(S,K.RES,2),n:24},{t:'교역터 12곳',v:S=>lvAtLeast(S,K.COM,1),n:12},{t:'약초 움막 1곳',v:S=>cntOf(S,K.HOSP),n:1,tool:'hosp'}],
+  [{t:'인구 400명',v:S=>S.pop,n:400},{t:'모닥불 4개',v:S=>cntOf(S,K.FIREPIT),n:4,tool:'firepit'},{t:'선돌 3곳',v:S=>cntOf(S,K.PARK),n:3,tool:'park'},
+   {t:'큰 움집 12채',v:S=>lvAtLeast(S,K.RES,2),n:12},{t:'교역터 8곳',v:S=>lvAtLeast(S,K.COM,1),n:8},{t:'약초 움막 1곳',v:S=>cntOf(S,K.HOSP),n:1,tool:'hosp'}],
   [{t:'인구 2,500명',v:S=>S.pop,n:2500},{t:'우물 6개',v:S=>cntOf(S,K.WELL),n:6,tool:'well'},{t:'큰 장터 20곳',v:S=>lvAtLeast(S,K.COM,2),n:20},
    {t:'청동 공방 30곳',v:S=>lvAtLeast(S,K.IND,2),n:30},{t:'당산나무·선돌 8곳',v:S=>cntOf(S,K.PARK),n:8,tool:'park'},{t:'약초방 2곳',v:S=>cntOf(S,K.HOSP),n:2,tool:'hosp'}],
   [{t:'인구 6,000명',v:S=>S.pop,n:6000},{t:'대갓집 40채',v:S=>lvAtLeast(S,K.RES,3),n:40},{t:'객주 15곳',v:S=>lvAtLeast(S,K.COM,3),n:15},
@@ -4574,7 +4582,7 @@ function starterStone(){const w=W;w.era=0;w.eraStart=0;w.cmEra=0;
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(x+dx,y+dy)&&w.kind[idx(x+dx,y+dy)]===K.ROAD)near=true;if(!near)continue;
     placeRaw(x>=34+O64&&y>=33+O64?K.IND:x>=33+O64&&y<=31+O64?K.COM:K.RES,x,y);}
   recompute();for(let d=0;d<30*2;d++)simDay(true);
-  w.month=0;w.day=0;w.cm=0;w.cmEra=0;w.ct=0;w.funds=150;w.lastNet=0;w.adv={};w.ms=MS.filter(m=>w.st.pop>=m[0]).length;}
+  w.month=0;w.day=0;w.cm=0;w.cmEra=0;w.ct=0;w.funds=400;w.lastNet=0;w.adv={};w.ms=MS.filter(m=>w.st.pop>=m[0]).length;}
 function starter(){const w=W;w.era=4;
   const road=(x,y)=>{if(inb(x,y)&&w.terrain[idx(x,y)]!==1)placeRaw(K.ROAD,x,y);};
   const h=(y,a,b)=>{for(let x=a;x<=b;x++)road(x+O64,y+O64);},v=(x,a,b)=>{for(let y=a;y<=b;y++)road(x+O64,y+O64);};
@@ -4685,7 +4693,8 @@ function recompute(){const w=W,S=w.st,NN=N*N;
   S.dI=clamp((pop*.36-ji+30)/Math.max(40,pop*.12)-tf+lb+Math.min(.12,DMC.I*.04),-1,1);S.dR=clamp(S.dR+Math.min(.12,DMC.R*.04),-1,1);S.dC=clamp(S.dC+Math.min(.12,DMC.C*.04),-1,1);}
 // [land value, population] needed for each level
 const REQ={[K.RES]:[null,[0,0],[.27,0],[.44,900],[.62,5000,.5],[.7,18000,.6]],[K.COM]:[null,[0,0],[.27,250],[.45,1800],[.62,8000,.5],[.7,20000,.6]],[K.IND]:[null,[0,0],[0,400],[0,2500],[0,12000]]};
-function levelCap(k,i,keep){const v=W.lv[i]+(keep?.12:0),p=W.st.pop*(keep?1.5:1),R=REQ[k];let c=1;
+const lvEra=()=>W.era===0?.08:0;   // the Stone Age counts land as a little dearer, so big huts come within reach early
+function levelCap(k,i,keep){const v=W.lv[i]+lvEra()+(keep?.12:0),p=W.st.pop*(keep?1.5:1),R=REQ[k];let c=1;
   for(let L=2;L<R.length;L++){if(v>=R[L][0]&&p>=R[L][1]&&W.edu[i]>=(R[L][2]||0)&&(k!==K.RES||L<3||keep||W.health[i]>=.35))c=L;else break;}
   if(k===K.RES&&W.pol[i]>(keep?.72:.55))c=1;
   if(W.crime[i]>.6)c=Math.max(1,c-1);
@@ -4697,7 +4706,7 @@ function nextNeed(k,i){const w=W,L=w.level[i],R=REQ[k];
   if(L+1>=R.length)return'최고 단계예요';
   if(L>=ERAS[Math.min(5,w.te[i])].maxL[k])return w.te[i]<W.era?'곧 새 시대 양식으로 다시 지어요':'더 크게 자라려면 다음 시대로 가야 해요';
   if(W.era>=3&&!w.grid[i]&&L>=2)return'3단계부터는 전기가 필요해요. 발전소와 이어주세요';
-  const q=R[L+1],miss=[];if(w.lv[i]<q[0])miss.push(`땅값 ${Math.round(q[0]*100)}`);if(w.st.pop<q[1])miss.push(`인구 ${fmt(q[1])}명`);if(q[2]&&w.edu[i]<q[2])miss.push('학교(교육 50)');if(k===K.RES&&L+1>=3&&w.health[i]<.35)miss.push(`${tn(T('hosp'))}(건강 35)`);
+  const q=R[L+1],miss=[];if(w.lv[i]+lvEra()<q[0])miss.push(`땅값 ${Math.round(q[0]*100)}`);if(w.st.pop<q[1])miss.push(`인구 ${fmt(q[1])}명`);if(q[2]&&w.edu[i]<q[2])miss.push('학교(교육 50)');if(k===K.RES&&L+1>=3&&w.health[i]<.35)miss.push(`${tn(T('hosp'))}(건강 35)`);
   if(k===K.RES&&w.pol[i]>.55)miss.push('오염 줄이기');if(w.crime[i]>.6)miss.push('범죄 줄이기');
   if(w.jam[i]>1)miss.push('교통 체증 해소');
   if(miss.length)return'다음 단계: '+miss.join(', ')+' 필요';
@@ -4721,11 +4730,11 @@ function fireDay(quiet){const w=W;
     if(!cov&&Math.random()<(w.st.fires?.022:.09)){const d=DIRS[(Math.random()*4)|0],x=i%N+d[0],y=(i/N|0)+d[1];if(inb(x,y))ignite(idx(x,y),quiet);}
     if(!w.fire[i]&&!cov){w.level[i]=0;w.build[i]=0;if(!quiet)dust(i%N+.5,(i/N|0)+.5,'#3a3438');}}}
 function simDay(quiet){const w=W;w.day++;autoWeather(w,quiet);if(!quiet)maybeIncident();
-  if(w.wx===1&&w.era<3)for(let k=0;k<50;k++){const i=(Math.random()*N*N)|0;if(w.kind[i]===K.IND||w.kind[i]===K.PARK)growTile(i);}   // rain waters the fields
-  for(let k=0;k<170;k++)growTile((Math.random()*N*N)|0);
+  if(w.wx===1&&w.era<3)for(let k=0;k<50*MAPK;k++){const i=(Math.random()*N*N)|0;if(w.kind[i]===K.IND||w.kind[i]===K.PARK)growTile(i);}   // rain waters the fields
+  for(let k=0;k<170*MAPK;k++)growTile((Math.random()*N*N)|0);   // as many rolls per tile as on the old 64x64 map
   for(let i=0;i<N*N;i++)if(w.build[i]>0)w.build[i]--;
   fireDay(quiet);if(!quiet)disDay();
-  if(w.era>0)for(let k=0;k<30;k++){const i=(Math.random()*N*N)|0,kd=w.kind[i];if(!kd||w.te[i]>=w.era||(kd===K.COAL&&w.era>=5&&w.te[i]<5))continue;
+  if(w.era>0)for(let k=0;k<30*MAPK;k++){const i=(Math.random()*N*N)|0,kd=w.kind[i];if(!kd||w.te[i]>=w.era||(kd===K.COAL&&w.era>=5&&w.te[i]<5))continue;
     if(sizeOf(kd)>1&&w.anchor[i]>=0){const a=w.anchor[i];if(kd===K.COAL&&w.era>=5)continue;for(let dy=0;dy<sizeOf(kd);dy++)for(let dx=0;dx<sizeOf(kd);dx++)w.te[a+dy*N+dx]=w.era;continue;}
     w.te[i]=w.era;if(kd>=K.RES&&kd<=K.IND&&w.level[i]&&!w.build[i]&&!w.fire[i])w.build[i]=5+(Math.random()*5|0);}
   if(w.day%10===0){recompute(); // empty lots whose conditions are met start building within a few days
@@ -4738,12 +4747,12 @@ const CAL_T=20;
 // a game month passes every 30*DAY seconds (under 5 s), so later eras, where big populations pile up money, scale both sides of the budget down
 // by ECON: buildings cost real thought and a top-up pack is worth minutes of play. Early eras keep their pace (wonders there are bought with savings).
 const ECON=[1,1,.7,.5,.4,.4];
-function budget(){const S=W.st;const income=Math.round((festOn()?1.25:1)*(jang?1.2:1)*(isMatchDay()?1.1:1)*(S.halls?1.05:1)*(W.era>=4&&S.halls&&(W.vday||0)%5===3?1.05:1)*(S.pop+(S.jobsC+S.jobsI)*.9)*W.tax/100*1.1*[.4,.5,.65,.85,1,1.2][W.era]*ECON[W.era]);
+function budget(){const S=W.st;const income=Math.round((festOn()?1.25:1)*(jang?1.2:1)*(isMatchDay()?1.1:1)*(S.halls?1.05:1)*(W.era>=4&&S.halls&&(W.vday||0)%5===3?1.05:1)*(S.pop+(S.jobsC+S.jobsI)*.9)*W.tax/100*1.1*[.9,.5,.65,.85,1,1.2][W.era]*ECON[W.era]);
   const expense=(S.roads*.4+S.avenues*.8+S.police*45+S.wind*6+S.coal*70+S.parks*2+S.fires*40+(S.hosp||0)*20+S.schools*60+S.halls*30+S.stadiums*80+S.towers*20+cntOf(S,K.YEOK)*30+cntOf(S,K.CHIEF)*20+cntOf(S,K.JEONG)*40)*ERAS[W.era].costMul*ECON[W.era];return{income,expense:Math.round(expense),net:income-Math.round(expense)};}
 function monthEnd(quiet){const b=budget();W.funds+=b.net;W.lastNet=b.net;if(W.funds<0)W.funds=0;   // no debt: an empty purse just stays empty
   if(!quiet&&W.era===5&&!W.adv.done&&goalsDone()){W.adv.done=1;toast('모든 목표 달성! 미래 도시가 완성됐어요.','good');fireworks();sfx('win');}
   if(quiet)return;advisor();milestone();save();}
-function advisor(){const S=W.st,m=W.month;const say=(key,msg,type,gap)=>{if((W.adv[key]??-99)+gap>m)return false;W.adv[key]=m;toast(msg,type);return true;};
+function advisor(){const S=W.st,m=W.month;const say=(key,msg,type,gap)=>{if((W.adv[key]??-99)+gap*2>m)return false;if(type!=='good'&&(W.adv._any??-99)+6>m)return false;W.adv[key]=m;if(type!=='good')W.adv._any=m;toast(msg,type);return true;};   // each hint at most every 2×gap months, and no more than one hint every 6 months (~30 s)
   if(W.era===0&&!cntOf(S,K.FIREPIT)&&say('nofirepit','먼저 모닥불(6)을 피우세요. 모닥불 5칸 안, 길 2칸 안에 놓은 움집 터에만 집이 생겨요.','warn',3))return;
   if(W.funds<=0&&W.lastNet<0&&say('debt','돈이 다 떨어졌어요. 세율을 올리거나 지출을 줄여 보세요. 자금 옆 ＋에서 충전할 수도 있어요.','warn',4))return;
   if(W.era<5){const e=ERAS[W.era],wt=TOOLS.find(t=>t.wonder===W.era);if(!W.wb&&goalsDone()&&say('wonder'+W.era,`${tn(wt)}을(를) 세울 수 있어요! 완성하면 ${ERAS[W.era+1].name}가 열립니다. (Y)`,'good',99))return;}
@@ -5236,7 +5245,7 @@ function applyTool(t,tiles){if(t.id==='avenue')tiles=aveExpand(tiles);const{c,n}
   if(t.kind>=K.RES&&t.kind<=K.IND){let why='';for(const[x,y]of tiles){const i=idx(x,y);if(W.kind[i]!==t.kind||W.level[i])continue;const b=zoneBlock(t.kind,x,y);
       if(!b){W.level[i]=1;W.te[i]=W.era;W.build[i]=5+(Math.random()*4|0);W.vari[i]=Math.random()*256|0;}else why=why||b;} // a lot that can grow starts building right away
     if(why)toast(ZONE_MSG[why],'warn');recompute();}
-  sfx(t.id==='bulldoze'?'boom':'place');updateHud(true);}
+  sfx(t.id==='bulldoze'?'boom':'place');updateHud(true);fsCheck();}
 let prevSpeed=1;
 function advanceEra(quiet){if(W.era>=5)return;if(!quiet)reviewAfterEra=true;W.era++;W.eraStart=W.month;W.cmEra=W.cm;W.wb=null;cars=[];boats=[];trains=[];if(W.era===3)growDocks(W);recompute();if(quiet)return;selected=null;goalsOpen=false;$('#info').hidden=true;buildTools();setTool('inspect');fireworks();sfx('win');showEra(true);save();updateHud(true);}
 function showEra(adv){const e=ERAS[W.era];$('#emEye').textContent=adv?'새로운 시대가 열렸어요':'도트시티';$('#emTitle').textContent=e.name;$('#emYear').textContent=yearStr(e.year);$('#emDesc').textContent=kx(e.story);
@@ -5252,7 +5261,7 @@ let reviewAfterEra=false;
 let playSec=0;try{playSec=+localStorage.getItem('dotcity.play')||0;}catch(e){}
 function askReview(delay=1200){if(!window.DotReview)return;if(playSec<12*60)return;let last=0;try{last=+localStorage.getItem('dotcity.review')||0;}catch(e){}
   if(Date.now()-last<20*864e5)return;try{localStorage.setItem('dotcity.review',String(Date.now()));}catch(e){}setTimeout(()=>window.DotReview.request(),delay);}
-function closeEra(){if(reviewAfterEra){reviewAfterEra=false;askReview();}if(!$('#emNameBox').hidden){$('#emName').blur();const n=$('#emName').value.trim().slice(0,12)||randomCityName();W.name=n;$('#cityName').value=n;$('#emNameBox').hidden=true;save();toast(`${n}의 역사가 시작돼요!`,'good');}
+function closeEra(){toastQUntil=performance.now()+15000;setTimeout(()=>{if(typeof fsUI==='function'&&W)fsUI();toastPump();},0);if(reviewAfterEra){reviewAfterEra=false;askReview();}if(!$('#emNameBox').hidden){$('#emName').blur();const n=$('#emName').value.trim().slice(0,12)||randomCityName();W.name=n;$('#cityName').value=n;$('#emNameBox').hidden=true;save();toast(`${n}의 역사가 시작돼요!`,'good');}
   $('#eraModal').hidden=true;setSpeed(prevSpeed);}
 
 /* ---------------- particles ---------------- */
@@ -5711,22 +5720,29 @@ function wideTurn(c){const w=wideOf(idx(c.x,c.y));if(!w)return;const along=w.ax?
 
 // stone-age wildlife and hunters as ASCII pixel art (right-facing; flipped for left)
 const HUNT_ART=(()=>{
-const DEER={B:'#9c6b3e',b:'#74492a',S:'#bd8a58',L:'#dcbc92',W:'#f4eee0',K:'#1e140c',A:'#e6d6ae',a:'#ad9a72',H:'#2a1c12',E:'#5a3a22'};
-const stag={
-walk0:["............a.a..","............aAa..",".............AA..","............EBB..","............BBBBK","...........BBWb..","..........BBb....","W.SSSSSSSBBb.....","WBBBBBBBBBBb.....",".BBBBBBBBBBb.....",".bBBLLLLLBb......","..b.b...b.b......",".b...b.b...b.....","H.....HH....H....",],
-walk1:["............a.a..","............aAa..",".............AA..","............EBB..","............BBBBK","...........BBWb..","..........BBb....","W.SSSSSSSBBb.....","WBBBBBBBBBBb.....",".BBBBBBBBBBb.....",".bBBLLLLLBb......","..bb....bb.......","..bb....bb.......","..HH....HH.......",],
-graze:[".................",".................",".................",".................",".................",".................",".................","W.SSSSSSSS.......","WBBBBBBBBBBB.....",".BBBBBBBBBBBB....",".bBBLLLLLBbBBa.a.","..b.b...b.bEBBaA.",".b...b.b...bBBBK.","H.....HH....H....",],
-look:[".............a.a.",".............aAa.","..............AA.",".............EBB.",".............BBBK","............BWb..","...........BBb...","W.SSSSSSSSBBb....","WBBBBBBBBBBb.....",".BBBBBBBBBBb.....",".bBBLLLLLBb......","..b.b...b.b......","..b.b...b.b......",".H..H..H..H......",],
-run0:["...........a.a...","...........aAa...","............AA...","...........EBB...","...........BBBBK.","..........BBWb...","W.SSSSSSBBBb.....","WBBBBBBBBBb......",".BBBBBBBBBb......","bbBBLLLLLbbb.....","b...........b....","b............b...","H.............H..","..................",],
-run1:["...........a.a...","...........aAa...","............AA...","...........EBB...","...........BBBBK.","..........BBWb...","W.SSSSSSBBBb.....","WBBBBBBBBBb......",".BBBBBBBBBb......",".bBBLLLLLBb......","...bb..bb........","...HH..HH........",".................",".................",],
-fall:["...............a.a","...............aA.","..SSSSSSSSSSS.EBB.","WBBBBBBBBBBBBBBBBK",".bBBBBBBBBBBBb....","..LLLLLLLLLLL.....","..b.b.....b.b.....",".b...b...b...b....","H.....H.H.....H...",]};
-// doe: same body, no antlers, a little paler; fawn: smaller with white spots
-const noAntler=f=>f.map(r=>r.replace(/[Aa]/g,'.'));
-const doe={};for(const k in stag)doe[k]=noAntler(stag[k]);
-const FAWN={...DEER,B:'#b07a48',S:'#c89462',P:'#f2e6cc'};
-const fawn={walk0:["........E.","........BBK",".......BW.","W.....BB..","SPSSPSB...","BBPBBBb...",".LLLLb....",".b.b.bb...","H..H.H.H..",],walk1:["........E.","........BBK",".......BW.","W.....BB..","SPSSPSB...","BBPBBBb...",".LLLLb....","..bb.bb...","..HH.HH...",]};fawn.graze=fawn.walk0;fawn.look=fawn.walk0;fawn.run0=fawn.walk0;fawn.run1=fawn.walk1;fawn.fall=fawn.walk0;
-const BOAR={R:'#2a1e18',G:'#4e3d31',M:'#6e5746',m:'#8a7058',g:'#33261d',T:'#f2ead6',N:'#c99a88',K:'#140c08',H:'#1e140e'};
-const boar={walk0:[".....RRRR......","...RRGGGGRR....","..RGGmmmGGGR...",".GGMMmmMMMGGG..","GGMMMMMMMMMGGGK.","GMMMMMMMMMMMGGGN","GGMMMMMMMMMGgGTN",".gGGGGGGGGGg..T.","..g.g....g.g....",".H...H..H...H...",],walk1:[".....RRRR......","...RRGGGGRR....","..RGGmmmGGGR...",".GGMMmmMMMGGG..","GGMMMMMMMMMGGGK.","GMMMMMMMMMMMGGGN","GGMMMMMMMMMGgGTN",".gGGGGGGGGGg..T.","...gg....gg.....","...HH....HH.....",],graze:["................",".....RRRR.......","...RRGGGGRR.....","..RGGmmmGGGR....",".GGMMmmMMMGGG...","GGMMMMMMMMMGGG..","GMMMMMMMMMMMGGK.","GGMMMMMMMMMGgGGN",".gGGGGGGGGGg.TNN",".Hg.gH..Hg.gH...",]};boar.look=boar.walk0;boar.run0=boar.walk0;boar.run1=boar.walk1;boar.fall=boar.walk0;
+// deer, side on and facing right (flipped for left): a darker far pair of legs, a pale belly and throat, a darker mane down the neck,
+// the white rump patch, and on the stag a forked rack. Every frame of an animal has the same width so flipping keeps it in place.
+const DEER={B:'#9c6b3e',D:'#6e4426',S:'#c0905c',L:'#e2c69e',W:'#f6f0e2',K:'#1e140c',A:'#e8dab4',a:'#a8946c',H:'#2a1c12',E:'#5a3a22',e:'#140c08',N:'#7a4c2a'};
+const sTop=["............a.a.a...","............aa.aa...",".............aAa....","..............A.....",".............EBeB...","..............BBBBK.",".............NBL....","............NBL....."],
+  sBody=["..W.SSSSSSSNBB......",".WWBBBBBBBBBBBD.....",".WBBBBBBBBBBBBD.....","..DBLLLLLLLLBD......"],
+  sLegA=["..D.B.....D.B.......","..D.B.....D.B.......",".H..H....H..H......."],sLegB=["...DB......DB.......","...DB......DB.......","...HH......HH......."],blank="....................";
+const stag={walk0:[...sTop,...sBody,...sLegA],walk1:[...sTop,...sBody,...sLegB],
+  look:["...........aa.aa....","............aAa.....",".............A......","............EBeB....",".............BBBBK..","............NBL.....","...........NBL......","..........NBL.......",...sBody,...sLegA],
+  graze:[blank,blank,blank,blank,blank,blank,blank,"..W.SSSSSSSS........",".WWBBBBBBBBBBN......",".WBBBBBBBBBBBBN.....","..DBLLLLLLLLBDBN....","..D.B.....D.B..N.a.a","..D.B.....D.B..EBaA.",".H..H....H..H..BeBBK"],
+  run0:[...sTop.map(r=>r.slice(1)+'.'),...sBody,"DDDBLLLLLLLLBDBB....","D............BB.....","H..............B....","...............H...."].filter((r,i)=>i!==11),
+  run1:[...sTop,...sBody,"....DB..DB..........","....HH..HH..........",blank],
+  fall:[blank,blank,blank,blank,blank,blank,blank,blank,blank,"...............a.a..","..SSSSSSSSSSSSaAa...","WBBBBBBBBBBBBBBEBeB.",".DBBBBBBBBBBBBBBBBBK","..LLLLLLLLLLLLD.....","..D.D.....D.D......."]};
+// doe: the same animal without the rack; fawn: smaller, with white spots along the back
+const doe={};for(const k in stag)doe[k]=stag[k].map(r=>r.replace(/[Aa]/g,'.'));
+const FAWN={...DEER,B:'#b07a48',S:'#cc9866',P:'#f4e8cc'};
+const fawn={walk0:[".........E.E.",".........BBe.","........NBBBK",".......NBL...","W.SPSSPSBB...","WBBPBBBPBB...",".DBLLLLLBD...",".D.B...D.B...","H..H..H..H..."],
+  walk1:[".........E.E.",".........BBe.","........NBBBK",".......NBL...","W.SPSSPSBB...","WBBPBBBPBB...",".DBLLLLLBD...","..DB...DB....","..HH...HH...."],
+  graze:[".............",".............",".............",".............","W.SPSSPSS....","WBBPBBBPBN...",".DBLLLLLBDN..",".D.B...D.BEBe","H..H..H..HBBK"]};fawn.look=fawn.walk0;fawn.run0=fawn.walk1;fawn.run1=fawn.walk0;fawn.fall=fawn.walk0;
+// boar: a bristly black crest, a long wedge of a head with a pink snout, a white tusk and a small eye, legs showing under the belly
+const BOAR={R:'#2a1c14',G:'#5c4634',M:'#86684c',m:'#ab8c69',L:'#9a7e60',T:'#f4ecd8',N:'#d0a090',K:'#140c08',e:'#0c0806',H:'#1e140e',E:'#3c2a1e'};
+const bTop=[".....RRRRR..........","...RRGGGGGRR..EE....","..RGGMMMMMGGGEGE....",".GGMMmmmmMMMGGGGG...","GGMMmmmmmMMMMGGeGG..","GMMMMMMMMMMMMMGGGNN.","GGMMMMMMMMMMMGGGGNK.",".GGLLLLLLLLLGG.T.N.."];
+const boar={walk0:[...bTop,"..G.M.....G.M.T.....","..G.M.....G.M.......",".H..H....H..H......."],walk1:[...bTop,"...GM......GM.T.....","...GM......GM.......","...HH......HH......."],
+  graze:["....................",".....RRRRR..........","...RRGGGGGRR........","..RGGMMMMMGGGEE.....",".GGMMmmmmMMMGGGEE...","GGMMmmmmmMMMMGGGGG..","GMMMMMMMMMMMMMGGeGG.","GGMMMMMMMMMMMGGGGGNN",".GGLLLLLLLLLGG.T.GNK","..G.M.....G.M.......",".H..H....H..H......."]};boar.look=boar.walk0;boar.run0=boar.walk0;boar.run1=boar.walk1;boar.fall=boar.walk0;
 // hunter: fur tunic, hair tied up, stone-tipped spear
 const HUN={h:'#2a1c14',f:'#d8a47c',F:'#b47e58',U:'#8a5a34',u:'#c49460',D:'#5e3a20',s:'#9a6e40',T:'#cfcac0',t:'#8e8a80',k:'#c48c64',e:'#5a4030',K:'#140c08',M:'#b0402a',m:'#e0c8a8'};
 const spear=["TTssssss"];
@@ -5764,7 +5780,7 @@ function huntSprites(){if(SP.hunt)return SP.hunt;const A=HUNT_ART,flip=r=>r.map(
 function huntHomes(){const h=[],f=[];for(let i=0;i<N*N;i++){if((W.kind[i]===K.DECO||W.kind[i]===K.DISC)&&W.level[i]===14)h.push(i);else if(W.kind[i]===K.FIREPIT&&isRoot(i))f.push(i);}return{h,f};}
 function spawnHerd(){const c=[];for(let n=0;n<60&&!c.length;n++){const x=(Math.random()*N)|0,y=(Math.random()*N)|0;if(wild(x,y)&&W.trees[idx(x,y)]>=1&&!builtNear(x,y,3))c.push([x,y]);}
   if(!c.length)return;const[x,y]=c[0],h=++huntHerd,boar=Math.random()<.3,ks=boar?['boar']:['stag','doe',...(Math.random()<.6?['doe']:[]),...(Math.random()<.5?['fawn']:[])];
-  ks.forEach((k,j)=>fauna.push({k,h,fx:x+.3+Math.random()*.4+(j%2)*.5,fy:y+.3+Math.random()*.4+(j>>1)*.4,tx:0,ty:0,st:'idle',t:1+Math.random()*3,face:Math.random()<.5?1:-1,ph:Math.random()*9,lead:j===0}));}
+  const off=[[.3,.4],[1.3,.2],[.5,1.3],[1.5,1.2]];ks.forEach((k,j)=>fauna.push({k,h,fx:x+off[j][0]+Math.random()*.2,fy:y+off[j][1]+Math.random()*.2,tx:0,ty:0,st:'idle',t:1+Math.random()*3,face:Math.random()<.5?1:-1,ph:Math.random()*9,lead:j===0}));}
 function threatAt(a){let d=9;for(const hu of hunters)if(hu.st!=='home'){const r=Math.hypot(hu.fx-a.fx,hu.fy-a.fy)+(hu.st==='sneak'||hu.st==='throw'||hu.st==='wait'?.7:0);if(r<d)d=r;}
   for(const c of cars)if(c.ped||c.e<1){const r=Math.hypot(c.x+.5-a.fx,c.y+.5-a.fy)+.4;if(r<d)d=r;}return d;}
 function bolt(h,fromX,fromY){for(const a of fauna)if(a.h===h&&a.st!=='fall'){let vx=a.fx-fromX,vy=a.fy-fromY;const L=Math.hypot(vx,vy)||1;vx/=L;vy/=L;
@@ -5777,7 +5793,7 @@ function huntTest(){if(W.era!==0){toast(L2('사냥은 석기시대에서 볼 수
   const[gx,gy]=toGrid(innerWidth/2,innerHeight/2);let spot=null;
   for(let r=0;r<10&&!spot;r++)for(let dy=-r;dy<=r&&!spot;dy++)for(let dx=-r;dx<=r&&!spot;dx++){const x=gx+dx,y=gy+dy;if(wild(x,y)&&wild(x+1,y)&&wild(x,y+1)&&!builtNear(x,y,1))spot=[x,y];}
   if(!spot){toast(L2('화면 가운데 근처에 빈 들판이 없어요. 들판 쪽으로 옮겨 보세요.','No open meadow near the middle of the screen. Move over a meadow.'),'info');return;}
-  const[x,y]=spot,h=++huntHerd;['stag','doe','doe','fawn'].forEach((k,j)=>fauna.push({k,h,fx:x+.3+(j%2)*.6,fy:y+.3+(j>>1)*.5,tx:0,ty:0,st:'idle',t:1+j,face:-1,ph:j*2,lead:j===0}));
+  const[x,y]=spot,h=++huntHerd;['stag','doe','doe','fawn'].forEach((k,j)=>fauna.push({k,h,fx:x+[.3,1.3,.5,1.5][j],fy:y+[.4,.2,1.3,1.2][j],tx:0,ty:0,st:'idle',t:1+j,face:-1,ph:j*2,lead:j===0}));
   fauna.push({k:'boar',h:++huntHerd,fx:x+2.2,fy:y+1.6,tx:0,ty:0,st:'idle',t:2,face:-1,ph:3,lead:true});
   let home=-1,bd=1e9;for(let i=0;i<N*N;i++){const k=W.kind[i];if(!k||k===K.ROAD)continue;const d=Math.hypot(i%N-x,(i/N|0)-y);if(d<bd&&d>=3){bd=d;home=i;}}
   if(home<0)home=idx(Math.max(0,x-5),y);huntTestEnd=now+180000;
@@ -5799,8 +5815,8 @@ function stepHunt(dt){for(let n=huntFx.length-1;n>=0;n--)if((huntFx[n].t+=dt)>1.
     if(a.st==='run'){if(moveTo(a,a.k==='boar'?1.05:a.k==='fawn'?1.2:1.35,dt)||(a.t-=dt)<0){a.st='idle';a.t=1+Math.random()*2;}continue;}
     if(a.st==='walk'){if(moveTo(a,a.k==='boar'?.18:.22,dt)){a.st='idle';a.t=2+Math.random()*5;a.look=a.k==='stag'&&Math.random()<.5;}continue;}
     if((a.t-=dt)<0){const L=a.lead?a:fauna.find(b=>b.h===a.h&&b.lead)||a;let ok=false;
-      for(let k=0;k<8&&!ok;k++){const r=a.lead?1.5+Math.random()*2:.4+Math.random()*1.1,th=Math.random()*6.28,tx=L.fx+Math.cos(th)*r,ty=L.fy+Math.sin(th)*r;
-        if(wild(Math.floor(tx),Math.floor(ty))&&W.trees[idx(Math.floor(tx),Math.floor(ty))]<=2&&!builtNear(Math.floor(tx),Math.floor(ty),1)){a.tx=tx;a.ty=ty;ok=true;}}   // graze in meadows and light woods, where they can be seen
+      for(let k=0;k<8&&!ok;k++){const r=a.lead?1.5+Math.random()*2:.7+Math.random()*1.1,th=Math.random()*6.28,tx=L.fx+Math.cos(th)*r,ty=L.fy+Math.sin(th)*r;
+        if(wild(Math.floor(tx),Math.floor(ty))&&!fauna.some(b=>b!==a&&b.st!=='fall'&&Math.hypot((b.st==='walk'?b.tx:b.fx)-tx,(b.st==='walk'?b.ty:b.fy)-ty)<.75)&&W.trees[idx(Math.floor(tx),Math.floor(ty))]<=2&&!builtNear(Math.floor(tx),Math.floor(ty),1)){a.tx=tx;a.ty=ty;ok=true;}}   // graze in meadows and light woods, where they can be seen
       if(ok)a.st='walk';else a.t=1;}}
   for(const hu of hunters){hu.ph+=dt;const tg=hu.tgt;
     if(hu.st==='home'){if((hu.t-=dt)<0){hu.t=3;const hx=hu.home%N+.5,hy=(hu.home/N|0)+.5;let best=null,bd=14;
@@ -7058,7 +7074,11 @@ function drawSpr(c,sp,x,y){if(castSh&&shA>.01&&!sp.noSh){const sh=shadowOf(sp.lo
       else{const wx=x-swayDX+sp.ox+sh.dx+X0,wy=y+sp.oy+Y0;shRec.push(sh.c,wx,wy);shHash=(Math.imul(shHash,31)+(sp.id||(sp.id=++spIds))*977+wx*7+wy*13+sunB*131)|0;}}}
   const blit=bendDX?bent:sp.hd?(img,X,Y)=>c.drawImage(img,X,Y,sp.w,sp.h):(img,X,Y)=>c.drawImage(img,X,Y);if(bendDX)bentC=c,bentH=sp.h;
   if(!(nightF>.995&&sp.n&&nCovers(sp)))blit(sp.c,x+sp.ox,y+sp.oy);if(nightF>.01&&sp.n){const a=c.globalAlpha;c.globalAlpha=a*nightF;blit(litNow?sp.n:nightDark(sp),x+sp.ox,y+sp.oy);c.globalAlpha=a;}   /* deep in the night the night sprite hides the day one: skip drawing it */
-  if(capA>.01&&(sp.g!==0||sp.still)&&!sp.hd){const cp=capOf(sp);if(cp){const a=c.globalAlpha;c.globalAlpha=a*capA;blit(cp,x+sp.ox,y+sp.oy);c.globalAlpha=a;}}}
+  if(capA>.01&&(sp.g!==0||sp.still)&&!sp.hd){const cp=capOf(sp);if(cp){const a=c.globalAlpha;c.globalAlpha=a*capA;blit(cp,x+sp.ox,y+sp.oy);c.globalAlpha=a;}}
+  if(redNow&&!sp.hd){const rc=redOf(sp);if(rc){const a=c.globalAlpha;c.globalAlpha=a*.55;blit(rc,x+sp.ox,y+sp.oy);c.globalAlpha=a;}}}
+// the bulldozer's mark: a building about to be knocked down is washed in orange-red, in its own shape (one tinted copy per sprite)
+let redNow=false,bdTint=null;const redMap=new WeakMap();function redOf(sp){let r=redMap.get(sp);if(r!==undefined)return r;r=null;
+  try{const cv=document.createElement('canvas');cv.width=sp.c.width;cv.height=sp.c.height;const x=cv.getContext('2d');x.drawImage(sp.c,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#ff4a28';x.fillRect(0,0,cv.width,cv.height);r=cv;}catch(e){}redMap.set(sp,r);return r;}
 // does the night sprite cover every pixel of the day one (so at full night the day one need not be drawn under it)? checked once per sprite
 const nCov=new WeakMap();function nCovers(sp){let v=nCov.get(sp);if(v!==undefined)return v;v=false;
   try{const w=sp.c.width,h=sp.c.height;if(sp.n.width===w&&sp.n.height===h){const a=sp.c.getContext('2d').getImageData(0,0,w,h).data,b=sp.n.getContext('2d').getImageData(0,0,w,h).data;v=true;for(let i=3;i<a.length;i+=4)if(a[i]>0&&b[i]<a[i]){v=false;break;}}}catch(e){}
@@ -7360,13 +7380,15 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
   if(overlay)for(let n=0;n<visN;n+=3){const i=visBuf[n];const sp=heatSpr(i);if(sp)c.drawImage(sp.c,visBuf[n+1]-16,visBuf[n+2]);}
   // cursor & previews
   const tl=T(tool);let ghost=null;
+  bdTint=null;if(tl.id==='bulldoze'){const src=drag&&drag.mode==='build'?tilesFor(tl,drag.a,drag.b):hover?[hover]:[];if(target)src.push(target.g);
+    for(const[x,y]of bdFoot(src)){const j=idx(x,y),k=W.kind[j];if(k&&k!==K.ROAD&&k!==K.RAIL)(bdTint||(bdTint=new Set())).add(rootOf(j));}}
   const tileSp=(sp,x,y)=>c.drawImage(sp.c,(x-y)*16-X0-16,(x+y)*8-Y0);
   if(tl.id!=='inspect'){const tiles=drag&&drag.mode==='build'?tilesFor(tl,drag.a,drag.b):(hover?(tl.drag==='rect'?tilesFor(tl,hover,hover):[hover]):[]);
     if(tl.id==='avenue'&&drag&&drag.mode==='build'){const tw=aveExpand(tiles),set=new Set(tw.filter(([x,y])=>validAt(tl,x,y)).map(([x,y])=>idx(x,y)));c.globalAlpha=.85;
       for(const[x,y]of tw){if(!set.has(idx(x,y))){tileSp(SP.hl.bad,x,y);continue;}const code=wideMap.get(idx(x,y));tileSp(SP.wide[W.era>=5?1:0][code>=4?1:0][(code-2)%2][3],x,y);tileSp(SP.hl.road,x,y);}c.globalAlpha=1;}
     else if((tl.id==='road'||tl.id==='avenue')&&drag&&drag.mode==='build'){const set=new Set(tiles.filter(([x,y])=>validAt(tl,x,y)).map(([x,y])=>idx(x,y)));c.globalAlpha=.85;
       for(const[x,y]of tiles){if(!set.has(idx(x,y))){tileSp(SP.hl.bad,x,y);continue;}tileSp((tl.id==='avenue'||W.level[idx(x,y)]&&W.kind[idx(x,y)]===K.ROAD?(W.era>=5?SP.aveF:SP.ave):W.era>=5?SP.roadF:W.era>=4?SP.road:SP.roadE[W.era])[roadMask(x,y,set)],x,y);tileSp(SP.hl.road,x,y);}c.globalAlpha=1;}
-    else for(const[x,y]of tiles){const ok=validAt(tl,x,y);
+    else for(const[x,y]of tl.id==='bulldoze'?bdFoot(tiles):tiles){const ok=validAt(tl,x,y);
       if(tl.size>1){for(let dy=0;dy<tl.size;dy++)for(let dx=0;dx<tl.size;dx++)if(inb(x+dx,y+dy))tileSp(ok?SP.hl.build:SP.hl.bad,x+dx,y+dy);}
       else tileSp(ok?SP.hl[tl.hl]:(tl.id==='bulldoze'?SP.outline:SP.hl.bad),x,y);
       if(ok&&!tl.drag)ghost=[x,y];}}
@@ -7395,7 +7417,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
     for(let k=0;k<=sz-2;k++)if(inb(ax+k,ay+sz))redo(idx(ax+k,ay+sz));for(let k=0;k<=sz-3;k++)if(inb(ax+sz,ay+k))redo(idx(ax+sz,ay+k));};
   // the far gate of each level crossing goes down first, so trains on the neighbouring rail tiles pass in front of it
   for(let n=0;n<visN;n+=3){const i=visBuf[n];if(w.rail[i]&&w.kind[i]===K.ROAD)drawGates(c,i,i%N,i/N|0,visBuf[n+1],visBuf[n+2],0);}
-  for(let n=0;n<visN;n+=3){const i=visBuf[n],sx=visBuf[n+1],sy=visBuf[n+2],x=i%N,y=i/N|0,k=w.kind[i];
+  for(let n=0;n<visN;n+=3){const i=visBuf[n],sx=visBuf[n+1],sy=visBuf[n+2],x=i%N,y=i/N|0,k=w.kind[i];redNow=false;
     const bs=bbk.get(i);if(bs)for(const b of bs)drawBoat(c,b);
     const fs=fbk.get(i);if(fs&&k!==K.ROAD)for(const o of fs.sort((p,q)=>(p.fx+p.fy)-(q.fx+q.fy)))drawFaunaObj(c,o);   // on a road they are drawn with the traffic, back to front
     const ts=tbk.get(i);if(ts)for(const tc of ts)drawTrainCar(c,tc);
@@ -7425,6 +7447,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
           for(const[dY,Y,fY]of all){if(dY>=dX)continue;const[qx,qy]=trafficAt(Y,fY);if(Math.abs(px-qx)>34||Math.abs(py-qy)>20)continue;
             c.save();c.beginPath();c.rect(qx-26,qy-30,52,38);c.clip();fX?drawFaunaObj(c,X):drawCar(c,X);for(const[dZ,Z,fZ]of all)if(dZ>dX)fZ?drawFaunaObj(c,Z):drawCar(c,Z);c.restore();}}}
       if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);if(lanternOn&&w.terrain[i]!==1)lanternStreet(c,x,y,sx,sy,i);continue;}
+    redNow=!!(bdTint&&k&&bdTint.has(rootOf(i)));
     if(k===K.NONE){const t=w.trees[i];if(t){const pts=[];for(let j=0;j<t;j++)pts.push([.2+.6*hash(x,y,j*3+1),.2+.6*hash(x,y,j*3+2),(hash(x,y,j+40)*SP.tree.length)|0]);
         pts.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);const ph=now/(stormy?420:1700)+x*.9+y*.45;for(let j=0;j<pts.length;j++){const[u,v,s]=pts[j];bendDX=Math.round(Math.sin(ph+j*1.7)*(stormy?2.6:.8)+(stormy?.9:0));drawSpr(c,treeLook(s,x,y,j),sx+(u-v)*16,sy+(u+v)*8);}bendDX=0;}}
     else if(k>=K.RES&&k<=K.IND){const L=w.level[i];let sp=null;const ba=L>=2&&!w.build[i]?bigAt(x,y):-1;
@@ -8518,14 +8541,21 @@ function showTip(btn,o,isOv,brief){festWhy=false;const tip=$('#tip'),why=!isOv&&
   else{tip.style.left=(r.right+14)+'px';tip.style.top=clamp(r.top+r.height/2-tr.height/2,8,innerHeight-tr.height-8)+'px';}
   clearTimeout(tipTimer);if(brief)tipTimer=setTimeout(hideTip,1800);}
 function hideTip(){$('#tip').hidden=true;}
-function toast(msg,type='info'){const box=$('#toasts'),el=document.createElement('div');el.className='toast '+type;
+// while an era dialog is open, and for 15 s after it closes, notes queue up and show one at a time instead of piling up over the map
+let toastQ=[],toastQUntil=0,toastBusy=0;
+const toastHeld=()=>{const m=$('#eraModal');return !!(m&&!m.hidden)||performance.now()<toastQUntil;};
+function toast(msg,type='info'){if(toastHeld()){if(!toastQ.some(q=>q[0]===msg))toastQ.push([msg,type]);if(toastQ.length>5)toastQ.splice(toastQ.findIndex(q=>q[1]!=='good')>=0?toastQ.findIndex(q=>q[1]!=='good'):0,1);toastPump();return;}
+  toastShow(msg,type,4300);}
+function toastShow(msg,type,ms){const box=$('#toasts'),el=document.createElement('div');el.className='toast '+type;
   el.innerHTML=`<span class="ti">${svg(type==='warn'?'warn':type==='good'?'star':'info',2)}</span><span></span>`;el.lastChild.textContent=kx(msg);box.prepend(el);
-  while(box.children.length>3)box.lastChild.remove();setTimeout(()=>el.classList.add('out'),4300);setTimeout(()=>el.remove(),4650);}
+  while(box.children.length>3)box.lastChild.remove();setTimeout(()=>el.classList.add('out'),ms);setTimeout(()=>el.remove(),ms+350);}
+function toastPump(){const m=$('#eraModal');if(m&&!m.hidden||!toastQ.length||performance.now()<toastBusy)return;const[msg,type]=toastQ.shift(),ms=toastQ.length?2600:4300;
+  toastShow(msg,type,ms);toastBusy=performance.now()+ms+350;setTimeout(toastPump,ms+400);}
 function openMenu(){$('#menu').hidden=false;$('#mResume').focus();}
 function closeMenu(){$('#menu').hidden=true;}
 
 let hudT=0,lastRank='';
-function updateHud(force){if(!force&&now-hudT<250)return;hudT=now;if(checkWonder())return;const S=W.st,b=budget();
+function updateHud(force){if(!force&&now-hudT<250)return;hudT=now;fsUI();if(checkWonder())return;const S=W.st,b=budget();
   $('#pop').textContent=fmt(S.pop);const f=$('#funds');f.textContent=money(W.funds);f.classList.toggle('neg',W.funds<0);
   const d=$('#delta');d.textContent=W.month?(W.lastNet>=0?'+':'')+fmt(W.lastNet):'';d.classList.toggle('neg',W.lastNet<0);
   $('#date').textContent=`${yearStr(ERAS[W.era].year+Math.floor((W.cm-W.cmEra)/12))} ${W.cm%12+1}월${W.wx?' · '+WX_NAME[W.wx]:''}`;
@@ -8663,7 +8693,11 @@ view.addEventListener('pointerup',endPointer);view.addEventListener('pointercanc
 view.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;$('#cost').hidden=true;}});
 function clearTarget(){target=null;const el=$('#tconf');if(el)el.hidden=true;}
 // the tiles a tap would build on (a boulevard pair for an avenue), whether all of them can be built, and what it costs
-function tgtTiles(t,x,y,sz){if(t.id==='avenue')return aveExpand([[x,y]]);const out=[];for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++)if(inb(x+dx,y+dy))out.push([x+dx,y+dy]);return out;}
+// the bulldozer marks every tile of a big building it touches, since it knocks the whole building down
+function bdFoot(tiles){const seen=new Set(),out=[];for(const[x,y]of tiles){if(!inb(x,y))continue;const i=idx(x,y),a=W.kind[i]?W.anchor[i]:-1;
+    if(a>=0){const ax=a%N,ay=a/N|0;for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++){if(!inb(ax+dx,ay+dy))continue;const j=idx(ax+dx,ay+dy);if(W.anchor[j]===a&&!seen.has(j)){seen.add(j);out.push([ax+dx,ay+dy]);}}}
+    else if(!seen.has(i)){seen.add(i);out.push([x,y]);}}return out;}
+function tgtTiles(t,x,y,sz){if(t.id==='avenue')return aveExpand([[x,y]]);const out=[];for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++)if(inb(x+dx,y+dy))out.push([x+dx,y+dy]);return t.id==='bulldoze'?bdFoot(out):out;}
 function tgtCost(t,x,y){return t.id==='avenue'?planCost(t,[[x,y]]).c:costAt(t,x,y);}
 function tgtOk(t,x,y){if(t.id==='avenue'){const tw=aveExpand([[x,y]]);return tw.length===2&&tw.every(([a,b])=>validAt(t,a,b))&&tgtCost(t,x,y)<=W.funds;}return validAt(t,x,y)&&costAt(t,x,y)<=W.funds;}
 function showTarget(){const el=$('#tconf');if(!target){el.hidden=true;return;}const t=T(tool),[x,y]=target.g,ok=t.id==='avenue'?aveExpand([[x,y]]).every(([a,b])=>validAt(t,a,b)):validAt(t,x,y),c=ok?tgtCost(t,x,y):0,rich=c<=W.funds;
@@ -8836,8 +8870,33 @@ function fireTest(){const SK2=K.FIRE;newGame('era4');closeEra();if(typeof closeM
   if(best<0){toast('불낼 건물을 찾지 못했어요.','warn');return;}W.fire[best]=14;fireTry.clear();
   const bx=best%N,by=best/N|0,sx2=st%N,sy2=st/N|0;cam.s=Math.max(cam.s,3);cam.x=((bx+sx2)/2-(by+sy2)/2)*16;cam.y=((bx+sx2)/2+(by+sy2)/2)*8;setSpeed(1);updateHud(true);
   toast(`🔥 (${bx}, ${by}) 건물에 불이 났어요! 소방서에서 소방차가 출동해요.`,'warn');}
+// 첫 걸음: three guided steps for a brand-new Stone Age game: lay a path, paint hut plots, light another campfire. Each pays a small
+// reward, and finishing all three a bonus. Shown once per player (a skip counts), kept in W.adv so a reload resumes it.
+const FS=[{id:'road',k:()=>K.ROAD,rw:40,t:n=>L2(`${n}을 깔아 보세요`,`Lay a ${n}`),h:n=>L2(`아래 <b>${n}</b>을 누르고 모닥불 옆 땅을 쭉 그어요`,`Tap <b>${n}</b> below and drag along the ground by the campfire`)},
+  {id:'res',k:()=>K.RES,rw:60,t:n=>L2(`${n}를 칠해 보세요`,`Paint ${n} tiles`),h:n=>L2(`<b>${n}</b>를 누르고 길 옆을 손가락으로 칠해요`,`Tap <b>${n}</b> and paint beside the path`)},
+  {id:'firepit',k:()=>K.FIREPIT,rw:100,t:n=>L2(`${n}을 하나 더 피워요`,`Light another ${n}`),h:n=>L2(`움집은 불씨가 닿아야 자라요. <b>${n}</b>을 새 움집 곁에`,`Huts only grow where the fire reaches. Put a <b>${n}</b> by the new huts`)}],FS_BONUS=200;
+const fsSeen=()=>{try{return localStorage.getItem('dotcity.fs')==='1';}catch(e){return false;}},fsMark=()=>{try{localStorage.setItem('dotcity.fs','1');}catch(e){}};
+const fsCnt=k=>{let n=0;for(let i=0;i<N*N;i++)if(W.kind[i]===k)n++;return n;},fsName=id=>tr(tn(T(id)));
+let fsShown=-1;
+function fsStart(){W.adv.fs=0;W.adv.fsB=fsCnt(FS[0].k());}
+function fsEnd(){delete W.adv.fs;delete W.adv.fsB;fsMark();fsUI();}
+function fsCheck(){const s=W.adv&&W.adv.fs;if(s==null||!FS[s])return;const st=FS[s];if(fsCnt(st.k())<=W.adv.fsB)return;
+  W.funds+=st.rw;sfx('win');W.adv.fs=s+1;
+  if(W.adv.fs>=FS.length){W.funds+=FS_BONUS;fsEnd();const d=document.createElement('div');d.id='fsDone';d.innerHTML=`${L2('첫 걸음 완료!','First steps done!')} 🎉<small>${L2(`보상 +${money(st.rw+FS_BONUS)}<br>이제 마음껏 키워 보세요`,`Reward +${money(st.rw+FS_BONUS)}<br>Now grow it your way`)}</small>`;
+    document.querySelectorAll('#fsDone').forEach(e=>e.remove());document.body.append(d);setTimeout(()=>d.remove(),3800);fireworks();}
+  else{W.adv.fsB=fsCnt(FS[W.adv.fs].k());toast(L2(`첫 걸음 ${s+1}/3 완료! +${money(st.rw)}`,`First step ${s+1}/3 done! +${money(st.rw)}`),'good');}
+  save();updateHud(true);}
+function fsUI(){let c=$('#fsCard');const s=W.adv?W.adv.fs:null,st=s!=null?FS[s]:null,modal=document.querySelector('.modal:not([hidden])');
+  document.querySelectorAll('.fs-ring').forEach(e=>{if(!st||e.dataset.id!==st.id)e.classList.remove('fs-ring');});
+  if(!st){if(c)c.remove();fsShown=-1;return;}
+  if(!c){c=document.createElement('div');c.id='fsCard';document.body.append(c);c.addEventListener('click',e=>{if(e.target.closest('.x')){fsEnd();sfx('click');}});}
+  c.hidden=!!modal;if(modal)return;
+  const n=fsName(st.id);if(fsShown!==s){fsShown=s;c.innerHTML=`<div class="k">${s+1}</div><div class="t">${st.t(n)}</div><div class="r">${L2('보상','Reward')}<br>+${money(st.rw)}</div><div class="h">${st.h(n)}</div><div class="dots">${FS.map((_,j)=>`<i class="${j<=s?'on':''}"></i>`).join('')}<button class="x">${L2(`${s+1}/3 · 건너뛰기`,`${s+1}/3 · skip`)}</button></div>`;
+    const b=document.querySelector(`#tools [data-id="${st.id}"]`);if(b){b.classList.add('fs-ring');try{b.scrollIntoView({block:'nearest',inline:'center'});}catch(e){}}}
+  else{const b=document.querySelector(`#tools [data-id="${st.id}"]`);if(b&&!b.classList.contains('fs-ring'))b.classList.add('fs-ring');}
+  let top=innerHeight;for(const e of [$('#tools'),$('#tax')]){if(!e)continue;const q=e.getBoundingClientRect();if(q.height&&q.top>innerHeight/2)top=Math.min(top,q.top);}c.style.bottom=(innerHeight-top+10)+'px';}
 function newGame(mode){W=blankWorld((Math.random()*1e9)|0);genTerrain(W);cars=[];parts=[];boats=[];trains=[];naru=[];oxCarts=[];farmers=[];dolEv=null;incidents.length=0;selected=null;$('#info').hidden=true;
-  if(mode==='stone'||mode==='era0')starterStone();else if(mode==='modern')starter();else if(mode.startsWith('era'))starterEra(+mode.slice(3));else{W.funds=300;recompute();}
+  if(mode==='stone'||mode==='era0'){starterStone();if(!fsSeen())fsStart();}else if(mode==='modern')starter();else if(mode.startsWith('era'))starterEra(+mode.slice(3));else{W.funds=300;recompute();}
   buildTools();setTool('inspect');$('#cityName').value=W.name;centerCam();save();updateHud(true);
   if(mode==='modern')toast('현대 도시 샌드박스입니다.','info');else showEra(false);
   if(mode==='empty')toast('빈 땅이에요. 먼저 모닥불(6)을 피우고, 그 5칸 안에 흙길(R)과 움집 터(1)를 놓으세요.','info');}
@@ -8854,7 +8913,7 @@ function start2(data){
   for(const e of SP.train)if(e)for(const t of e)for(const sp of t)sp.g=0;for(const set of[...SP.bridge,...SP.bridgeA,...SP.railBrA,...SP.railBrB,...SP.bridgeW.flat()])if(set)for(const sp of set)if(sp)sp.noSh=true;
   let loaded=false;
   try{const s=data&&data.save||localStorage.getItem(KEY);if(s){W=deserialize(s);recompute();loaded=true;}}catch(e){W=null;}
-  if(!loaded){W=blankWorld((Math.random()*1e9)|0);genTerrain(W);starterStone();save();}
+  if(!loaded){W=blankWorld((Math.random()*1e9)|0);genTerrain(W);starterStone();if(!fsSeen())fsStart();save();}
   buildUI();setTool('inspect');setSpeed(1);$('#cityName').value=W.name;centerCam();
   if(data&&data.cam)Object.assign(cam,data.cam);
   for(let k=0;k<40;k++)spawnCar();
