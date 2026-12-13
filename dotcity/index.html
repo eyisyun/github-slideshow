@@ -4467,7 +4467,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
         for(let j=0;j<3;j++)for(let k=0;k<2;k++)P(x+1+k,y-10+j,j===1?[col('#c0392b'),col('#ff8a4a')]:[col('#8a2a1e'),col('#ff6a3a')]);}]);}
       const L=[...[.42].map(w=>{const[x,y]=A(.8,w);return[x+1,y-9];}),[wx-4,wy-2],[wx+4,wy-2]];
       items.sort((p,q)=>p[0]-q[0]);for(const[,f,wh]of items)if(!whOnly||wh)f();
-      return mk(pb,-42,32-92,true,whOnly?null:{lights:L,hb:{pier:A(.8,.56),door:[wx-8,wy+9],wh:[wx,wy+8],gate:[wx-1,wy+11],boat:[bt[0]-4,bt[1]-4*bt[2]*.5]}});};
+      return mk(pb,-42,32-92,true,whOnly?null:{lights:L,hb:{pier:A(.8,.56),door:A(.8,.56)[0]-wx>20?[wx+8,wy+9]:[wx-8,wy+9],wh:[wx,wy+8],gate:(([px,py])=>{const vx=px-wx,vy=py-wy-8,l=Math.hypot(vx,vy)||1;return[Math.round(wx+vx/l*19),Math.round(wy+8+vy/l*19)];})(A(.8,.56)),boat:[bt[0]-4,bt[1]-4*bt[2]*.5]}});};
     SP.port2=[
       landing(0,0),landing(1,0),
       harbor(0,0),
