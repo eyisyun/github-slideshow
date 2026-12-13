@@ -496,7 +496,7 @@ if(LANG==='en'){document.documentElement.lang='en';
    DOT CITY — pixel isometric city builder
    ================================================================ */
 const N=96, SLAB=12;   // map size; saves from the old 64x64 map are moved into the middle on load (see deserialize)
-const O64=(N-64)>>1;   // offset of the old 64x64 layout (starter towns, migrated saves) inside the bigger map
+const O64=(N-64)>>1,MAPK=N*N/4096;   /* MAPK: per-day random samplers were tuned on 64x64; scale them so each tile is rolled as often */   // offset of the old 64x64 layout (starter towns, migrated saves) inside the bigger map
 const K={NONE:0,ROAD:1,RES:2,COM:3,IND:4,PARK:5,POLICE:6,WIND:7,COAL:8,FIRE:9,SCHOOL:10,HALL:11,STADIUM:12,TOWER:13,FIREPIT:14,WELL:15,DOLMEN:16,MOUND:17,PALACE:18,STATION:19,ELEV:20,HOSP:21,PORT:22,RAIL:23,DEPOT:24,DECO:25,AIRPORT:26,THEME:27,AD:28,YEOK:29,CHIEF:30,JEONG:31,DISC:32,BPARK:33,SUP:34,BDECO:35};
 const SIZE={[K.COAL]:2,[K.SCHOOL]:2,[K.HALL]:2,[K.STADIUM]:3,[K.DOLMEN]:2,[K.MOUND]:2,[K.PALACE]:2,[K.STATION]:2,[K.ELEV]:2,[K.AIRPORT]:5,[K.THEME]:3,[K.AD]:2,[K.DEPOT]:2,[K.PORT]:2,[K.YEOK]:2,[K.CHIEF]:3,[K.JEONG]:3,[K.DISC]:2,[K.BPARK]:2,[K.SUP]:2,[K.BDECO]:2,[K.POLICE]:2,[K.FIRE]:2,[K.HOSP]:2};const sizeOf=k=>SIZE[k]||1;
 const rootOf=i=>W.anchor[i]>=0?W.anchor[i]:i,isRoot=i=>W.anchor[i]===i||W.anchor[i]<0;
@@ -517,7 +517,7 @@ const THEMES=[
 const LANDMARK={[K.HALL]:1500,[K.STADIUM]:4000,[K.TOWER]:10000};
 // The city evolves through six eras. Each era caps building levels, swaps art, and ends with a wonder.
 const ERAS=[
-  {name:'석기시대',short:'석기',year:-8000,cur:'조개',costMul:.15,next:800,grow:.045,build:1.5,trip:.35,maxL:{2:2,3:1,4:1},
+  {name:'석기시대',short:'석기',year:-8000,cur:'조개',costMul:.15,next:400,grow:.045,build:1.5,trip:.35,maxL:{2:2,3:1,4:1},
    story:'사람들이 모닥불 곁에 모여 살기 시작했어요. 흙길을 내고 움집 터를 정해 부족을 키우세요.',
    unlock:['모닥불: 반경 5칸에 불씨를 나눠줘요. 움집은 불씨가 닿아야 자라요','움집 터 · 교역터 · 채집터','선돌: 주변 땅값을 올려요','약초 움막: 주민의 건강을 돌봐요 (G)'],goal:'목표를 모두 채우고 고인돌을 세우면 청동기시대로!'},
   {name:'청동기시대',short:'청동기',year:-2000,cur:'청동',costMul:.3,next:2500,grow:.015,build:4,trip:.45,maxL:{2:3,3:3,4:3},
@@ -540,8 +540,8 @@ const ERAS=[
 const lvAtLeast=(S,k,L)=>{const a=S.lvc&&S.lvc[k];if(!a)return 0;let n=0;for(let l=L;l<a.length;l++)n+=a[l];return n;};
 const cntOf=(S,...ks)=>ks.reduce((n,k)=>n+((S.cnt&&S.cnt[k])||0),0);
 const GOALS=[
-  [{t:'인구 800명',v:S=>S.pop,n:800},{t:'모닥불 4개',v:S=>cntOf(S,K.FIREPIT),n:4,tool:'firepit'},{t:'선돌 3곳',v:S=>cntOf(S,K.PARK),n:3,tool:'park'},
-   {t:'큰 움집 24채',v:S=>lvAtLeast(S,K.RES,2),n:24},{t:'교역터 12곳',v:S=>lvAtLeast(S,K.COM,1),n:12},{t:'약초 움막 1곳',v:S=>cntOf(S,K.HOSP),n:1,tool:'hosp'}],
+  [{t:'인구 400명',v:S=>S.pop,n:400},{t:'모닥불 4개',v:S=>cntOf(S,K.FIREPIT),n:4,tool:'firepit'},{t:'선돌 3곳',v:S=>cntOf(S,K.PARK),n:3,tool:'park'},
+   {t:'큰 움집 12채',v:S=>lvAtLeast(S,K.RES,2),n:12},{t:'교역터 8곳',v:S=>lvAtLeast(S,K.COM,1),n:8},{t:'약초 움막 1곳',v:S=>cntOf(S,K.HOSP),n:1,tool:'hosp'}],
   [{t:'인구 2,500명',v:S=>S.pop,n:2500},{t:'우물 6개',v:S=>cntOf(S,K.WELL),n:6,tool:'well'},{t:'큰 장터 20곳',v:S=>lvAtLeast(S,K.COM,2),n:20},
    {t:'청동 공방 30곳',v:S=>lvAtLeast(S,K.IND,2),n:30},{t:'당산나무·선돌 8곳',v:S=>cntOf(S,K.PARK),n:8,tool:'park'},{t:'약초방 2곳',v:S=>cntOf(S,K.HOSP),n:2,tool:'hosp'}],
   [{t:'인구 6,000명',v:S=>S.pop,n:6000},{t:'대갓집 40채',v:S=>lvAtLeast(S,K.RES,3),n:40},{t:'객주 15곳',v:S=>lvAtLeast(S,K.COM,3),n:15},
@@ -4574,7 +4574,7 @@ function starterStone(){const w=W;w.era=0;w.eraStart=0;w.cmEra=0;
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(x+dx,y+dy)&&w.kind[idx(x+dx,y+dy)]===K.ROAD)near=true;if(!near)continue;
     placeRaw(x>=34+O64&&y>=33+O64?K.IND:x>=33+O64&&y<=31+O64?K.COM:K.RES,x,y);}
   recompute();for(let d=0;d<30*2;d++)simDay(true);
-  w.month=0;w.day=0;w.cm=0;w.cmEra=0;w.ct=0;w.funds=150;w.lastNet=0;w.adv={};w.ms=MS.filter(m=>w.st.pop>=m[0]).length;}
+  w.month=0;w.day=0;w.cm=0;w.cmEra=0;w.ct=0;w.funds=400;w.lastNet=0;w.adv={};w.ms=MS.filter(m=>w.st.pop>=m[0]).length;}
 function starter(){const w=W;w.era=4;
   const road=(x,y)=>{if(inb(x,y)&&w.terrain[idx(x,y)]!==1)placeRaw(K.ROAD,x,y);};
   const h=(y,a,b)=>{for(let x=a;x<=b;x++)road(x+O64,y+O64);},v=(x,a,b)=>{for(let y=a;y<=b;y++)road(x+O64,y+O64);};
@@ -4685,7 +4685,8 @@ function recompute(){const w=W,S=w.st,NN=N*N;
   S.dI=clamp((pop*.36-ji+30)/Math.max(40,pop*.12)-tf+lb+Math.min(.12,DMC.I*.04),-1,1);S.dR=clamp(S.dR+Math.min(.12,DMC.R*.04),-1,1);S.dC=clamp(S.dC+Math.min(.12,DMC.C*.04),-1,1);}
 // [land value, population] needed for each level
 const REQ={[K.RES]:[null,[0,0],[.27,0],[.44,900],[.62,5000,.5],[.7,18000,.6]],[K.COM]:[null,[0,0],[.27,250],[.45,1800],[.62,8000,.5],[.7,20000,.6]],[K.IND]:[null,[0,0],[0,400],[0,2500],[0,12000]]};
-function levelCap(k,i,keep){const v=W.lv[i]+(keep?.12:0),p=W.st.pop*(keep?1.5:1),R=REQ[k];let c=1;
+const lvEra=()=>W.era===0?.08:0;   // the Stone Age counts land as a little dearer, so big huts come within reach early
+function levelCap(k,i,keep){const v=W.lv[i]+lvEra()+(keep?.12:0),p=W.st.pop*(keep?1.5:1),R=REQ[k];let c=1;
   for(let L=2;L<R.length;L++){if(v>=R[L][0]&&p>=R[L][1]&&W.edu[i]>=(R[L][2]||0)&&(k!==K.RES||L<3||keep||W.health[i]>=.35))c=L;else break;}
   if(k===K.RES&&W.pol[i]>(keep?.72:.55))c=1;
   if(W.crime[i]>.6)c=Math.max(1,c-1);
@@ -4697,7 +4698,7 @@ function nextNeed(k,i){const w=W,L=w.level[i],R=REQ[k];
   if(L+1>=R.length)return'최고 단계예요';
   if(L>=ERAS[Math.min(5,w.te[i])].maxL[k])return w.te[i]<W.era?'곧 새 시대 양식으로 다시 지어요':'더 크게 자라려면 다음 시대로 가야 해요';
   if(W.era>=3&&!w.grid[i]&&L>=2)return'3단계부터는 전기가 필요해요. 발전소와 이어주세요';
-  const q=R[L+1],miss=[];if(w.lv[i]<q[0])miss.push(`땅값 ${Math.round(q[0]*100)}`);if(w.st.pop<q[1])miss.push(`인구 ${fmt(q[1])}명`);if(q[2]&&w.edu[i]<q[2])miss.push('학교(교육 50)');if(k===K.RES&&L+1>=3&&w.health[i]<.35)miss.push(`${tn(T('hosp'))}(건강 35)`);
+  const q=R[L+1],miss=[];if(w.lv[i]+lvEra()<q[0])miss.push(`땅값 ${Math.round(q[0]*100)}`);if(w.st.pop<q[1])miss.push(`인구 ${fmt(q[1])}명`);if(q[2]&&w.edu[i]<q[2])miss.push('학교(교육 50)');if(k===K.RES&&L+1>=3&&w.health[i]<.35)miss.push(`${tn(T('hosp'))}(건강 35)`);
   if(k===K.RES&&w.pol[i]>.55)miss.push('오염 줄이기');if(w.crime[i]>.6)miss.push('범죄 줄이기');
   if(w.jam[i]>1)miss.push('교통 체증 해소');
   if(miss.length)return'다음 단계: '+miss.join(', ')+' 필요';
@@ -4721,11 +4722,11 @@ function fireDay(quiet){const w=W;
     if(!cov&&Math.random()<(w.st.fires?.022:.09)){const d=DIRS[(Math.random()*4)|0],x=i%N+d[0],y=(i/N|0)+d[1];if(inb(x,y))ignite(idx(x,y),quiet);}
     if(!w.fire[i]&&!cov){w.level[i]=0;w.build[i]=0;if(!quiet)dust(i%N+.5,(i/N|0)+.5,'#3a3438');}}}
 function simDay(quiet){const w=W;w.day++;autoWeather(w,quiet);if(!quiet)maybeIncident();
-  if(w.wx===1&&w.era<3)for(let k=0;k<50;k++){const i=(Math.random()*N*N)|0;if(w.kind[i]===K.IND||w.kind[i]===K.PARK)growTile(i);}   // rain waters the fields
-  for(let k=0;k<170;k++)growTile((Math.random()*N*N)|0);
+  if(w.wx===1&&w.era<3)for(let k=0;k<50*MAPK;k++){const i=(Math.random()*N*N)|0;if(w.kind[i]===K.IND||w.kind[i]===K.PARK)growTile(i);}   // rain waters the fields
+  for(let k=0;k<170*MAPK;k++)growTile((Math.random()*N*N)|0);   // as many rolls per tile as on the old 64x64 map
   for(let i=0;i<N*N;i++)if(w.build[i]>0)w.build[i]--;
   fireDay(quiet);if(!quiet)disDay();
-  if(w.era>0)for(let k=0;k<30;k++){const i=(Math.random()*N*N)|0,kd=w.kind[i];if(!kd||w.te[i]>=w.era||(kd===K.COAL&&w.era>=5&&w.te[i]<5))continue;
+  if(w.era>0)for(let k=0;k<30*MAPK;k++){const i=(Math.random()*N*N)|0,kd=w.kind[i];if(!kd||w.te[i]>=w.era||(kd===K.COAL&&w.era>=5&&w.te[i]<5))continue;
     if(sizeOf(kd)>1&&w.anchor[i]>=0){const a=w.anchor[i];if(kd===K.COAL&&w.era>=5)continue;for(let dy=0;dy<sizeOf(kd);dy++)for(let dx=0;dx<sizeOf(kd);dx++)w.te[a+dy*N+dx]=w.era;continue;}
     w.te[i]=w.era;if(kd>=K.RES&&kd<=K.IND&&w.level[i]&&!w.build[i]&&!w.fire[i])w.build[i]=5+(Math.random()*5|0);}
   if(w.day%10===0){recompute(); // empty lots whose conditions are met start building within a few days
@@ -4738,12 +4739,12 @@ const CAL_T=20;
 // a game month passes every 30*DAY seconds (under 5 s), so later eras, where big populations pile up money, scale both sides of the budget down
 // by ECON: buildings cost real thought and a top-up pack is worth minutes of play. Early eras keep their pace (wonders there are bought with savings).
 const ECON=[1,1,.7,.5,.4,.4];
-function budget(){const S=W.st;const income=Math.round((festOn()?1.25:1)*(jang?1.2:1)*(isMatchDay()?1.1:1)*(S.halls?1.05:1)*(W.era>=4&&S.halls&&(W.vday||0)%5===3?1.05:1)*(S.pop+(S.jobsC+S.jobsI)*.9)*W.tax/100*1.1*[.4,.5,.65,.85,1,1.2][W.era]*ECON[W.era]);
+function budget(){const S=W.st;const income=Math.round((festOn()?1.25:1)*(jang?1.2:1)*(isMatchDay()?1.1:1)*(S.halls?1.05:1)*(W.era>=4&&S.halls&&(W.vday||0)%5===3?1.05:1)*(S.pop+(S.jobsC+S.jobsI)*.9)*W.tax/100*1.1*[.9,.5,.65,.85,1,1.2][W.era]*ECON[W.era]);
   const expense=(S.roads*.4+S.avenues*.8+S.police*45+S.wind*6+S.coal*70+S.parks*2+S.fires*40+(S.hosp||0)*20+S.schools*60+S.halls*30+S.stadiums*80+S.towers*20+cntOf(S,K.YEOK)*30+cntOf(S,K.CHIEF)*20+cntOf(S,K.JEONG)*40)*ERAS[W.era].costMul*ECON[W.era];return{income,expense:Math.round(expense),net:income-Math.round(expense)};}
 function monthEnd(quiet){const b=budget();W.funds+=b.net;W.lastNet=b.net;if(W.funds<0)W.funds=0;   // no debt: an empty purse just stays empty
   if(!quiet&&W.era===5&&!W.adv.done&&goalsDone()){W.adv.done=1;toast('모든 목표 달성! 미래 도시가 완성됐어요.','good');fireworks();sfx('win');}
   if(quiet)return;advisor();milestone();save();}
-function advisor(){const S=W.st,m=W.month;const say=(key,msg,type,gap)=>{if((W.adv[key]??-99)+gap>m)return false;W.adv[key]=m;toast(msg,type);return true;};
+function advisor(){const S=W.st,m=W.month;const say=(key,msg,type,gap)=>{if((W.adv[key]??-99)+gap*2>m)return false;if(type!=='good'&&(W.adv._any??-99)+6>m)return false;W.adv[key]=m;if(type!=='good')W.adv._any=m;toast(msg,type);return true;};   // each hint at most every 2×gap months, and no more than one hint every 6 months (~30 s)
   if(W.era===0&&!cntOf(S,K.FIREPIT)&&say('nofirepit','먼저 모닥불(6)을 피우세요. 모닥불 5칸 안, 길 2칸 안에 놓은 움집 터에만 집이 생겨요.','warn',3))return;
   if(W.funds<=0&&W.lastNet<0&&say('debt','돈이 다 떨어졌어요. 세율을 올리거나 지출을 줄여 보세요. 자금 옆 ＋에서 충전할 수도 있어요.','warn',4))return;
   if(W.era<5){const e=ERAS[W.era],wt=TOOLS.find(t=>t.wonder===W.era);if(!W.wb&&goalsDone()&&say('wonder'+W.era,`${tn(wt)}을(를) 세울 수 있어요! 완성하면 ${ERAS[W.era+1].name}가 열립니다. (Y)`,'good',99))return;}
