@@ -1,6 +1,6 @@
 // Short 9:16 promo videos for TikTok / Instagram Reels / YouTube Shorts, rendered from the built app (www/) with a manual clock and
 // encoded with ffmpeg (silent: pick a trending track in the app when posting).
-//   node scripts/make-social-promo.cjs <eras|festivals|life|watch|seasons|history|christmas|googleplay> [ko|en]   ->   store/promo/dotcity-<video>-<lang>.mp4
+//   node scripts/make-social-promo.cjs <eras|festivals|life|watch|seasons|history|christmas|googleplay|rescue> [ko|en]   ->   store/promo/dotcity-<video>-<lang>.mp4
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 // PREVIEW=iphone|ipad renders an App Store app preview instead: 886x1920 / 1200x1600 portrait, 30 fps, with a silent stereo track
@@ -87,6 +87,12 @@ const VIDEOS = {
     [5, 1, 'xmas', ko ? '그리고 미래,<br>네온으로 빛나는 성탄절 ✨' : 'And the future.<br>A neon Christmas ✨', 3, 3.6, 3.1, [0, 0], [0, -14]],
     [4, 1, 'xtree', ko ? '트리와 눈사람은<br>12월에만 지을 수 있어요 ⛄' : 'Trees and snowmen,<br>only in December ⛄', 3.4, 6.4, 5.4, [0, -14], [0, -26]]],
     end: ko ? ['석기시대부터 미래까지,\n크리스마스로 물드는 픽셀 도시', '지금 무료로 시작해 보세요'] : ['From the Stone Age to the future\na pixel city in Christmas lights', 'Free to play now'] },
+  // city life: the fire engine, a plane landing, the billboard tower at night
+  rescue: { badge: ko ? 'NEW 업데이트' : 'NEW UPDATE', scenes: [
+    [3, 0, 'x:fire', ko ? '불이 났다! 🔥<br>소방차 출동' : 'Fire! 🔥<br>Engines on the way', 4.4, 6.2, 5.6, [0, -30], [0, -34]],
+    [4, 0, 'x:air', ko ? '하늘길이 열리면<br>비행기가 내려와요 ✈' : 'Open an airport<br>and the planes come in ✈', 4.4, 4, 3.6, [0, 0], [10, -6]],
+    [4, 1, 'x:ad', ko ? '밤이면 번쩍이는<br>광고판 빌딩' : 'Billboard towers<br>light up the night', 3.4, 3.8, 3.3, [0, 14], [0, -4]]],
+    end: ko ? ['불 끄고, 비행기 띄우고\n살아 움직이는 픽셀 도시', 'App Store · Google Play 무료'] : ['Fight fires, fly planes\nin a pixel city that lives', 'Free on the App Store and Google Play'] },
   preview: { badge: '', scenes: [   // App Store app preview: the most striking things first, quick cuts, no prices or store names
     [4, 0, 'dusk', ko ? '해가 지면<br>불이 하나씩 켜지는 도시' : 'A city where the lights<br>come on one by one', 3.4, 3.4, 3, [0, -6], [0, -18]],
     [0, 0, '', ko ? '움집 몇 채에서 시작해' : 'Start with a few huts', 1.7, 5, 4.6, [0, 10], [0, 2]],
@@ -102,6 +108,7 @@ const VIDEOS = {
   const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   const ctx = await b.newContext({ viewport: { width: VIEW.w, height: VIEW.h }, deviceScaleFactor: VIEW.dpr, isMobile: true, hasTouch: true, locale: ko ? 'ko-KR' : 'en-US' });
   const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
+  if (!['christmas', 'googleplay'].includes(VID)) await p.addInitScript(() => { const gm = Date.prototype.getMonth; Date.prototype.getMonth = function () { const m = gm.call(this); return m === 11 ? 4 : m; }; });   // no December lights outside the Christmas videos
   await p.goto('file://' + path.join(__dirname, '..', 'www', 'index.html'));
   await p.waitForFunction(() => { const b = document.getElementById('boot'); return b && b.hidden; }, null, { timeout: 60000 });
   await p.evaluate(() => { window.requestAnimationFrame = () => 0; simDay = () => {};   // a frozen town: no growth, outages or fires, just the life on it
@@ -122,6 +129,12 @@ const VIDEOS = {
     const [era, night, setup, cap, sec, z0, z1, [x0, y0], [x1, y1], evOff = 0] = VIDEOS.scenes[k];
     await p.evaluate(([era, night, setup]) => {   // the same town builder as the store screenshots, plus the scene's setup
       closeEra(); try { localStorage.clear(); } catch (e) {} window.__season = null; oxCarts = []; farmers = []; dolEv = null;
+      if (setup.startsWith('r:')) { const [, fn, arg, sd0] = setup.split(':'), R0 = Math.random; let sd = +sd0;   // 'r:<test>:<arg|->:<seed>': a test that builds its own town (fire, police, airport, billboard, relay station)
+        Math.random = () => ((sd = (sd * 1103515245 + 12345) & 0x7fffffff) / 0x80000000); if (fn === 'yeokTest') newGame('era' + era); window[fn](arg === '-' ? undefined : isNaN(+arg) ? arg : +arg); Math.random = R0; closeEra();
+        document.querySelectorAll('.modal').forEach(m => m.hidden = true); W.wx = 0; W.wxEnd = Date.now() + 1e9; W.snow = 0; W.cm = 5; W.ct = 10; window.__season = [5, 10]; setTool('inspect'); setSpeed(1);
+        dayMode = night ? 'night' : 'day'; W.tod = night ? 22 : 11; W.powered.fill(1); W.grid.fill(1); W.road.fill(1); if (cam.s < 3) cam.s = 3;
+        const warm = fn === 'airTest' ? 6 : fn === 'fireTest' || fn === 'policeTest' ? 30 : 140; for (let i = 0; i < warm; i++) frame(performance.now() + i * 50);
+        document.querySelectorAll('.toast').forEach(t => t.remove()); return; }
       if (setup.startsWith('t:')) { const [, fn, sd0] = setup.split(':'), R0 = Math.random; let sd = +sd0;
         Math.random = () => ((sd = (sd * 1103515245 + 12345) & 0x7fffffff) / 0x80000000); newGame('era' + era); Math.random = R0; closeEra();
         document.querySelectorAll('.modal').forEach(m => m.hidden = true); W.wx = 0; W.wxEnd = Date.now() + 1e9; W.snow = 0; W.cm = fn === 'jcTest' ? 8 : fn === 'oxTest' ? 9 : 5; W.ct = fn === 'oxTest' ? Math.round(CAL_T * .5) : 10; window.__season = [W.cm, W.ct]; W.month = W.cm; W.snow = 0; boats = []; naru = []; incidents.length = 0; setTool('inspect'); setSpeed(1);
@@ -165,6 +178,16 @@ const VIDEOS = {
       if (setup === 'dusk' || setup === 'rush' || setup === 'xdusk') { dayMode = 'auto'; W.tod = setup === 'rush' ? 19.6 : 17.2; }
       if (setup === 'autumn') { W.cm = 9; W.ct = 0; }
       for (let i = 0; i < 30; i++) frame(performance.now() + i * 40);
+      if (setup.startsWith('x:')) { const ty = setup.slice(2), lot = (k, x, y) => { const z = sizeOf(k); for (let j = 0; j < z; j++) for (let i = 0; i < z; i++) clearTile(x + i, y + j); placeRaw(k, x, y); };   // rescue scenes on the promo town
+        if (ty === 'theft') lot(K.POLICE, 34, 29); if (ty === 'med') lot(K.HOSP, 34, 29); if (ty === 'air') lot(K.AIRPORT, 43, 27); if (ty === 'ad') lot(K.AD, 33, 33);
+        recompute(); W.powered.fill(1); W.grid.fill(1); W.road.fill(1);
+        const src = { fire: K.FIRE, theft: K.POLICE, med: K.HOSP }[ty];
+        if (src) { let st = -1; for (let j = 0; j < N * N; j++) if (W.kind[j] === src) { st = j; break; }
+          let best = -1, bd = 0; for (let j = 0; j < N * N; j++) { if (!isBld(j) || W.kind[j] !== K.RES) continue; const d = Math.hypot(j % N - st % N, (j / N | 0) - (st / N | 0)); if (d > bd && d < 8 && d > 4 && isRoad(j % N + 1, j / N | 0) && stationPath(src, j)) { bd = d; best = j; } }
+          if (ty === 'fire') { W.fire[best] = 14; fireTry.clear(); W.st.fires = 1; } else { incidents.length = 0; incidents.push({ i: best, t: 0, done: false, type: ty }); }
+          window.__inc = best; const bx = best % N, by = best / N | 0, sx = st % N, sy = st / N | 0; const k = ty === 'fire' ? .5 : .8, mx = bx + (sx - bx) * (1 - k), my = by + (sy - by) * (1 - k); cam.x = (mx - my) * 16; cam.y = (mx + my) * 8; }
+        if (ty === 'air') { const i = idx(43, 27); planes.clear(); planes.set(i, { ph: 'land', t: 0, u: -5, alt: planeCap(W.era), dir: 1, e: W.era }); cam.x = (43 - 27) * 16 - 70; cam.y = (43 + 27 + 5) * 8 - 10; }
+        if (ty === 'ad') { cam.x = 0; cam.y = (33 + 33 + 1) * 8 - 50; } }
       if (setup.startsWith('b:')) { oxCarts = []; farmers = []; dolEv = null; naru = []; boats = []; window.__season = [W.cm, W.ct]; cam.s = 4; cam.x = 0; cam.y = 32 * 16 + 20; frame(performance.now()); if (setup === 'b:jangTest' || setup === 'b:dolTest') for (let i = 0; i < N * N; i++) { const x = i % N, y = i / N | 0, d = Math.max(Math.abs(x - 32), Math.abs(y - 32)); if (W.kind[i] === K.RES && d >= 2 && d <= 7 && hash(x, y, 13) < .3) clearTile(x, y); }
         recompute(); window[setup.slice(2)](); for (let i = 0; i < 140; i++) frame(performance.now() + 1200 + i * 50); W.powered.fill(1); W.grid.fill(1); W.road.fill(1); document.querySelectorAll('.toast').forEach(t => t.remove()); }
     }, [era, night, setup]);
@@ -174,7 +197,7 @@ const VIDEOS = {
       await p.evaluate(url => { const d = document.createElement('div'); d.id = 'pcard'; d.innerHTML = `<img src="${url}">`; document.body.append(d); }, url);
     }
     let F = Math.round(sec * FPS), cx0 = 0, cy0 = setup === 'xtree' ? 41 * 16 + 4 : 32 * 16 + 20;
-    if (setup.startsWith('t:') || setup.startsWith('b:')) { [cx0, cy0] = await p.evaluate(() => [cam.x, cam.y]); t = await p.evaluate(() => performance.now() + 9000); }   // keep the scene's clock running forward from its warm-up
+    if (setup.startsWith('t:') || setup.startsWith('b:') || setup.startsWith('r:') || setup.startsWith('x:')) { [cx0, cy0] = await p.evaluate(() => [cam.x, cam.y]); t = await p.evaluate(() => performance.now() + 9000); }   // keep the scene's clock running forward from its warm-up
     if (process.env.DBG) console.log(setup, await p.evaluate(() => JSON.stringify({ ox: oxCarts.length, farm: farmers.length, dol: !!dolEv, cm: W.cm, ct: W.ct, snow: W.snow, wx: W.wx, month: W.month, jang: jang ? jang.stalls.length : -1, cam: [cam.x | 0, cam.y | 0] })));
     if (setup === 'scout' || setup === 'squid' || setup === 'whale') {   // start the sky / sea visitor part-way through, and centre the camera on it
       const at = await p.evaluate(([setup, t, off, cx, cy]) => { seaNext = scoutNext = 1e15; seaEv = null; scoutEv = null; cam.s = 3; cam.x = cx; cam.y = cy; frame(t);
