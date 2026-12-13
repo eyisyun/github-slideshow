@@ -7058,7 +7058,11 @@ function drawSpr(c,sp,x,y){if(castSh&&shA>.01&&!sp.noSh){const sh=shadowOf(sp.lo
       else{const wx=x-swayDX+sp.ox+sh.dx+X0,wy=y+sp.oy+Y0;shRec.push(sh.c,wx,wy);shHash=(Math.imul(shHash,31)+(sp.id||(sp.id=++spIds))*977+wx*7+wy*13+sunB*131)|0;}}}
   const blit=bendDX?bent:sp.hd?(img,X,Y)=>c.drawImage(img,X,Y,sp.w,sp.h):(img,X,Y)=>c.drawImage(img,X,Y);if(bendDX)bentC=c,bentH=sp.h;
   if(!(nightF>.995&&sp.n&&nCovers(sp)))blit(sp.c,x+sp.ox,y+sp.oy);if(nightF>.01&&sp.n){const a=c.globalAlpha;c.globalAlpha=a*nightF;blit(litNow?sp.n:nightDark(sp),x+sp.ox,y+sp.oy);c.globalAlpha=a;}   /* deep in the night the night sprite hides the day one: skip drawing it */
-  if(capA>.01&&(sp.g!==0||sp.still)&&!sp.hd){const cp=capOf(sp);if(cp){const a=c.globalAlpha;c.globalAlpha=a*capA;blit(cp,x+sp.ox,y+sp.oy);c.globalAlpha=a;}}}
+  if(capA>.01&&(sp.g!==0||sp.still)&&!sp.hd){const cp=capOf(sp);if(cp){const a=c.globalAlpha;c.globalAlpha=a*capA;blit(cp,x+sp.ox,y+sp.oy);c.globalAlpha=a;}}
+  if(redNow&&!sp.hd){const rc=redOf(sp);if(rc){const a=c.globalAlpha;c.globalAlpha=a*.55;blit(rc,x+sp.ox,y+sp.oy);c.globalAlpha=a;}}}
+// the bulldozer's mark: a building about to be knocked down is washed in orange-red, in its own shape (one tinted copy per sprite)
+let redNow=false,bdTint=null;const redMap=new WeakMap();function redOf(sp){let r=redMap.get(sp);if(r!==undefined)return r;r=null;
+  try{const cv=document.createElement('canvas');cv.width=sp.c.width;cv.height=sp.c.height;const x=cv.getContext('2d');x.drawImage(sp.c,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#ff4a28';x.fillRect(0,0,cv.width,cv.height);r=cv;}catch(e){}redMap.set(sp,r);return r;}
 // does the night sprite cover every pixel of the day one (so at full night the day one need not be drawn under it)? checked once per sprite
 const nCov=new WeakMap();function nCovers(sp){let v=nCov.get(sp);if(v!==undefined)return v;v=false;
   try{const w=sp.c.width,h=sp.c.height;if(sp.n.width===w&&sp.n.height===h){const a=sp.c.getContext('2d').getImageData(0,0,w,h).data,b=sp.n.getContext('2d').getImageData(0,0,w,h).data;v=true;for(let i=3;i<a.length;i+=4)if(a[i]>0&&b[i]<a[i]){v=false;break;}}}catch(e){}
@@ -7360,6 +7364,8 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
   if(overlay)for(let n=0;n<visN;n+=3){const i=visBuf[n];const sp=heatSpr(i);if(sp)c.drawImage(sp.c,visBuf[n+1]-16,visBuf[n+2]);}
   // cursor & previews
   const tl=T(tool);let ghost=null;
+  bdTint=null;if(tl.id==='bulldoze'){const src=drag&&drag.mode==='build'?tilesFor(tl,drag.a,drag.b):hover?[hover]:[];if(target)src.push(target.g);
+    for(const[x,y]of bdFoot(src)){const j=idx(x,y),k=W.kind[j];if(k&&k!==K.ROAD&&k!==K.RAIL)(bdTint||(bdTint=new Set())).add(rootOf(j));}}
   const tileSp=(sp,x,y)=>c.drawImage(sp.c,(x-y)*16-X0-16,(x+y)*8-Y0);
   if(tl.id!=='inspect'){const tiles=drag&&drag.mode==='build'?tilesFor(tl,drag.a,drag.b):(hover?(tl.drag==='rect'?tilesFor(tl,hover,hover):[hover]):[]);
     if(tl.id==='avenue'&&drag&&drag.mode==='build'){const tw=aveExpand(tiles),set=new Set(tw.filter(([x,y])=>validAt(tl,x,y)).map(([x,y])=>idx(x,y)));c.globalAlpha=.85;
@@ -7395,7 +7401,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
     for(let k=0;k<=sz-2;k++)if(inb(ax+k,ay+sz))redo(idx(ax+k,ay+sz));for(let k=0;k<=sz-3;k++)if(inb(ax+sz,ay+k))redo(idx(ax+sz,ay+k));};
   // the far gate of each level crossing goes down first, so trains on the neighbouring rail tiles pass in front of it
   for(let n=0;n<visN;n+=3){const i=visBuf[n];if(w.rail[i]&&w.kind[i]===K.ROAD)drawGates(c,i,i%N,i/N|0,visBuf[n+1],visBuf[n+2],0);}
-  for(let n=0;n<visN;n+=3){const i=visBuf[n],sx=visBuf[n+1],sy=visBuf[n+2],x=i%N,y=i/N|0,k=w.kind[i];
+  for(let n=0;n<visN;n+=3){const i=visBuf[n],sx=visBuf[n+1],sy=visBuf[n+2],x=i%N,y=i/N|0,k=w.kind[i];redNow=false;
     const bs=bbk.get(i);if(bs)for(const b of bs)drawBoat(c,b);
     const fs=fbk.get(i);if(fs&&k!==K.ROAD)for(const o of fs.sort((p,q)=>(p.fx+p.fy)-(q.fx+q.fy)))drawFaunaObj(c,o);   // on a road they are drawn with the traffic, back to front
     const ts=tbk.get(i);if(ts)for(const tc of ts)drawTrainCar(c,tc);
@@ -7425,6 +7431,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
           for(const[dY,Y,fY]of all){if(dY>=dX)continue;const[qx,qy]=trafficAt(Y,fY);if(Math.abs(px-qx)>34||Math.abs(py-qy)>20)continue;
             c.save();c.beginPath();c.rect(qx-26,qy-30,52,38);c.clip();fX?drawFaunaObj(c,X):drawCar(c,X);for(const[dZ,Z,fZ]of all)if(dZ>dX)fZ?drawFaunaObj(c,Z):drawCar(c,Z);c.restore();}}}
       if(w.rail[i])drawGates(c,i,x,y,sx,sy,1);if(lanternOn&&w.terrain[i]!==1)lanternStreet(c,x,y,sx,sy,i);continue;}
+    redNow=!!(bdTint&&k&&bdTint.has(rootOf(i)));
     if(k===K.NONE){const t=w.trees[i];if(t){const pts=[];for(let j=0;j<t;j++)pts.push([.2+.6*hash(x,y,j*3+1),.2+.6*hash(x,y,j*3+2),(hash(x,y,j+40)*SP.tree.length)|0]);
         pts.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);const ph=now/(stormy?420:1700)+x*.9+y*.45;for(let j=0;j<pts.length;j++){const[u,v,s]=pts[j];bendDX=Math.round(Math.sin(ph+j*1.7)*(stormy?2.6:.8)+(stormy?.9:0));drawSpr(c,treeLook(s,x,y,j),sx+(u-v)*16,sy+(u+v)*8);}bendDX=0;}}
     else if(k>=K.RES&&k<=K.IND){const L=w.level[i];let sp=null;const ba=L>=2&&!w.build[i]?bigAt(x,y):-1;
