@@ -209,6 +209,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .flag.ok{color:var(--good)}
 .flag.no{color:var(--bad)}
 
+#fsCard{position:fixed;left:12px;right:12px;max-width:440px;margin:0 auto;z-index:24;background:var(--panel,#1f2747);box-shadow:inset 0 0 0 2px var(--gold,#ffcc4d),0 4px 0 rgba(0,0,0,.45);padding:10px 12px 11px;color:var(--ink,#e8ecff);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+#fsCard .k{grid-row:span 2;width:34px;height:34px;display:grid;place-items:center;background:var(--gold,#ffcc4d);color:#1a1404;font-size:18px}
+#fsCard .t{font-size:18px;color:var(--gold,#ffcc4d)}#fsCard .h{font-size:13px;color:var(--ink-dim,#b9c1e6);grid-column:2}#fsCard .h b{color:#fff;font-weight:normal}
+#fsCard .r{grid-row:span 2;font-size:13px;color:#9aff6a;text-align:right}#fsCard .dots{grid-column:1/-1;display:flex;gap:4px;margin-top:8px;align-items:center}#fsCard .dots i{flex:1;height:4px;background:var(--panel-hi,#3a4470)}#fsCard .dots i.on{background:var(--gold,#ffcc4d)}
+#fsCard .x{flex:none;margin-left:6px;margin-top:-5px;font-size:12px;color:var(--ink-dim,#8a94c0);background:none;border:0;padding:2px 4px;cursor:pointer;font-family:inherit}
+.fs-ring{outline:3px solid var(--gold,#ffcc4d)!important;outline-offset:-3px;animation:fsPulse 1s ease-in-out infinite}@keyframes fsPulse{50%{outline-color:#fff3c4}}
+#fsDone{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:26;background:var(--panel,#1f2747);box-shadow:inset 0 0 0 2px #9aff6a,0 6px 0 rgba(0,0,0,.45);padding:14px 22px;text-align:center;color:#fff;font-size:22px;pointer-events:none;max-width:calc(100% - 48px)}
+#fsDone small{display:block;color:#9aff6a;font-size:16px;margin-top:4px}
 .modal{position:fixed;inset:0;z-index:30;background:rgba(8,10,22,.72);display:grid;place-items:center;padding:16px}
 .sheet{box-sizing:border-box;width:min(440px,100%);padding:20px 22px 22px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-height:calc(100% - 32px);overflow:auto}
 .sheet h2{margin:0;font-weight:400;font-size:28px;color:var(--gold);letter-spacing:.02em}
@@ -5237,7 +5245,7 @@ function applyTool(t,tiles){if(t.id==='avenue')tiles=aveExpand(tiles);const{c,n}
   if(t.kind>=K.RES&&t.kind<=K.IND){let why='';for(const[x,y]of tiles){const i=idx(x,y);if(W.kind[i]!==t.kind||W.level[i])continue;const b=zoneBlock(t.kind,x,y);
       if(!b){W.level[i]=1;W.te[i]=W.era;W.build[i]=5+(Math.random()*4|0);W.vari[i]=Math.random()*256|0;}else why=why||b;} // a lot that can grow starts building right away
     if(why)toast(ZONE_MSG[why],'warn');recompute();}
-  sfx(t.id==='bulldoze'?'boom':'place');updateHud(true);}
+  sfx(t.id==='bulldoze'?'boom':'place');updateHud(true);fsCheck();}
 let prevSpeed=1;
 function advanceEra(quiet){if(W.era>=5)return;if(!quiet)reviewAfterEra=true;W.era++;W.eraStart=W.month;W.cmEra=W.cm;W.wb=null;cars=[];boats=[];trains=[];if(W.era===3)growDocks(W);recompute();if(quiet)return;selected=null;goalsOpen=false;$('#info').hidden=true;buildTools();setTool('inspect');fireworks();sfx('win');showEra(true);save();updateHud(true);}
 function showEra(adv){const e=ERAS[W.era];$('#emEye').textContent=adv?'새로운 시대가 열렸어요':'도트시티';$('#emTitle').textContent=e.name;$('#emYear').textContent=yearStr(e.year);$('#emDesc').textContent=kx(e.story);
@@ -5253,7 +5261,7 @@ let reviewAfterEra=false;
 let playSec=0;try{playSec=+localStorage.getItem('dotcity.play')||0;}catch(e){}
 function askReview(delay=1200){if(!window.DotReview)return;if(playSec<12*60)return;let last=0;try{last=+localStorage.getItem('dotcity.review')||0;}catch(e){}
   if(Date.now()-last<20*864e5)return;try{localStorage.setItem('dotcity.review',String(Date.now()));}catch(e){}setTimeout(()=>window.DotReview.request(),delay);}
-function closeEra(){if(reviewAfterEra){reviewAfterEra=false;askReview();}if(!$('#emNameBox').hidden){$('#emName').blur();const n=$('#emName').value.trim().slice(0,12)||randomCityName();W.name=n;$('#cityName').value=n;$('#emNameBox').hidden=true;save();toast(`${n}의 역사가 시작돼요!`,'good');}
+function closeEra(){setTimeout(()=>{if(typeof fsUI==='function'&&W)fsUI();},0);if(reviewAfterEra){reviewAfterEra=false;askReview();}if(!$('#emNameBox').hidden){$('#emName').blur();const n=$('#emName').value.trim().slice(0,12)||randomCityName();W.name=n;$('#cityName').value=n;$('#emNameBox').hidden=true;save();toast(`${n}의 역사가 시작돼요!`,'good');}
   $('#eraModal').hidden=true;setSpeed(prevSpeed);}
 
 /* ---------------- particles ---------------- */
@@ -8533,7 +8541,7 @@ function openMenu(){$('#menu').hidden=false;$('#mResume').focus();}
 function closeMenu(){$('#menu').hidden=true;}
 
 let hudT=0,lastRank='';
-function updateHud(force){if(!force&&now-hudT<250)return;hudT=now;if(checkWonder())return;const S=W.st,b=budget();
+function updateHud(force){if(!force&&now-hudT<250)return;hudT=now;fsUI();if(checkWonder())return;const S=W.st,b=budget();
   $('#pop').textContent=fmt(S.pop);const f=$('#funds');f.textContent=money(W.funds);f.classList.toggle('neg',W.funds<0);
   const d=$('#delta');d.textContent=W.month?(W.lastNet>=0?'+':'')+fmt(W.lastNet):'';d.classList.toggle('neg',W.lastNet<0);
   $('#date').textContent=`${yearStr(ERAS[W.era].year+Math.floor((W.cm-W.cmEra)/12))} ${W.cm%12+1}월${W.wx?' · '+WX_NAME[W.wx]:''}`;
@@ -8848,8 +8856,33 @@ function fireTest(){const SK2=K.FIRE;newGame('era4');closeEra();if(typeof closeM
   if(best<0){toast('불낼 건물을 찾지 못했어요.','warn');return;}W.fire[best]=14;fireTry.clear();
   const bx=best%N,by=best/N|0,sx2=st%N,sy2=st/N|0;cam.s=Math.max(cam.s,3);cam.x=((bx+sx2)/2-(by+sy2)/2)*16;cam.y=((bx+sx2)/2+(by+sy2)/2)*8;setSpeed(1);updateHud(true);
   toast(`🔥 (${bx}, ${by}) 건물에 불이 났어요! 소방서에서 소방차가 출동해요.`,'warn');}
+// 첫 걸음: three guided steps for a brand-new Stone Age game: lay a path, paint hut plots, light another campfire. Each pays a small
+// reward, and finishing all three a bonus. Shown once per player (a skip counts), kept in W.adv so a reload resumes it.
+const FS=[{id:'road',k:()=>K.ROAD,rw:40,t:n=>L2(`${n}을 깔아 보세요`,`Lay a ${n}`),h:n=>L2(`아래 <b>${n}</b>을 누르고 모닥불 옆 땅을 쭉 그어요`,`Tap <b>${n}</b> below and drag along the ground by the campfire`)},
+  {id:'res',k:()=>K.RES,rw:60,t:n=>L2(`${n}를 칠해 보세요`,`Paint ${n} tiles`),h:n=>L2(`<b>${n}</b>를 누르고 길 옆을 손가락으로 칠해요`,`Tap <b>${n}</b> and paint beside the path`)},
+  {id:'firepit',k:()=>K.FIREPIT,rw:100,t:n=>L2(`${n}을 하나 더 피워요`,`Light another ${n}`),h:n=>L2(`움집은 불씨가 닿아야 자라요. <b>${n}</b>을 새 움집 곁에`,`Huts only grow where the fire reaches. Put a <b>${n}</b> by the new huts`)}],FS_BONUS=200;
+const fsSeen=()=>{try{return localStorage.getItem('dotcity.fs')==='1';}catch(e){return false;}},fsMark=()=>{try{localStorage.setItem('dotcity.fs','1');}catch(e){}};
+const fsCnt=k=>{let n=0;for(let i=0;i<N*N;i++)if(W.kind[i]===k)n++;return n;},fsName=id=>tr(tn(T(id)));
+let fsShown=-1;
+function fsStart(){W.adv.fs=0;W.adv.fsB=fsCnt(FS[0].k());}
+function fsEnd(){delete W.adv.fs;delete W.adv.fsB;fsMark();fsUI();}
+function fsCheck(){const s=W.adv&&W.adv.fs;if(s==null||!FS[s])return;const st=FS[s];if(fsCnt(st.k())<=W.adv.fsB)return;
+  W.funds+=st.rw;sfx('win');W.adv.fs=s+1;
+  if(W.adv.fs>=FS.length){W.funds+=FS_BONUS;fsEnd();const d=document.createElement('div');d.id='fsDone';d.innerHTML=`${L2('첫 걸음 완료!','First steps done!')} 🎉<small>${L2(`보상 +${money(st.rw+FS_BONUS)}<br>이제 마음껏 키워 보세요`,`Reward +${money(st.rw+FS_BONUS)}<br>Now grow it your way`)}</small>`;
+    document.querySelectorAll('#fsDone').forEach(e=>e.remove());document.body.append(d);setTimeout(()=>d.remove(),3800);fireworks();}
+  else{W.adv.fsB=fsCnt(FS[W.adv.fs].k());toast(L2(`첫 걸음 ${s+1}/3 완료! +${money(st.rw)}`,`First step ${s+1}/3 done! +${money(st.rw)}`),'good');}
+  save();updateHud(true);}
+function fsUI(){let c=$('#fsCard');const s=W.adv?W.adv.fs:null,st=s!=null?FS[s]:null,modal=document.querySelector('.modal:not([hidden])');
+  document.querySelectorAll('.fs-ring').forEach(e=>{if(!st||e.dataset.id!==st.id)e.classList.remove('fs-ring');});
+  if(!st){if(c)c.remove();fsShown=-1;return;}
+  if(!c){c=document.createElement('div');c.id='fsCard';document.body.append(c);c.addEventListener('click',e=>{if(e.target.closest('.x')){fsEnd();sfx('click');}});}
+  c.hidden=!!modal;if(modal)return;
+  const n=fsName(st.id);if(fsShown!==s){fsShown=s;c.innerHTML=`<div class="k">${s+1}</div><div class="t">${st.t(n)}</div><div class="r">${L2('보상','Reward')}<br>+${money(st.rw)}</div><div class="h">${st.h(n)}</div><div class="dots">${FS.map((_,j)=>`<i class="${j<=s?'on':''}"></i>`).join('')}<button class="x">${L2(`${s+1}/3 · 건너뛰기`,`${s+1}/3 · skip`)}</button></div>`;
+    const b=document.querySelector(`#tools [data-id="${st.id}"]`);if(b){b.classList.add('fs-ring');try{b.scrollIntoView({block:'nearest',inline:'center'});}catch(e){}}}
+  else{const b=document.querySelector(`#tools [data-id="${st.id}"]`);if(b&&!b.classList.contains('fs-ring'))b.classList.add('fs-ring');}
+  let top=innerHeight;for(const e of [$('#tools'),$('#tax')]){if(!e)continue;const q=e.getBoundingClientRect();if(q.height&&q.top>innerHeight/2)top=Math.min(top,q.top);}c.style.bottom=(innerHeight-top+10)+'px';}
 function newGame(mode){W=blankWorld((Math.random()*1e9)|0);genTerrain(W);cars=[];parts=[];boats=[];trains=[];naru=[];oxCarts=[];farmers=[];dolEv=null;incidents.length=0;selected=null;$('#info').hidden=true;
-  if(mode==='stone'||mode==='era0')starterStone();else if(mode==='modern')starter();else if(mode.startsWith('era'))starterEra(+mode.slice(3));else{W.funds=300;recompute();}
+  if(mode==='stone'||mode==='era0'){starterStone();if(!fsSeen())fsStart();}else if(mode==='modern')starter();else if(mode.startsWith('era'))starterEra(+mode.slice(3));else{W.funds=300;recompute();}
   buildTools();setTool('inspect');$('#cityName').value=W.name;centerCam();save();updateHud(true);
   if(mode==='modern')toast('현대 도시 샌드박스입니다.','info');else showEra(false);
   if(mode==='empty')toast('빈 땅이에요. 먼저 모닥불(6)을 피우고, 그 5칸 안에 흙길(R)과 움집 터(1)를 놓으세요.','info');}
@@ -8866,7 +8899,7 @@ function start2(data){
   for(const e of SP.train)if(e)for(const t of e)for(const sp of t)sp.g=0;for(const set of[...SP.bridge,...SP.bridgeA,...SP.railBrA,...SP.railBrB,...SP.bridgeW.flat()])if(set)for(const sp of set)if(sp)sp.noSh=true;
   let loaded=false;
   try{const s=data&&data.save||localStorage.getItem(KEY);if(s){W=deserialize(s);recompute();loaded=true;}}catch(e){W=null;}
-  if(!loaded){W=blankWorld((Math.random()*1e9)|0);genTerrain(W);starterStone();save();}
+  if(!loaded){W=blankWorld((Math.random()*1e9)|0);genTerrain(W);starterStone();if(!fsSeen())fsStart();save();}
   buildUI();setTool('inspect');setSpeed(1);$('#cityName').value=W.name;centerCam();
   if(data&&data.cam)Object.assign(cam,data.cam);
   for(let k=0;k<40;k++)spawnCar();
