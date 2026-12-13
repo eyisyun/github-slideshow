@@ -5261,7 +5261,7 @@ let reviewAfterEra=false;
 let playSec=0;try{playSec=+localStorage.getItem('dotcity.play')||0;}catch(e){}
 function askReview(delay=1200){if(!window.DotReview)return;if(playSec<12*60)return;let last=0;try{last=+localStorage.getItem('dotcity.review')||0;}catch(e){}
   if(Date.now()-last<20*864e5)return;try{localStorage.setItem('dotcity.review',String(Date.now()));}catch(e){}setTimeout(()=>window.DotReview.request(),delay);}
-function closeEra(){setTimeout(()=>{if(typeof fsUI==='function'&&W)fsUI();},0);if(reviewAfterEra){reviewAfterEra=false;askReview();}if(!$('#emNameBox').hidden){$('#emName').blur();const n=$('#emName').value.trim().slice(0,12)||randomCityName();W.name=n;$('#cityName').value=n;$('#emNameBox').hidden=true;save();toast(`${n}의 역사가 시작돼요!`,'good');}
+function closeEra(){toastQUntil=performance.now()+15000;setTimeout(()=>{if(typeof fsUI==='function'&&W)fsUI();toastPump();},0);if(reviewAfterEra){reviewAfterEra=false;askReview();}if(!$('#emNameBox').hidden){$('#emName').blur();const n=$('#emName').value.trim().slice(0,12)||randomCityName();W.name=n;$('#cityName').value=n;$('#emNameBox').hidden=true;save();toast(`${n}의 역사가 시작돼요!`,'good');}
   $('#eraModal').hidden=true;setSpeed(prevSpeed);}
 
 /* ---------------- particles ---------------- */
@@ -8534,9 +8534,16 @@ function showTip(btn,o,isOv,brief){festWhy=false;const tip=$('#tip'),why=!isOv&&
   else{tip.style.left=(r.right+14)+'px';tip.style.top=clamp(r.top+r.height/2-tr.height/2,8,innerHeight-tr.height-8)+'px';}
   clearTimeout(tipTimer);if(brief)tipTimer=setTimeout(hideTip,1800);}
 function hideTip(){$('#tip').hidden=true;}
-function toast(msg,type='info'){const box=$('#toasts'),el=document.createElement('div');el.className='toast '+type;
+// while an era dialog is open, and for 15 s after it closes, notes queue up and show one at a time instead of piling up over the map
+let toastQ=[],toastQUntil=0,toastBusy=0;
+const toastHeld=()=>{const m=$('#eraModal');return !!(m&&!m.hidden)||performance.now()<toastQUntil;};
+function toast(msg,type='info'){if(toastHeld()){if(!toastQ.some(q=>q[0]===msg))toastQ.push([msg,type]);if(toastQ.length>5)toastQ.splice(toastQ.findIndex(q=>q[1]!=='good')>=0?toastQ.findIndex(q=>q[1]!=='good'):0,1);toastPump();return;}
+  toastShow(msg,type,4300);}
+function toastShow(msg,type,ms){const box=$('#toasts'),el=document.createElement('div');el.className='toast '+type;
   el.innerHTML=`<span class="ti">${svg(type==='warn'?'warn':type==='good'?'star':'info',2)}</span><span></span>`;el.lastChild.textContent=kx(msg);box.prepend(el);
-  while(box.children.length>3)box.lastChild.remove();setTimeout(()=>el.classList.add('out'),4300);setTimeout(()=>el.remove(),4650);}
+  while(box.children.length>3)box.lastChild.remove();setTimeout(()=>el.classList.add('out'),ms);setTimeout(()=>el.remove(),ms+350);}
+function toastPump(){const m=$('#eraModal');if(m&&!m.hidden||!toastQ.length||performance.now()<toastBusy)return;const[msg,type]=toastQ.shift(),ms=toastQ.length?2600:4300;
+  toastShow(msg,type,ms);toastBusy=performance.now()+ms+350;setTimeout(toastPump,ms+400);}
 function openMenu(){$('#menu').hidden=false;$('#mResume').focus();}
 function closeMenu(){$('#menu').hidden=true;}
 
