@@ -7366,7 +7366,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
       for(const[x,y]of tw){if(!set.has(idx(x,y))){tileSp(SP.hl.bad,x,y);continue;}const code=wideMap.get(idx(x,y));tileSp(SP.wide[W.era>=5?1:0][code>=4?1:0][(code-2)%2][3],x,y);tileSp(SP.hl.road,x,y);}c.globalAlpha=1;}
     else if((tl.id==='road'||tl.id==='avenue')&&drag&&drag.mode==='build'){const set=new Set(tiles.filter(([x,y])=>validAt(tl,x,y)).map(([x,y])=>idx(x,y)));c.globalAlpha=.85;
       for(const[x,y]of tiles){if(!set.has(idx(x,y))){tileSp(SP.hl.bad,x,y);continue;}tileSp((tl.id==='avenue'||W.level[idx(x,y)]&&W.kind[idx(x,y)]===K.ROAD?(W.era>=5?SP.aveF:SP.ave):W.era>=5?SP.roadF:W.era>=4?SP.road:SP.roadE[W.era])[roadMask(x,y,set)],x,y);tileSp(SP.hl.road,x,y);}c.globalAlpha=1;}
-    else for(const[x,y]of tiles){const ok=validAt(tl,x,y);
+    else for(const[x,y]of tl.id==='bulldoze'?bdFoot(tiles):tiles){const ok=validAt(tl,x,y);
       if(tl.size>1){for(let dy=0;dy<tl.size;dy++)for(let dx=0;dx<tl.size;dx++)if(inb(x+dx,y+dy))tileSp(ok?SP.hl.build:SP.hl.bad,x+dx,y+dy);}
       else tileSp(ok?SP.hl[tl.hl]:(tl.id==='bulldoze'?SP.outline:SP.hl.bad),x,y);
       if(ok&&!tl.drag)ghost=[x,y];}}
@@ -8663,7 +8663,11 @@ view.addEventListener('pointerup',endPointer);view.addEventListener('pointercanc
 view.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;$('#cost').hidden=true;}});
 function clearTarget(){target=null;const el=$('#tconf');if(el)el.hidden=true;}
 // the tiles a tap would build on (a boulevard pair for an avenue), whether all of them can be built, and what it costs
-function tgtTiles(t,x,y,sz){if(t.id==='avenue')return aveExpand([[x,y]]);const out=[];for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++)if(inb(x+dx,y+dy))out.push([x+dx,y+dy]);return out;}
+// the bulldozer marks every tile of a big building it touches, since it knocks the whole building down
+function bdFoot(tiles){const seen=new Set(),out=[];for(const[x,y]of tiles){if(!inb(x,y))continue;const i=idx(x,y),a=W.kind[i]?W.anchor[i]:-1;
+    if(a>=0){const ax=a%N,ay=a/N|0;for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++){if(!inb(ax+dx,ay+dy))continue;const j=idx(ax+dx,ay+dy);if(W.anchor[j]===a&&!seen.has(j)){seen.add(j);out.push([ax+dx,ay+dy]);}}}
+    else if(!seen.has(i)){seen.add(i);out.push([x,y]);}}return out;}
+function tgtTiles(t,x,y,sz){if(t.id==='avenue')return aveExpand([[x,y]]);const out=[];for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++)if(inb(x+dx,y+dy))out.push([x+dx,y+dy]);return t.id==='bulldoze'?bdFoot(out):out;}
 function tgtCost(t,x,y){return t.id==='avenue'?planCost(t,[[x,y]]).c:costAt(t,x,y);}
 function tgtOk(t,x,y){if(t.id==='avenue'){const tw=aveExpand([[x,y]]);return tw.length===2&&tw.every(([a,b])=>validAt(t,a,b))&&tgtCost(t,x,y)<=W.funds;}return validAt(t,x,y)&&costAt(t,x,y)<=W.funds;}
 function showTarget(){const el=$('#tconf');if(!target){el.hidden=true;return;}const t=T(tool),[x,y]=target.g,ok=t.id==='avenue'?aveExpand([[x,y]]).every(([a,b])=>validAt(t,a,b)):validAt(t,x,y),c=ok?tgtCost(t,x,y):0,rich=c<=W.funds;
