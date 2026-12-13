@@ -310,3 +310,32 @@ App Store Connect → 앱 → **＋ (iOS 버전 추가) → 1.1.8** → 새 빌�
   - Workers at the discovery buildings carry real goods, like baskets of fish and sheaves of millet
   - The river port porter carries rice sacks on a wooden A-frame
   ```
+
+### 1.1.9
+Mac 터미널에서 `git pull` → `cd dotcity-app` → `npm run sync` (꼭 이 명령. `DOT_TEST=1`을 붙인 테스트 빌드는 올리면 안 돼요) → `npm run ios`.
+Xcode → App 타깃 → General에서 **Version `1.1.9`**, Build는 **1.1.8 때보다 1 크게** 바꾼 뒤 Archive → 업로드.
+App Store Connect → 앱 → **＋ (iOS 버전 추가) → 1.1.9** → 새 빌드 선택 → "이번 버전의 새로운 기능"에 아래를 넣고 제출.
+스크린샷과 앱 미리보기는 1.1.8 것이 그대로 이어지니 다시 올리지 않아도 돼요.
+
+- 이번 버전의 새로운 기능 (한국어):
+  ```
+  - 처음 시작할 때 첫 걸음 미션이 길 깔기부터 차근차근 안내해요
+  - 석기시대가 더 빨라졌어요. 시작 자금과 수입이 늘고 목표가 줄었어요
+  - 건물이 예전보다 느리게 자라던 문제를 고쳤어요
+  - 밤에는 불빛이 은은하게 번지고, 낮에는 구름 그림자가 지나가요
+  - 철거할 건물이 붉게 표시돼요
+  - 사슴과 멧돼지를 새로 그렸어요
+  - 첫 화면이 작은 휴대폰에서 잘리던 문제와 알림이 겹쳐 쌓이던 문제를 고쳤어요
+  - 크리스마스 시즌에도 더 부드럽게 움직여요
+  ```
+- What's New (English):
+  ```
+  - New players get a First Steps guide, starting with laying a path
+  - The Stone Age moves faster, with more starting shells, more income and smaller goals
+  - Fixed buildings growing more slowly than they should
+  - Lights glow softly at night, and cloud shadows drift over the town by day
+  - Buildings you are about to demolish are highlighted in red
+  - New art for the Stone Age deer and boar
+  - Fixed the first screen being cut off on smaller phones and notes piling up at once
+  - Smoother play during the Christmas season
+  ```
