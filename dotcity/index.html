@@ -5720,22 +5720,29 @@ function wideTurn(c){const w=wideOf(idx(c.x,c.y));if(!w)return;const along=w.ax?
 
 // stone-age wildlife and hunters as ASCII pixel art (right-facing; flipped for left)
 const HUNT_ART=(()=>{
-const DEER={B:'#9c6b3e',b:'#74492a',S:'#bd8a58',L:'#dcbc92',W:'#f4eee0',K:'#1e140c',A:'#e6d6ae',a:'#ad9a72',H:'#2a1c12',E:'#5a3a22'};
-const stag={
-walk0:["............a.a..","............aAa..",".............AA..","............EBB..","............BBBBK","...........BBWb..","..........BBb....","W.SSSSSSSBBb.....","WBBBBBBBBBBb.....",".BBBBBBBBBBb.....",".bBBLLLLLBb......","..b.b...b.b......",".b...b.b...b.....","H.....HH....H....",],
-walk1:["............a.a..","............aAa..",".............AA..","............EBB..","............BBBBK","...........BBWb..","..........BBb....","W.SSSSSSSBBb.....","WBBBBBBBBBBb.....",".BBBBBBBBBBb.....",".bBBLLLLLBb......","..bb....bb.......","..bb....bb.......","..HH....HH.......",],
-graze:[".................",".................",".................",".................",".................",".................",".................","W.SSSSSSSS.......","WBBBBBBBBBBB.....",".BBBBBBBBBBBB....",".bBBLLLLLBbBBa.a.","..b.b...b.bEBBaA.",".b...b.b...bBBBK.","H.....HH....H....",],
-look:[".............a.a.",".............aAa.","..............AA.",".............EBB.",".............BBBK","............BWb..","...........BBb...","W.SSSSSSSSBBb....","WBBBBBBBBBBb.....",".BBBBBBBBBBb.....",".bBBLLLLLBb......","..b.b...b.b......","..b.b...b.b......",".H..H..H..H......",],
-run0:["...........a.a...","...........aAa...","............AA...","...........EBB...","...........BBBBK.","..........BBWb...","W.SSSSSSBBBb.....","WBBBBBBBBBb......",".BBBBBBBBBb......","bbBBLLLLLbbb.....","b...........b....","b............b...","H.............H..","..................",],
-run1:["...........a.a...","...........aAa...","............AA...","...........EBB...","...........BBBBK.","..........BBWb...","W.SSSSSSBBBb.....","WBBBBBBBBBb......",".BBBBBBBBBb......",".bBBLLLLLBb......","...bb..bb........","...HH..HH........",".................",".................",],
-fall:["...............a.a","...............aA.","..SSSSSSSSSSS.EBB.","WBBBBBBBBBBBBBBBBK",".bBBBBBBBBBBBb....","..LLLLLLLLLLL.....","..b.b.....b.b.....",".b...b...b...b....","H.....H.H.....H...",]};
-// doe: same body, no antlers, a little paler; fawn: smaller with white spots
-const noAntler=f=>f.map(r=>r.replace(/[Aa]/g,'.'));
-const doe={};for(const k in stag)doe[k]=noAntler(stag[k]);
-const FAWN={...DEER,B:'#b07a48',S:'#c89462',P:'#f2e6cc'};
-const fawn={walk0:["........E.","........BBK",".......BW.","W.....BB..","SPSSPSB...","BBPBBBb...",".LLLLb....",".b.b.bb...","H..H.H.H..",],walk1:["........E.","........BBK",".......BW.","W.....BB..","SPSSPSB...","BBPBBBb...",".LLLLb....","..bb.bb...","..HH.HH...",]};fawn.graze=fawn.walk0;fawn.look=fawn.walk0;fawn.run0=fawn.walk0;fawn.run1=fawn.walk1;fawn.fall=fawn.walk0;
-const BOAR={R:'#2a1e18',G:'#4e3d31',M:'#6e5746',m:'#8a7058',g:'#33261d',T:'#f2ead6',N:'#c99a88',K:'#140c08',H:'#1e140e'};
-const boar={walk0:[".....RRRR......","...RRGGGGRR....","..RGGmmmGGGR...",".GGMMmmMMMGGG..","GGMMMMMMMMMGGGK.","GMMMMMMMMMMMGGGN","GGMMMMMMMMMGgGTN",".gGGGGGGGGGg..T.","..g.g....g.g....",".H...H..H...H...",],walk1:[".....RRRR......","...RRGGGGRR....","..RGGmmmGGGR...",".GGMMmmMMMGGG..","GGMMMMMMMMMGGGK.","GMMMMMMMMMMMGGGN","GGMMMMMMMMMGgGTN",".gGGGGGGGGGg..T.","...gg....gg.....","...HH....HH.....",],graze:["................",".....RRRR.......","...RRGGGGRR.....","..RGGmmmGGGR....",".GGMMmmMMMGGG...","GGMMMMMMMMMGGG..","GMMMMMMMMMMMGGK.","GGMMMMMMMMMGgGGN",".gGGGGGGGGGg.TNN",".Hg.gH..Hg.gH...",]};boar.look=boar.walk0;boar.run0=boar.walk0;boar.run1=boar.walk1;boar.fall=boar.walk0;
+// deer, side on and facing right (flipped for left): a darker far pair of legs, a pale belly and throat, a darker mane down the neck,
+// the white rump patch, and on the stag a forked rack. Every frame of an animal has the same width so flipping keeps it in place.
+const DEER={B:'#9c6b3e',D:'#6e4426',S:'#c0905c',L:'#e2c69e',W:'#f6f0e2',K:'#1e140c',A:'#e8dab4',a:'#a8946c',H:'#2a1c12',E:'#5a3a22',e:'#140c08',N:'#7a4c2a'};
+const sTop=["............a.a.a...","............aa.aa...",".............aAa....","..............A.....",".............EBeB...","..............BBBBK.",".............NBL....","............NBL....."],
+  sBody=["..W.SSSSSSSNBB......",".WWBBBBBBBBBBBD.....",".WBBBBBBBBBBBBD.....","..DBLLLLLLLLBD......"],
+  sLegA=["..D.B.....D.B.......","..D.B.....D.B.......",".H..H....H..H......."],sLegB=["...DB......DB.......","...DB......DB.......","...HH......HH......."],blank="....................";
+const stag={walk0:[...sTop,...sBody,...sLegA],walk1:[...sTop,...sBody,...sLegB],
+  look:["...........aa.aa....","............aAa.....",".............A......","............EBeB....",".............BBBBK..","............NBL.....","...........NBL......","..........NBL.......",...sBody,...sLegA],
+  graze:[blank,blank,blank,blank,blank,blank,blank,"..W.SSSSSSSS........",".WWBBBBBBBBBBN......",".WBBBBBBBBBBBBN.....","..DBLLLLLLLLBDBN....","..D.B.....D.B..N.a.a","..D.B.....D.B..EBaA.",".H..H....H..H..BeBBK"],
+  run0:[...sTop.map(r=>r.slice(1)+'.'),...sBody,"DDDBLLLLLLLLBDBB....","D............BB.....","H..............B....","...............H...."].filter((r,i)=>i!==11),
+  run1:[...sTop,...sBody,"....DB..DB..........","....HH..HH..........",blank],
+  fall:[blank,blank,blank,blank,blank,blank,blank,blank,blank,"...............a.a..","..SSSSSSSSSSSSaAa...","WBBBBBBBBBBBBBBEBeB.",".DBBBBBBBBBBBBBBBBBK","..LLLLLLLLLLLLD.....","..D.D.....D.D......."]};
+// doe: the same animal without the rack; fawn: smaller, with white spots along the back
+const doe={};for(const k in stag)doe[k]=stag[k].map(r=>r.replace(/[Aa]/g,'.'));
+const FAWN={...DEER,B:'#b07a48',S:'#cc9866',P:'#f4e8cc'};
+const fawn={walk0:[".........E.E.",".........BBe.","........NBBBK",".......NBL...","W.SPSSPSBB...","WBBPBBBPBB...",".DBLLLLLBD...",".D.B...D.B...","H..H..H..H..."],
+  walk1:[".........E.E.",".........BBe.","........NBBBK",".......NBL...","W.SPSSPSBB...","WBBPBBBPBB...",".DBLLLLLBD...","..DB...DB....","..HH...HH...."],
+  graze:[".............",".............",".............",".............","W.SPSSPSS....","WBBPBBBPBN...",".DBLLLLLBDN..",".D.B...D.BEBe","H..H..H..HBBK"]};fawn.look=fawn.walk0;fawn.run0=fawn.walk1;fawn.run1=fawn.walk0;fawn.fall=fawn.walk0;
+// boar: a bristly black crest, a long wedge of a head with a pink snout, a white tusk and a small eye, legs showing under the belly
+const BOAR={R:'#2a1c14',G:'#5c4634',M:'#86684c',m:'#ab8c69',L:'#9a7e60',T:'#f4ecd8',N:'#d0a090',K:'#140c08',e:'#0c0806',H:'#1e140e',E:'#3c2a1e'};
+const bTop=[".....RRRRR..........","...RRGGGGGRR..EE....","..RGGMMMMMGGGEGE....",".GGMMmmmmMMMGGGGG...","GGMMmmmmmMMMMGGeGG..","GMMMMMMMMMMMMMGGGNN.","GGMMMMMMMMMMMGGGGNK.",".GGLLLLLLLLLGG.T.N.."];
+const boar={walk0:[...bTop,"..G.M.....G.M.T.....","..G.M.....G.M.......",".H..H....H..H......."],walk1:[...bTop,"...GM......GM.T.....","...GM......GM.......","...HH......HH......."],
+  graze:["....................",".....RRRRR..........","...RRGGGGGRR........","..RGGMMMMMGGGEE.....",".GGMMmmmmMMMGGGEE...","GGMMmmmmmMMMMGGGGG..","GMMMMMMMMMMMMMGGeGG.","GGMMMMMMMMMMMGGGGGNN",".GGLLLLLLLLLGG.T.GNK","..G.M.....G.M.......",".H..H....H..H......."]};boar.look=boar.walk0;boar.run0=boar.walk0;boar.run1=boar.walk1;boar.fall=boar.walk0;
 // hunter: fur tunic, hair tied up, stone-tipped spear
 const HUN={h:'#2a1c14',f:'#d8a47c',F:'#b47e58',U:'#8a5a34',u:'#c49460',D:'#5e3a20',s:'#9a6e40',T:'#cfcac0',t:'#8e8a80',k:'#c48c64',e:'#5a4030',K:'#140c08',M:'#b0402a',m:'#e0c8a8'};
 const spear=["TTssssss"];
@@ -5773,7 +5780,7 @@ function huntSprites(){if(SP.hunt)return SP.hunt;const A=HUNT_ART,flip=r=>r.map(
 function huntHomes(){const h=[],f=[];for(let i=0;i<N*N;i++){if((W.kind[i]===K.DECO||W.kind[i]===K.DISC)&&W.level[i]===14)h.push(i);else if(W.kind[i]===K.FIREPIT&&isRoot(i))f.push(i);}return{h,f};}
 function spawnHerd(){const c=[];for(let n=0;n<60&&!c.length;n++){const x=(Math.random()*N)|0,y=(Math.random()*N)|0;if(wild(x,y)&&W.trees[idx(x,y)]>=1&&!builtNear(x,y,3))c.push([x,y]);}
   if(!c.length)return;const[x,y]=c[0],h=++huntHerd,boar=Math.random()<.3,ks=boar?['boar']:['stag','doe',...(Math.random()<.6?['doe']:[]),...(Math.random()<.5?['fawn']:[])];
-  ks.forEach((k,j)=>fauna.push({k,h,fx:x+.3+Math.random()*.4+(j%2)*.5,fy:y+.3+Math.random()*.4+(j>>1)*.4,tx:0,ty:0,st:'idle',t:1+Math.random()*3,face:Math.random()<.5?1:-1,ph:Math.random()*9,lead:j===0}));}
+  const off=[[.3,.4],[1.3,.2],[.5,1.3],[1.5,1.2]];ks.forEach((k,j)=>fauna.push({k,h,fx:x+off[j][0]+Math.random()*.2,fy:y+off[j][1]+Math.random()*.2,tx:0,ty:0,st:'idle',t:1+Math.random()*3,face:Math.random()<.5?1:-1,ph:Math.random()*9,lead:j===0}));}
 function threatAt(a){let d=9;for(const hu of hunters)if(hu.st!=='home'){const r=Math.hypot(hu.fx-a.fx,hu.fy-a.fy)+(hu.st==='sneak'||hu.st==='throw'||hu.st==='wait'?.7:0);if(r<d)d=r;}
   for(const c of cars)if(c.ped||c.e<1){const r=Math.hypot(c.x+.5-a.fx,c.y+.5-a.fy)+.4;if(r<d)d=r;}return d;}
 function bolt(h,fromX,fromY){for(const a of fauna)if(a.h===h&&a.st!=='fall'){let vx=a.fx-fromX,vy=a.fy-fromY;const L=Math.hypot(vx,vy)||1;vx/=L;vy/=L;
@@ -5786,7 +5793,7 @@ function huntTest(){if(W.era!==0){toast(L2('사냥은 석기시대에서 볼 수
   const[gx,gy]=toGrid(innerWidth/2,innerHeight/2);let spot=null;
   for(let r=0;r<10&&!spot;r++)for(let dy=-r;dy<=r&&!spot;dy++)for(let dx=-r;dx<=r&&!spot;dx++){const x=gx+dx,y=gy+dy;if(wild(x,y)&&wild(x+1,y)&&wild(x,y+1)&&!builtNear(x,y,1))spot=[x,y];}
   if(!spot){toast(L2('화면 가운데 근처에 빈 들판이 없어요. 들판 쪽으로 옮겨 보세요.','No open meadow near the middle of the screen. Move over a meadow.'),'info');return;}
-  const[x,y]=spot,h=++huntHerd;['stag','doe','doe','fawn'].forEach((k,j)=>fauna.push({k,h,fx:x+.3+(j%2)*.6,fy:y+.3+(j>>1)*.5,tx:0,ty:0,st:'idle',t:1+j,face:-1,ph:j*2,lead:j===0}));
+  const[x,y]=spot,h=++huntHerd;['stag','doe','doe','fawn'].forEach((k,j)=>fauna.push({k,h,fx:x+[.3,1.3,.5,1.5][j],fy:y+[.4,.2,1.3,1.2][j],tx:0,ty:0,st:'idle',t:1+j,face:-1,ph:j*2,lead:j===0}));
   fauna.push({k:'boar',h:++huntHerd,fx:x+2.2,fy:y+1.6,tx:0,ty:0,st:'idle',t:2,face:-1,ph:3,lead:true});
   let home=-1,bd=1e9;for(let i=0;i<N*N;i++){const k=W.kind[i];if(!k||k===K.ROAD)continue;const d=Math.hypot(i%N-x,(i/N|0)-y);if(d<bd&&d>=3){bd=d;home=i;}}
   if(home<0)home=idx(Math.max(0,x-5),y);huntTestEnd=now+180000;
@@ -5808,8 +5815,8 @@ function stepHunt(dt){for(let n=huntFx.length-1;n>=0;n--)if((huntFx[n].t+=dt)>1.
     if(a.st==='run'){if(moveTo(a,a.k==='boar'?1.05:a.k==='fawn'?1.2:1.35,dt)||(a.t-=dt)<0){a.st='idle';a.t=1+Math.random()*2;}continue;}
     if(a.st==='walk'){if(moveTo(a,a.k==='boar'?.18:.22,dt)){a.st='idle';a.t=2+Math.random()*5;a.look=a.k==='stag'&&Math.random()<.5;}continue;}
     if((a.t-=dt)<0){const L=a.lead?a:fauna.find(b=>b.h===a.h&&b.lead)||a;let ok=false;
-      for(let k=0;k<8&&!ok;k++){const r=a.lead?1.5+Math.random()*2:.4+Math.random()*1.1,th=Math.random()*6.28,tx=L.fx+Math.cos(th)*r,ty=L.fy+Math.sin(th)*r;
-        if(wild(Math.floor(tx),Math.floor(ty))&&W.trees[idx(Math.floor(tx),Math.floor(ty))]<=2&&!builtNear(Math.floor(tx),Math.floor(ty),1)){a.tx=tx;a.ty=ty;ok=true;}}   // graze in meadows and light woods, where they can be seen
+      for(let k=0;k<8&&!ok;k++){const r=a.lead?1.5+Math.random()*2:.7+Math.random()*1.1,th=Math.random()*6.28,tx=L.fx+Math.cos(th)*r,ty=L.fy+Math.sin(th)*r;
+        if(wild(Math.floor(tx),Math.floor(ty))&&!fauna.some(b=>b!==a&&b.st!=='fall'&&Math.hypot((b.st==='walk'?b.tx:b.fx)-tx,(b.st==='walk'?b.ty:b.fy)-ty)<.75)&&W.trees[idx(Math.floor(tx),Math.floor(ty))]<=2&&!builtNear(Math.floor(tx),Math.floor(ty),1)){a.tx=tx;a.ty=ty;ok=true;}}   // graze in meadows and light woods, where they can be seen
       if(ok)a.st='walk';else a.t=1;}}
   for(const hu of hunters){hu.ph+=dt;const tg=hu.tgt;
     if(hu.st==='home'){if((hu.t-=dt)<0){hu.t=3;const hx=hu.home%N+.5,hy=(hu.home/N|0)+.5;let best=null,bd=14;
