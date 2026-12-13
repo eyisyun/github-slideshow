@@ -307,3 +307,28 @@ Play Console → 프로덕션 → 새 버전 만들기 → `app-release.aab` 업
   - At night, windows and street lamps glow softly; by day colours are richer and cloud shadows drift by
   - Christmas lights are lighter to draw
   ```
+
+### 1.1.10 (versionCode 20) 출시 노트
+처음 시작하는 이용자를 위한 개선과 안드로이드 속도 개선. 빌드할 때 `DOT_TEST=1` 없이 `npm run sync`.
+Play Console → 프로덕션 → 새 버전 만들기 → `app-release.aab` 업로드 → 아래를 언어별로 붙여 넣기 (각 500자 이하).
+
+- 한국어 (ko-KR):
+  ```
+  - 처음 시작할 때 첫 걸음 미션이 길 깔기부터 차근차근 안내해요
+  - 석기시대가 더 빨라졌어요. 시작 자금과 수입이 늘고 목표가 줄었어요
+  - 건물이 예전보다 느리게 자라던 문제를 고쳤어요
+  - 안드로이드에서 화면과 배경음악이 더 부드러워졌어요
+  - 철거할 건물이 붉게 표시돼요
+  - 사슴과 멧돼지를 새로 그렸어요
+  - 첫 화면이 작은 휴대폰에서 잘리던 문제와 알림이 겹쳐 쌓이던 문제를 고쳤어요
+  ```
+- 영어 (en-US):
+  ```
+  - New players get a First Steps guide, starting with laying a path
+  - The Stone Age moves faster, with more starting shells, more income and smaller goals
+  - Fixed buildings growing more slowly than they should
+  - Smoother graphics and background music on Android
+  - Buildings you are about to demolish are highlighted in red
+  - New art for the Stone Age deer and boar
+  - Fixed the first screen being cut off on smaller phones and notes piling up at once
+  ```
