@@ -8324,10 +8324,23 @@ function drawCar(c,car){const gx=car.x+.5+DIRS[car.d][0]*car.t,gy=car.y+.5+DIRS[
     if(!car.ped&&e>=3&&!wideOf(idx(tx,ty))){const f=Math.min(1,lift/Math.max(1,BRIDGE_H[e]));if(ax)nx=.07*f;else ny=.07*f;}}   // a car keeps its lane and rises with the deck; drawn a touch nearer so its roof stays off the far railing (never across the centre line)
   const lx=gx+pd[0]*lo+nx,ly=gy+pd[1]*lo+ny,sx=Math.round((lx-ly)*16-X0);let sy=Math.round((lx+ly)*8-Y0)-Math.round(lift);let sp=car.set?car.set[car.d]:car.em>=0&&SP.emer[car.e]?SP.emer[car.e][car.em][car.d]:(SP.veh[car.e]||SP.car)[car.c][car.d];if(sp.alt&&((now/(car.ped?260:190)+car.x*3+car.y*5)|0)%2)sp=sp.alt;drawSpr(c,sp,sx,sy);if(nightF>.15&&car.e>=3&&!car.ped)carLights(c,car,sx,sy);if(sp.ped&&car.e>=2&&(photoWx??W.wx)===1)umbrella(c,car,sp,sx,sy);
   if(car.st==='work'&&car.fire!=null){const f=car.fire,tx=(f%N-(f/N|0))*16-X0,ty=((f%N)+(f/N|0))*8+8-Y0-8,x0=sx,y0=sy-5;   // water arc onto the fire
-    for(let k=0;k<16;k++){const u=((now/420+k/16)%1),x=x0+(tx-x0)*u,y=y0+(ty-y0)*u-Math.sin(u*Math.PI)*14;c.fillStyle=nightCss(k%2?'#8fd0ff':'#ffffff',nightF*.4,.95);c.fillRect(Math.round(x),Math.round(y),2,k%3?1:2);}
+    waterJet(c,x0,y0,tx,ty,car.x*7+car.y*13);
     if(SPEEDS[speed]&&Math.random()<.25&&parts.length<700)parts.push({x:tx+X0+(Math.random()-.5)*10,y:ty+Y0,vx:(Math.random()-.5)*6,vy:-6-Math.random()*4,life:0,max:1.6,sz:2,kind:'steam',g:0});}
   if(sp.siren&&!car.quiet){const ph=(now/160+car.x+car.y|0)%2,[px,py]=sp.siren;c.fillStyle=ph?'#ff3a3a':'#3a7dff';c.fillRect(sx+sp.ox+px-1,sy+sp.oy+py,1,1);c.fillStyle=ph?'#3a7dff':'#ff3a3a';c.fillRect(sx+sp.ox+px+1,sy+sp.oy+py,1,1);
     if(nightF>.2){const ga=c.globalAlpha;c.globalCompositeOperation='lighter';c.globalAlpha=ga*nightF*.5;c.drawImage(ph?SP.sirR.c:SP.sirB.c,sx+sp.ox+px-6,sy+sp.oy+py-3);c.globalCompositeOperation='source-over';c.globalAlpha=ga;}}}
+// a fire hose: a solid jet leaving the nozzle (white core, pale blue rim) that wavers a little, thins and breaks into drops along the
+// far part of its arc, then splashes where it lands: drops bouncing up and a soft mist
+function waterJet(c,x0,y0,tx,ty,sd){const t=now/1000,ga=c.globalAlpha,nt=nightF*.4,rim=nightCss('#9fd8ff',nt,.95),core=nightCss('#ffffff',nt,.95),drop=nightCss('#c8ecff',nt,.95),
+    h=14+Math.sin(t*2.3+sd)*1.6+Math.sin(t*5.1)*.6,P=u=>[x0+(tx-x0)*u+Math.sin(t*9+u*7+sd)*u*.8,y0+(ty-y0)*u-Math.sin(u*Math.PI)*h];
+  const n=Math.max(18,Math.round(Math.hypot(tx-x0,ty-y0)*1.2));
+  for(let k=0;k<=n;k++){const u=k/n;if(u>.72)break;const[x,y]=P(u),X=Math.round(x),Y=Math.round(y);   // the unbroken stream: 2 px thick near the nozzle, 1 px further out
+    c.fillStyle=rim;c.fillRect(X,Y,u<.5?2:1,2);c.fillStyle=core;c.fillRect(X,Y,1,1);}
+  for(let k=0;k<14;k++){const u=.66+((t*1.6+k/14+hash(k,sd&255,61))%1)*.36,[x,y]=P(Math.min(1,u)),j=(hash(k,(t*4|0)&255,62)-.5)*(u-.6)*10;   // breaking up into drops
+    c.fillStyle=k%3?drop:core;c.fillRect(Math.round(x+j),Math.round(y+j*.5),1,1);}
+  for(let k=0;k<10;k++){const q=(t*1.8+k/10)%1,a=hash(k,sd&255,63)*Math.PI,r=2+hash(k,7,64)*5;   // the splash: drops thrown up and falling back
+    const x=tx+Math.cos(a)*r*q*1.4,y=ty-Math.sin(a)*r*(1-(2*q-1)**2)*1.2+2;c.globalAlpha=ga*(1-q*.6);c.fillStyle=k%2?drop:core;c.fillRect(Math.round(x),Math.round(y),1,1);}
+  c.globalAlpha=ga*.35;c.fillStyle=drop;for(let k=0;k<6;k++){const a=k/6*6.28+t*.7;c.fillRect(Math.round(tx+Math.cos(a)*(4+Math.sin(t*3+k)*1.5)),Math.round(ty+1+Math.sin(a)*2),2,1);}   // mist
+  c.globalAlpha=ga;}
 // two mast-arm traffic lights on the corners of a crossing (one per axis), Korean style: a shaded steel pole on a base plate, an arm
 // reaching out over the road with a horizontal three-lamp head (red / amber / green under hoods) hanging from it, and a pedestrian
 // signal box on the pole showing a red or green figure. The lit lamp glows after dusk.
