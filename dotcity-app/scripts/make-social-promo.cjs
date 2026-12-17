@@ -1,6 +1,6 @@
 // Short 9:16 promo videos for TikTok / Instagram Reels / YouTube Shorts, rendered from the built app (www/) with a manual clock and
 // encoded with ffmpeg (silent: pick a trending track in the app when posting).
-//   node scripts/make-social-promo.cjs <eras|festivals|life|watch|seasons|history|christmas|googleplay|rescue|joseon> [ko|en]   ->   store/promo/dotcity-<video>-<lang>.mp4
+//   node scripts/make-social-promo.cjs <eras|festivals|life|watch|seasons|history|christmas|googleplay|rescue|joseon|timelapse> [ko|en]   ->   store/promo/dotcity-<video>-<lang>.mp4
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 // PREVIEW=iphone|ipad renders an App Store app preview instead: 886x1920 / 1200x1600 portrait, 30 fps, with a silent stereo track
@@ -101,6 +101,16 @@ const VIDEOS = {
     [2, 0, 'd:port', ko ? '포구엔 지게 진 짐꾼과<br>황포돛배 ⛵' : 'Porters and sails<br>at the river port ⛵', 4.4, 7, 6.2, [0, -6], [0, -12]],
     [2, 0, 'd:sotdae', ko ? '솟대 위엔<br>까치 한 마리' : 'And a magpie<br>on the spirit pole', 3.2, 11, 10, [0, -20], [0, -24]]],
     end: ko ? ['왕조시대 사람들이\n살아 숨 쉬는 픽셀 마을', 'App Store · Google Play 무료'] : ['A pixel village\nfull of Dynasty-age life', 'Free on the App Store and Google Play'] },
+  // the same piece of land, camera fixed, from the Stone Age to the future: each age dissolves into the next while the view slowly pulls back
+  timelapse: { badge: '', xfade: .55, scenes: [
+    [0, 0, '', ko ? '이 땅은 1만 년 뒤<br>어떻게 될까?' : 'What will this land<br>look like in 10,000 years?', 2.6, 5.4, 5.1, [0, 4], [0, 4]],
+    [0, 0, '', ko ? '<b>석기시대</b><br>기원전 8000년' : '<b>Stone Age</b><br>8000 BC', 1.9, 5.1, 4.8, [0, 4], [0, 4]],
+    [1, 0, '', ko ? '<b>청동기시대</b><br>기원전 2000년' : '<b>Bronze Age</b><br>2000 BC', 1.9, 4.8, 4.5, [0, 4], [0, 4]],
+    [2, 0, '', ko ? '<b>왕조시대</b><br>918년' : '<b>Dynasty</b><br>AD 918', 1.9, 4.5, 4.2, [0, 4], [0, 4]],
+    [3, 0, '', ko ? '<b>근대</b><br>1900년' : '<b>Early modern</b><br>1900', 1.9, 4.2, 3.9, [0, 4], [0, 4]],
+    [4, 0, '', ko ? '<b>현대</b><br>1990년' : '<b>Modern</b><br>1990', 1.9, 3.9, 3.6, [0, 4], [0, 4]],
+    [5, 1, '', ko ? '<b>미래</b><br>2150년' : '<b>Future</b><br>2150', 3, 3.6, 3.2, [0, 4], [0, 4]]],
+    end: ko ? ['같은 땅, 1만 년\n내 손으로 키우는 픽셀 도시', 'App Store · Google Play 무료'] : ['One piece of land, 10,000 years\nyour own pixel city', 'Free on the App Store and Google Play'] },
   preview: { badge: '', scenes: [   // App Store app preview: the most striking things first, quick cuts, no prices or store names
     [4, 0, 'dusk', ko ? '해가 지면<br>불이 하나씩 켜지는 도시' : 'A city where the lights<br>come on one by one', 3.4, 3.4, 3, [0, -6], [0, -18]],
     [0, 0, '', ko ? '움집 몇 채에서 시작해' : 'Start with a few huts', 1.7, 5, 4.6, [0, 10], [0, 2]],
@@ -121,7 +131,8 @@ const VIDEOS = {
   await p.waitForFunction(() => { const b = document.getElementById('boot'); return b && b.hidden; }, null, { timeout: 60000 });
   await p.evaluate(() => { window.requestAnimationFrame = () => 0; simDay = () => {};   // a frozen town: no growth, outages or fires, just the life on it
     const st = document.createElement('style');
-    st.textContent = `body>*:not(#view):not(#vig):not(#cap):not(#endc):not(#pcard){visibility:hidden!important}
+    st.textContent = `body>*:not(#view):not(#vig):not(#cap):not(#endc):not(#pcard):not(#xf){visibility:hidden!important}
+ #xf{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;image-rendering:pixelated}
  #cap{position:fixed;left:0;right:0;top:96px;text-align:center;z-index:99;font:34px/1.22 "Do Hyeon",sans-serif;color:#fff;
   text-shadow:0 3px 0 #141a30,0 -2px 0 #141a30,3px 0 0 #141a30,-3px 0 0 #141a30,0 6px 16px rgba(0,0,0,.55);padding:0 18px}
  #cap b{display:inline-block;margin-bottom:8px;font:18px "Do Hyeon",sans-serif;color:#1a1404;background:#ffcc4d;padding:4px 12px;border-radius:10px;text-shadow:none;box-shadow:0 3px 0 #a37a1a}
@@ -134,6 +145,7 @@ const VIDEOS = {
   const icon = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, '..', 'ios', 'App', 'App', 'Assets.xcassets', 'AppIcon.appiconset', 'AppIcon-512@2x.png')).toString('base64');
   let n = 0, t = 1000, tapAt = null, tapF = -99; const shot = async () => { await p.screenshot({ path: `${OUT}/${String(n++).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 92 }); };
   for (let k = 0; k < VIDEOS.scenes.length; k++) { if (process.env.ONLY && !process.env.ONLY.split(',').includes(String(k))) continue;   // ONLY=1,3 renders just those scenes (for checking)
+    const xfPrev = VIDEOS.xfade && k > 0 ? await p.evaluate(() => { const v = document.getElementById('view'); try { return v.toDataURL('image/png'); } catch (e) { return null; } }) : null;   // dissolve from the last frame of the previous scene
     const [era, night, setup, cap, sec, z0, z1, [x0, y0], [x1, y1], evOff = 0] = VIDEOS.scenes[k];
     await p.evaluate(([era, night, setup]) => {   // the same town builder as the store screenshots, plus the scene's setup
       closeEra(); try { localStorage.clear(); } catch (e) {} window.__season = null; oxCarts = []; farmers = []; dolEv = null;
@@ -252,6 +264,7 @@ const VIDEOS = {
       if (setup === 't:naruTest:23757' && f === 1) await p.evaluate(() => { if (naru.length) naru[0].fare = true; });
       if (setup === 't:dolTest:31' || setup === 't:oxTest:21') { const q = await p.evaluate(setup => { let o = null; if (setup === 't:dolTest:31') o = dolEv; else { o = oxCarts.filter(c => c.fx != null).sort((a, b) => Math.hypot(a.fx - 32, a.fy - 32) - Math.hypot(b.fx - 32, b.fy - 32))[0]; }
           return o ? [(o.fx - o.fy) * 16, (o.fx + o.fy) * 8] : null; }, setup); if (q) { if (f === 0) [cx0, cy0] = q; else { cx0 += (q[0] - cx0) * .2; cy0 += (q[1] - cy0) * .2; } } }
+      if (xfPrev) await p.evaluate(([src, a]) => { let x = document.getElementById('xf'); if (!x) { x = document.createElement('img'); x.id = 'xf'; document.body.append(x); } if (x.dataset.src !== String(src.length)) { x.src = src; x.dataset.src = String(src.length); } x.style.opacity = a; x.style.display = a > 0 ? 'block' : 'none'; }, [xfPrev, Math.max(0, 1 - f / (VIDEOS.xfade * FPS))]);
       await p.evaluate(([tp, fl]) => { window.__tap = tp; window.__fl = fl; if (window.__season) { [W.cm, W.ct] = window.__season; W.snow = 0; } }, [tapAt && f - tapF < 14 && f >= tapF ? [tapAt[0], tapAt[1], (f - tapF) / 14] : null, VIDEOS.flash ? Math.max(0, 1 - f / 4) * .85 : 0]);
       await p.evaluate(([cx, cy, s, t, txt, a, pc]) => { cam.s = s; cam.x = cx; cam.y = cy; frame(t); const c = document.getElementById('cap'); c.innerHTML = txt; c.style.opacity = a; c.style.transform = `translateY(${(1 - a) * 10}px) scale(${.9 + .1 * Math.min(1, a * 1.4)})`;
         { let r = document.getElementById('tapr'); if (!r) { r = document.createElement('div'); r.id = 'tapr'; r.style.cssText = 'position:fixed;z-index:97;pointer-events:none;width:0;height:0'; r.innerHTML = '<i style="position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px rgba(20,26,48,.5)"></i><b style="position:absolute;left:4px;top:6px;font:44px sans-serif">👆</b>'; document.body.append(r); }
