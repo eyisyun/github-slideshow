@@ -47,6 +47,7 @@
   #pad [data-a=left] { left: calc(14px + var(--sl)); }
   #pad [data-a=right] { left: calc(14px + 64px + 62px + var(--sl)); }
   #pad [data-a=down] { left: calc(14px + 64px + 6px + var(--sl)); width: 50px; height: 46px; font-size: 16px; }
+  #pad [data-a=up] { left: calc(14px + 64px + 6px + var(--sl)); width: 50px; height: 46px; font-size: 16px; bottom: calc(18px + 46px + 8px + var(--sb)); }
   #pad .act { width: 66px; height: 66px; border-radius: 50%; bottom: calc(18px + var(--sb)); }
   #pad [data-a=atk] { width: 82px; height: 82px; right: calc(14px + var(--sr)); bottom: calc(14px + var(--sb)); background: #c0392b88; font-size: 16px; }
   #pad [data-a=jump] { right: calc(14px + 90px + var(--sr)); }
@@ -71,6 +72,7 @@
 
 <div id="pad" class="hidden">
   <button class="dir" data-a="left">◀</button>
+  <button class="dir" data-a="up">▲</button>
   <button class="dir" data-a="down">▼</button>
   <button class="dir" data-a="right">▶</button>
   <button class="sk" data-a="s2">전체회신</button>
@@ -90,7 +92,7 @@
     <button class="btn hidden" id="bCont">이어하기</button>
     <button class="btn small" id="bSound">소리: 켜짐</button>
   </div>
-  <div class="note" id="keysNote">←→ 이동 · Space 점프 · J 공격 · K 대시 · U/I/O 스킬 · Esc 일시정지</div>
+  <div class="note" id="keysNote">방향키/WASD 이동 · Space 점프 · J 공격 · K 대시 · U/I/O 스킬 · Esc 일시정지</div>
 </div>
 
 <div id="pause" class="screen dim hidden">
