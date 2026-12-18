@@ -435,7 +435,7 @@ body.photo>*:not(#view):not(#vig):not(#photobar):not(#shotView){display:none!imp
       <button class="btn" id="mNewEmpty">빈 땅: 석기시대 <small>처음부터 직접</small></button>
     </div>
     <h3 class="msub">시대 골라 시작 <small>그 시대 마을이 지어진 채로 시작해요</small></h3>
-    <div class="eras" id="mEras"><button class="btn" data-era="0" data-warn="한 번 더">석기</button><button class="btn" data-era="1" data-warn="한 번 더">청동기</button><button class="btn" data-era="2" data-warn="한 번 더">왕조</button><button class="btn" data-era="3" data-warn="한 번 더">근대</button><button class="btn" data-era="4" data-warn="한 번 더">현대</button><button class="btn" data-era="5" data-warn="한 번 더">미래</button><button class="btn devonly" data-test="police" data-warn="한 번 더">🚓 경찰 출동 테스트</button><button class="btn devonly" data-test="med" data-warn="한 번 더">🚑 구급차 출동 테스트</button><button class="btn devonly" data-test="fire" data-warn="한 번 더">🔥 화재 출동 테스트</button></div>
+    <div class="eras" id="mEras"><button class="btn" data-era="0" data-warn="한 번 더">석기</button><button class="btn" data-era="1" data-warn="한 번 더">청동기</button><button class="btn" data-era="2" data-warn="한 번 더">왕조</button><button class="btn" data-era="3" data-warn="한 번 더">근대</button><button class="btn" data-era="4" data-warn="한 번 더">현대</button><button class="btn" data-era="5" data-warn="한 번 더">미래</button><button class="btn devonly" data-test="police" data-warn="한 번 더">🚓 경찰 출동 테스트</button><button class="btn devonly" data-test="med" data-warn="한 번 더">🚑 구급차 출동 테스트</button><button class="btn devonly" data-test="fire" data-warn="한 번 더">🔥 화재 출동 테스트</button><button class="btn devonly" data-test="wonder">🗿 기념물 바로 완성</button></div>
     <h3 class="msub devonly">재미 요소 미리보기 <small>테스트 페이지에만 보여요</small></h3>
     <div class="eras devonly" id="mFun"><button class="btn" id="freeBtn">자유 건설: 끔</button><button class="btn" data-fun="b3">청동기 3단계 테스트</button><button class="btn" data-fun="dol">고인돌 행렬 테스트</button><button class="btn" data-fun="jc">제천 축제 테스트</button><button class="btn" data-fun="d3">왕조 공방 3단계 테스트</button><button class="btn" data-fun="dano">단오 축제 테스트</button><button class="btn" data-fun="naru">나루·돛단배 테스트</button><button class="btn" data-fun="scout">외계 비행선 납치 테스트</button><button class="btn" data-fun="scoutR">비행선 귀환 테스트</button></div>
     <h3 class="msub devonly">축제·재난 미리보기 <small>바로 열어 볼 수 있어요 · 보상 없음</small></h3>
@@ -8531,7 +8531,7 @@ function buildUI(){
   $('#mResume').addEventListener('click',closeMenu);
   let armed=null;const arm=(btn,fn)=>btn.addEventListener('click',()=>{if(armed!==btn){if(armed){armed.classList.remove('danger');armed.firstChild.textContent=armed.dataset.t;}armed=btn;btn.dataset.t=btn.firstChild.textContent;btn.classList.add('danger');btn.firstChild.textContent=btn.dataset.warn||'한 번 더 누르면 지금 도시를 지웁니다 ';return;}
     btn.classList.remove('danger');btn.firstChild.textContent=btn.dataset.t;armed=null;fn();closeMenu();});
-  arm($('#mNewTown'),()=>newGame('stone'));arm($('#mNewEmpty'),()=>newGame('empty'));document.querySelectorAll('#mEras .btn').forEach(b=>arm(b,()=>b.dataset.test==='fire'?fireTest():b.dataset.test==='police'?policeTest():b.dataset.test==='med'?policeTest('med'):b.dataset.test==='ad4'?adTest(4):b.dataset.test==='ad5'?adTest(5):b.dataset.test?airTest(+b.dataset.test):newGame('era'+b.dataset.era)));
+  arm($('#mNewTown'),()=>newGame('stone'));arm($('#mNewEmpty'),()=>newGame('empty'));document.querySelectorAll('#mEras .btn').forEach(b=>arm(b,()=>b.dataset.test==='wonder'?wonderTest():b.dataset.test==='fire'?fireTest():b.dataset.test==='police'?policeTest():b.dataset.test==='med'?policeTest('med'):b.dataset.test==='ad4'?adTest(4):b.dataset.test==='ad5'?adTest(5):b.dataset.test?airTest(+b.dataset.test):newGame('era'+b.dataset.era)));
   $('#emGo').addEventListener('click',closeEra);
   $('#emDice').addEventListener('click',()=>{$('#emName').value=randomCityName();sfx('click');});
   $('#emName').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();closeEra();}});
@@ -8904,6 +8904,17 @@ function policeTest(type='theft'){const SK=type==='med'?K.HOSP:K.POLICE,SK2=SK;n
   if(best<0){toast('사건 장소를 찾지 못했어요.','warn');return;}incidents.length=0;incidents.push({i:best,t:0,done:false,type});
   const bx=best%N,by=best/N|0,sx2=st%N,sy2=st/N|0;cam.s=Math.max(cam.s,3);cam.x=((bx+sx2)/2-(by+sy2)/2)*16;cam.y=((bx+sx2)/2+(by+sy2)/2)*8;setSpeed(1);updateHud(true);
   toast(type==='med'?`🚑 (${bx}, ${by})에 응급 환자가 생겼어요! 병원에서 구급차가 출동해요.`:`🚨 (${bx}, ${by})에서 도난 사건이 났어요! 경찰서에서 경찰차가 출동해요.`,'warn');}
+// test only: finish this age's wonder at once, to see the new-age moment. If none is under way, one is put on open ground (or plain
+// zoning) near the middle of the screen first.
+function wonderTest(){if(typeof closeMenu==='function')closeMenu();
+  if(W.era>=5){toast(L2('미래는 마지막 시대라 기념물이 없어요.','The future is the last age, so it has no wonder.'),'info');return;}
+  if(!W.wb){const t=TOOLS.find(t=>t.wonder===W.era);if(!t)return;const sz=t.size||2,[gx,gy]=toGrid(innerWidth/2,innerHeight/2);let spot=null;
+    for(let r=0;r<16&&!spot;r++)for(let dy=-r;dy<=r&&!spot;dy++)for(let dx=-r;dx<=r&&!spot;dx++){const x=gx+dx,y=gy+dy;let ok=true;
+      for(let j=0;j<sz&&ok;j++)for(let i=0;i<sz;i++){if(!inb(x+i,y+j)){ok=false;break;}const k=W.kind[idx(x+i,y+j)];if(W.terrain[idx(x+i,y+j)]===1||(k&&(k<K.RES||k>K.IND))){ok=false;break;}}if(ok)spot=[x,y];}
+    if(!spot){toast(L2('화면 가운데 근처에 기념물을 놓을 빈 땅이 없어요.','No open ground for the wonder near the middle of the screen.'),'warn');return;}
+    for(let j=0;j<sz;j++)for(let i=0;i<sz;i++)clearTile(spot[0]+i,spot[1]+j);placeRaw(t.kind,spot[0],spot[1]);recompute();
+    W.wb={a:W.anchor[idx(spot[0],spot[1])],k:t.kind,start:Date.now(),dur:1};}
+  W.wb.start=Date.now()-W.wb.dur-1;checkWonder();}
 function fireTest(){const SK2=K.FIRE;newGame('era4');closeEra();if(typeof closeMenu==='function')closeMenu();W.funds+=50000;
   if(!builtCount(K.FIRE)){outer:for(let r=0;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=30+O64+dx,y=30+O64+dy;if(!stationSpot(x,y,sizeOf(SK2)))continue;for(let j=0;j<sizeOf(SK2);j++)for(let i2=0;i2<sizeOf(SK2);i2++)clearTile(x+i2,y+j);placeRaw(K.FIRE,x,y);break outer;}}
   recompute();let st=-1;for(let j=0;j<N*N;j++)if(W.kind[j]===K.FIRE){st=j;break;}
