@@ -209,6 +209,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .flag.ok{color:var(--good)}
 .flag.no{color:var(--bad)}
 
+#eraFx{position:fixed;inset:0;z-index:28;pointer-events:auto}#eraFx .fl{position:absolute;inset:0;background:#fff;pointer-events:none}
+#eraFx .yr{position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;font-size:32px;text-shadow:0 3px 0 #141a30,0 -2px 0 #141a30,3px 0 0 #141a30,-3px 0 0 #141a30,0 6px 16px rgba(0,0,0,.55)}
+#eraFx .yr b{display:block;width:max-content;margin:0 auto 8px;font-size:17px;font-weight:normal;color:#1a1404;background:#ffcc4d;padding:4px 12px;border-radius:10px;text-shadow:none;box-shadow:0 3px 0 #a37a1a}
+#eraFx .tt{position:absolute;left:0;right:0;top:52%;padding:18px 0 22px;text-align:center;opacity:0;background:linear-gradient(90deg,rgba(20,26,48,0),rgba(20,26,48,.82) 20%,rgba(20,26,48,.82) 80%,rgba(20,26,48,0))}
+#eraFx .tt small{display:block;font-size:20px;color:#fff;text-shadow:0 2px 6px #000}#eraFx .tt strong{display:block;font-weight:normal;font-size:58px;color:#ffcc4d;text-shadow:0 5px 0 #6a4a10,0 0 30px rgba(255,200,80,.8)}
 #fsCard{position:fixed;left:12px;right:12px;max-width:440px;margin:0 auto;z-index:24;background:var(--panel,#1f2747);box-shadow:inset 0 0 0 2px var(--gold,#ffcc4d),0 4px 0 rgba(0,0,0,.45);padding:10px 12px 11px;color:var(--ink,#e8ecff);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center}
 #fsCard .k{grid-row:span 2;width:34px;height:34px;display:grid;place-items:center;background:var(--gold,#ffcc4d);color:#1a1404;font-size:18px}
 #fsCard .t{font-size:18px;color:var(--gold,#ffcc4d)}#fsCard .h{font-size:13px;color:var(--ink-dim,#b9c1e6);grid-column:2}#fsCard .h b{color:#fff;font-weight:normal}
@@ -5247,7 +5252,30 @@ function applyTool(t,tiles){if(t.id==='avenue')tiles=aveExpand(tiles);const{c,n}
     if(why)toast(ZONE_MSG[why],'warn');recompute();}
   sfx(t.id==='bulldoze'?'boom':'place');updateHud(true);fsCheck();}
 let prevSpeed=1;
-function advanceEra(quiet){if(W.era>=5)return;if(!quiet)reviewAfterEra=true;W.era++;W.eraStart=W.month;W.cmEra=W.cm;W.wb=null;cars=[];boats=[];trains=[];if(W.era===3)growDocks(W);recompute();if(quiet)return;selected=null;goalsOpen=false;$('#info').hidden=true;buildTools();setTool('inspect');fireworks();sfx('win');showEra(true);save();updateHud(true);}
+function advanceEra(quiet){if(W.era>=5)return;if(!quiet)reviewAfterEra=true;const wa=W.wb?W.wb.a:-1;W.era++;W.eraStart=W.month;W.cmEra=W.cm;W.wb=null;cars=[];boats=[];trains=[];if(W.era===3)growDocks(W);recompute();if(quiet)return;selected=null;goalsOpen=false;$('#info').hidden=true;buildTools();setTool('inspect');startEraFx(wa);save();updateHud(true);}
+// the moment a new age begins: a white flash and a shake, then the town turns into the new age in a ring spreading out from the
+// finished wonder, gold sparks flying where it passes, while the year runs forward; then the age's name, fireworks, and the
+// usual era card. Tap to skip. Buildings change style at once here instead of over the following days.
+let eraFx=null;
+function eraRestyle(i,e1,fx){const kd=W.kind[i];if(!kd||W.te[i]>=e1||(kd===K.COAL&&e1>=5))return;
+  if(sizeOf(kd)>1&&W.anchor[i]>=0){const a=W.anchor[i];for(let dy=0;dy<sizeOf(kd);dy++)for(let dx=0;dx<sizeOf(kd);dx++)if(a+dy*N+dx<N*N)W.te[a+dy*N+dx]=e1;}else W.te[i]=e1;
+  if(fx&&kd!==K.ROAD&&Math.random()<.6){const wx=(i%N-(i/N|0))*16,wy=(i%N+(i/N|0))*8+2;for(let k=0;k<3;k++)parts.push({x:wx+(Math.random()-.5)*20,y:wy-Math.random()*10,vx:(Math.random()-.5)*20,vy:-18-Math.random()*16,life:0,max:.9+Math.random()*.5,sz:1,kind:'fw',c:Math.random()<.5?'#ffd84a':'#fff6c8',g:22});}}
+function startEraFx(a){const e1=W.era,e0=e1-1;let cx,cy;if(a>=0){cx=a%N+1;cy=(a/N|0)+1;}else{const g=toGrid(innerWidth/2,innerHeight/2);cx=g[0]+.5;cy=g[1]+.5;}
+  cam.x=(cx-cy)*16;cam.y=(cx+cy)*8;clampCam();let R=4;for(let i=0;i<N*N;i++)if(W.kind[i]&&W.te[i]<e1){const d=Math.hypot(i%N+.5-cx,(i/N|0)+.5-cy);if(d>R)R=d;}
+  const ov=document.createElement('div');ov.id='eraFx';
+  ov.innerHTML=`<div class="fl"></div><div class="yr"><b>${L2('세월이 흘러요','Time rushes on')}</b><span></span></div><div class="tt"><small>${L2('새로운 시대가 열렸어요','A new age begins')}</small><strong></strong></div>`;
+  ov.querySelector('.tt strong').textContent=tr(ERAS[e1].name);ov.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();endEraFx();});document.body.append(ov);
+  eraFx={t0:performance.now(),cx,cy,R:Math.min(R,48),e0,e1,ov,fw:false};sfx('boom');}
+function stepEraFx(){const f=eraFx,u=(performance.now()-f.t0)/1000,ov=f.ov;ov.querySelector('.fl').style.opacity=Math.max(0,.9-u*2.2);
+  const sh=Math.max(0,1-u*3),V=$('#view');V.style.transform=sh>0?`translate(${((Math.random()-.5)*8*sh).toFixed(1)}px,${((Math.random()-.5)*6*sh).toFixed(1)}px)`:'';
+  const q=Math.min(1,Math.max(0,(u-.25)/2.8)),r=q*f.R;
+  for(let i=0;i<N*N;i++){if(!W.kind[i]||W.te[i]>=f.e1)continue;if(Math.hypot(i%N+.5-f.cx,(i/N|0)+.5-f.cy)<=r)eraRestyle(i,f.e1,true);}
+  const y0=ERAS[f.e0].year,y1=ERAS[f.e1].year,st=Math.abs(y1-y0)>=1000?100:10,y=Math.round((y0+(y1-y0)*q)/st)*st,yr=ov.querySelector('.yr');
+  yr.querySelector('span').textContent=tr(yearStr(q>=1?y1:y));yr.style.opacity=u<.2?u*5:u<3.2?1:Math.max(0,1-(u-3.2)*3);
+  const ta=Math.max(0,Math.min(1,(u-3.2)/.35)),tt=ov.querySelector('.tt');tt.style.opacity=ta;tt.style.transform=`translateY(-50%) scale(${(.6+.4*ta+(ta<1?.12*Math.sin(ta*Math.PI):0)).toFixed(3)})`;
+  if(ta>0&&!f.fw){f.fw=true;fireworks();sfx('win');}
+  if(u>5.6)endEraFx();}
+function endEraFx(){const f=eraFx;if(!f)return;eraFx=null;for(let i=0;i<N*N;i++)eraRestyle(i,f.e1,false);if(!f.fw){fireworks();sfx('win');}f.ov.remove();$('#view').style.transform='';showEra(true);save();updateHud(true);}
 function showEra(adv){const e=ERAS[W.era];$('#emEye').textContent=adv?'새로운 시대가 열렸어요':'도트시티';$('#emTitle').textContent=e.name;$('#emYear').textContent=yearStr(e.year);$('#emDesc').textContent=kx(e.story);
   $('#emList').innerHTML='';for(const u of e.unlock){const li=document.createElement('li');li.textContent=kx(u);$('#emList').append(li);}$('#emGoal').textContent=kx(tr(e.goal)+' '+tr('목표:')+' '+GOALS[W.era].map(g=>tr(g.t)).join(' · '));const nb=$('#emNameBox');nb.hidden=adv;if(!adv)$('#emName').value=W.name&&W.name!=='새벽시'&&W.name!==tr('새벽시')?W.name:randomCityName();
   $('#eraModal').hidden=false;prevSpeed=speed||1;setSpeed(0);(!adv&&matchMedia('(pointer:fine)').matches?$('#emName'):$('#emGo')).focus();}
@@ -8556,13 +8584,13 @@ function showTip(btn,o,isOv,brief){festWhy=false;const tip=$('#tip'),why=!isOv&&
 function hideTip(){$('#tip').hidden=true;}
 // while an era dialog is open, and for 15 s after it closes, notes queue up and show one at a time instead of piling up over the map
 let toastQ=[],toastQUntil=0,toastBusy=0;
-const toastHeld=()=>{const m=$('#eraModal');return !!(m&&!m.hidden)||performance.now()<toastQUntil;};
+const toastHeld=()=>{const m=$('#eraModal');return !!eraFx||!!(m&&!m.hidden)||performance.now()<toastQUntil;};
 function toast(msg,type='info'){if(toastHeld()){if(!toastQ.some(q=>q[0]===msg))toastQ.push([msg,type]);if(toastQ.length>5)toastQ.splice(toastQ.findIndex(q=>q[1]!=='good')>=0?toastQ.findIndex(q=>q[1]!=='good'):0,1);toastPump();return;}
   toastShow(msg,type,4300);}
 function toastShow(msg,type,ms){const box=$('#toasts'),el=document.createElement('div');el.className='toast '+type;
   el.innerHTML=`<span class="ti">${svg(type==='warn'?'warn':type==='good'?'star':'info',2)}</span><span></span>`;el.lastChild.textContent=kx(msg);box.prepend(el);
   while(box.children.length>3)box.lastChild.remove();setTimeout(()=>el.classList.add('out'),ms);setTimeout(()=>el.remove(),ms+350);}
-function toastPump(){const m=$('#eraModal');if(m&&!m.hidden||!toastQ.length||performance.now()<toastBusy)return;const[msg,type]=toastQ.shift(),ms=toastQ.length?2600:4300;
+function toastPump(){const m=$('#eraModal');if(eraFx||m&&!m.hidden||!toastQ.length||performance.now()<toastBusy)return;const[msg,type]=toastQ.shift(),ms=toastQ.length?2600:4300;
   toastShow(msg,type,ms);toastBusy=performance.now()+ms+350;setTimeout(toastPump,ms+400);}
 function openMenu(){$('#menu').hidden=false;$('#mResume').focus();}
 function closeMenu(){$('#menu').hidden=true;}
@@ -8776,7 +8804,7 @@ $('#tcOk').addEventListener('click',()=>commitTarget());$('#tcRot').addEventList
 ['pointerdown','pointerup'].forEach(ev=>$('#tconf').addEventListener(ev,e=>e.stopPropagation()));
 /* ---------------- main loop ---------------- */
 let last=0,miniT=0;
-function frame(t){frameDt=Math.max(0,Math.min(.1,(t-(last||t))/1000));last=t;now=t;if(!document.hidden){playSec+=frameDt;if((playSec|0)%30===0&&frameDt>0&&((playSec-frameDt)|0)%30!==0)try{localStorage.setItem('dotcity.play',String(playSec|0));}catch(e){}}const dt=frameDt,mul=SPEEDS[speed]*warp;
+function frame(t){frameDt=Math.max(0,Math.min(.1,(t-(last||t))/1000));last=t;now=t;if(eraFx)stepEraFx();if(!document.hidden){playSec+=frameDt;if((playSec|0)%30===0&&frameDt>0&&((playSec-frameDt)|0)%30!==0)try{localStorage.setItem('dotcity.play',String(playSec|0));}catch(e){}}const dt=frameDt,mul=SPEEDS[speed]*warp;
   if(mul){simAcc+=dt*mul;let steps=0;while(simAcc>=DAY&&steps<8){simAcc-=DAY;simDay(false);steps++;}if(steps>=8)simAcc=0;
     if(dayMode==='auto'){const nt=(W.tod+dt*mul*24/150)%24;if(nt<W.tod)W.vday=(W.vday||0)+1;W.tod=nt;}}
   const td=dayMode==='dusk'?18.3:W.tod;nightF=dayMode==='day'?0:dayMode==='night'?1:(td>=7&&td<17.5?0:td<20&&td>=17.5?(td-17.5)/2.5:td>=20||td<5?1:1-(td-5)/2);
