@@ -657,7 +657,7 @@ function polish(pb){const W2=pb.w,H2=pb.h,src=pb.d.slice(),srcN=pb.n.slice(),A=i
 // LAWN: the plain lawn colours drawn on 2x2 lots. With meta.lawn they are cut out after the outline pass (so no outline runs
 // round the paving), and the map's own grass tile under the lot shows through, with its season colour and snow.
 let LAWN=null;const lawnSet=()=>LAWN||(LAWN=new Set([.05,-.03,.06].flatMap(a=>[0,.1].map(b=>col('#5aa046',a+b)))));
-function mk(pb,ox,oy,night=true,meta){let cut=null,empty=null;if(meta&&meta.lawn){const S=lawnSet();cut=new Set();empty=new Uint8Array(pb.d.length);for(let i=0;i<pb.d.length;i++){if(S.has(pb.d[i]))cut.add(i);if(!(pb.d[i]>>>24))empty[i]=1;}}
+function mk(pb,ox,oy,night=true,meta){if(meta&&meta.torches)meta=Object.assign({},meta,{torches:meta.torches.filter(t=>t[4]==null||pb.d[t[4]]===t[3])});   /* a torch the sprite later drew over (behind a roof) keeps no animated flame on top */let cut=null,empty=null;if(meta&&meta.lawn){const S=lawnSet();cut=new Set();empty=new Uint8Array(pb.d.length);for(let i=0;i<pb.d.length;i++){if(S.has(pb.d[i]))cut.add(i);if(!(pb.d[i]>>>24))empty[i]=1;}}
   if(night&&POLISH&&!(meta&&meta.raw))polish(pb);
   if(cut){const W2=pb.w;for(const i of cut){pb.d[i]=0;pb.n[i]=0;}   // and the outline the polish pass drew just outside the lawn
     for(let i=0;i<pb.d.length;i++)if(empty[i]&&pb.d[i]>>>24){const x=i%W2;let lawnNb=false,other=false;for(const j of[x>0?i-1:-1,x<W2-1?i+1:-1,i-W2,i+W2]){if(j<0||j>=pb.d.length)continue;if(cut.has(j))lawnNb=true;else if(!empty[j])other=true;}if(lawnNb&&!other){pb.d[i]=0;pb.n[i]=0;}}}const s={c:toCanvas(pb.w,pb.h,pb.d),ox,oy,w:pb.w,h:pb.h};if(night)s.n=toCanvas(pb.w,pb.h,pb.n);
@@ -2105,7 +2105,7 @@ BT.push(['수상 비행정',boat(1,.12,P=>{for(const sg of[-1,1])P.cylS(-.35,.35
     const flame=(pb,x,y)=>{pb.put(x,y,[col('#e0582a'),col('#ff8a3a')]);pb.put(x+1,y,[col('#d84a22'),col('#ff7a2a')]);pb.put(x,y-1,[col('#f2a040'),col('#ffd27a')]);pb.put(x+1,y-1,[col('#f0c050'),col('#fff0a0')]);
       pb.put(x,y-2,[col('#f6d070'),col('#fff6c8')]);pb.put(x+1,y-3,[col('#f2a040'),col('#ffc060')]);};
     const torch=(pb,x,y,h=11,tl)=>{x=Math.round(x);y=Math.round(y);posts(pb,[[x,y]],h,'#5a3a22');pb.put(x+1,y-h+2,col('#4a2e1a'));
-      pb.put(x,y-h,col('#8a6a3a'));pb.put(x+1,y-h,col('#6a4a2a'));pb.put(x,y-h-1,col('#3a2414'));pb.put(x+1,y-h-1,col('#2a1a10'));flame(pb,x,y-h-2);if(tl)tl.push([x,y-h-4,h+4]);};   // [flame x, flame y, height down to the ground]
+      pb.put(x,y-h,col('#8a6a3a'));pb.put(x+1,y-h,col('#6a4a2a'));pb.put(x,y-h-1,col('#3a2414'));pb.put(x+1,y-h-1,col('#2a1a10'));flame(pb,x,y-h-2);if(tl){const k=(y-h-2)*pb.w+x;tl.push([x,y-h-4,h+4,pb.d[k],k]);}};   // [flame x, flame y, height down to the ground]
     // 정료대: a stone fire stand of the palace yard, a short octagonal pillar holding an iron dish of burning pine
     const fireStand=(pb,x,y,tl)=>{x=Math.round(x);y=Math.round(y);pb.box({cx:x,cy:y,hw:2,h:1,L:()=>col('#c9c3b6'),R:()=>col('#c9c3b6',-.3),T:()=>col('#dcd6ca')});
       for(let k=1;k<7;k++){pb.put(x-1,y-k,col('#d4cec2',k===6?.1:0));pb.put(x,y-k,col('#a9a397',k===6?.05:0));}pb.ell(x,y-8,2.4,(dx,dy)=>col('#3a3a3e',dy>0?-.2:.05));
