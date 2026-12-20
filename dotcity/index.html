@@ -5511,6 +5511,9 @@ function sfx(type){if(muted||!SND.sfx)return;try{AC=AC||new(window.AudioContext|
   else if(type==='click')tone(1200,.03,0,'square',.025);
   else if(type==='boom'){const n=AC.sampleRate*.18,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
     const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.value=700;g.gain.value=.12;s.buffer=buf;s.connect(f).connect(g).connect(AC.destination);s.start();}
+  else if(type==='thunder'){const n=AC.sampleRate*1.7|0,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);   // a crack, then a rolling rumble
+    for(let i=0;i<n;i++){const u=i/n,env=u<.03?1:Math.exp(-u*2.6)*(.55+.45*Math.sin(u*37+Math.sin(u*9)*2));d[i]=(Math.random()*2-1)*env;}
+    const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.value=360;g.gain.value=.3;s.buffer=buf;s.connect(f).connect(g).connect(AC.destination);s.start();}
   else if(type==='win')[523,659,784,1047].forEach((f,i)=>tone(f,.16,i*.09,'square',.04));}catch(e){}}
 
 /* ---------------- background music: a late-night lounge jazz tune for every era, played live with Web Audio ----------------
@@ -7379,6 +7382,38 @@ function postFx(c,lw,lh){const cv=c.canvas,W2=cv.width,H2=cv.height,t=now/1000,d
         c.save();c.translate(gx*s,gy*s);c.scale(1.7,.85);c.translate(-gx*s,-gy*s);c.fillRect((gx-r)*s,(gy-r)*s,2*r*s,2*r*s);c.restore();}}}}
   if(bloom){c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;c.globalAlpha=bl;c.drawImage(fxB,0,0,W2,H2);c.globalAlpha=.5*bl;c.drawImage(fxB,0,0,W2,H2);c.imageSmoothingEnabled=false;}
   c.restore();if(FX.bloom||FX.rich||FX.clouds){const ms=performance.now()-t0;FX.ema=FX.ema?FX.ema*.95+ms*.05:ms;if(++FX.n>20&&FX.ema>4){FX.bloom=false;FX.rich=false;FX.clouds=false;}}}
+// typhoon lightning. While a typhoon is ashore the sky goes storm-dark and, every couple of seconds, lightning strikes somewhere
+// on screen (or flickers far off). Four kinds: a single bolt with a fork or two, a branching tree of a bolt, a double strike, and
+// sheet lightning crawling along the cloud tops. Each bolt is built fresh by midpoint displacement, drawn in chunky pixels, flashes
+// twice like the real thing and lights the sky, and its thunder follows a moment later. Pure show: it breaks nothing.
+let bolts=[],boltNext=0,stormK=0;
+function boltPath(x0,y0,x1,y1,rough,depth){let P=[[x0,y0],[x1,y1]];for(let d=0;d<depth;d++){const Q=[P[0]];for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[c2,e]=P[i],L=Math.hypot(c2-a,e-b);
+    Q.push([(a+c2)/2+(Math.random()-.5)*L*rough,(b+e)/2+(Math.random()-.5)*L*rough*.35]);Q.push([c2,e]);}P=Q;}return P;}
+function boltForks(P,n,len,sub,out){for(let k=0;k<n;k++){const i=1+(Math.random()*(P.length*.7)|0),[x,y]=P[Math.min(i,P.length-1)],side=Math.random()<.5?-1:1,
+    ang=Math.PI/2+side*(.35+Math.random()*.6),L=len*(.5+Math.random()*.6),F=boltPath(x,y,x+Math.cos(ang)*L,y+Math.sin(ang)*L,.55,4);out.push(F);if(sub)boltForks(F,1+(Math.random()*2|0),L*.5,false,out);}}
+function spawnBolt(W2,H2){const r=Math.random(),kind=r<.4?'single':r<.65?'tree':r<.82?'double':'sheet',paths=[],far=Math.random()<.15&&kind!=='sheet';
+  if(kind==='sheet'){const y=H2*(.04+Math.random()*.14),x0=W2*(Math.random()*.4),x1=x0+W2*(.4+Math.random()*.5);const P=boltPath(x0,y,x1,y+(Math.random()-.5)*H2*.08,.5,5);paths.push(P);boltForks(P,3,H2*.06,false,paths);}
+  else if(!far){const tx=W2*(.08+Math.random()*.84),ty=H2*(.3+Math.random()*.55),sx=tx+(Math.random()-.5)*W2*.5,L=Math.hypot(tx-sx,ty);
+    const main=boltPath(sx,0,tx,ty,.45,5);paths.push(main);
+    if(kind==='single')boltForks(main,1+(Math.random()*2|0),L*.22,false,paths);else if(kind==='tree')boltForks(main,3+(Math.random()*3|0),L*.32,true,paths);
+    else{const dx=W2*(.04+Math.random()*.08)*(Math.random()<.5?-1:1),M2=boltPath(sx+dx,0,tx+dx*1.4,ty+(Math.random()-.5)*H2*.06,.45,5);paths.push(M2);boltForks(main,1,L*.2,false,paths);}
+    paths.hit=[tx,ty];}
+  bolts.push({t0:now,paths,kind,far,flash:far?.22:kind==='sheet'?.28:.55});setTimeout(()=>sfx('thunder'),far?1400:350+Math.random()*700);}
+function stormFx(c){const on=storming();stormK=Math.max(0,Math.min(1,stormK+(on?1:-1)*frameDt*.6));if(!stormK&&!bolts.length)return;
+  const W2=c.canvas.width,H2=c.canvas.height;c.save();c.setTransform(1,0,0,1,0,0);
+  c.globalCompositeOperation='multiply';c.globalAlpha=.5*stormK;c.fillStyle='rgb(70,80,110)';c.fillRect(0,0,W2,H2);c.globalAlpha=1;c.globalCompositeOperation='source-over';
+  if(on&&now>boltNext){boltNext=now+1200+Math.random()*3800;spawnBolt(W2,H2);}
+  const px=Math.max(2,Math.round(W2/360));
+  const seg=(P,w,col)=>{c.fillStyle=col;for(let i=1;i<P.length;i++){const[x0,y0]=P[i-1],[x1,y1]=P[i],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/px));
+      for(let k=0;k<=n;k++){const x=Math.round((x0+(x1-x0)*k/n)/px)*px,y=Math.round((y0+(y1-y0)*k/n)/px)*px;c.fillRect(x-(w>>1),y,w,px);}}};
+  for(let n=bolts.length-1;n>=0;n--){const b=bolts[n],e=(now-b.t0)/1000;if(e>.75){bolts.splice(n,1);continue;}
+    const a=e<.06?1:e<.11?.15:e<.26?.9:Math.max(0,.9-(e-.26)*1.9);   // flash, a blink, the second stroke, then fade
+    c.globalCompositeOperation='screen';c.globalAlpha=a*b.flash;c.fillStyle='rgb(200,215,255)';c.fillRect(0,0,W2,H2);c.globalCompositeOperation='source-over';
+    if(b.far){c.globalAlpha=1;continue;}
+    c.globalAlpha=a*.6;b.paths.forEach((P,i)=>seg(P,i?px*3:px*6,'rgb(150,185,255)'));c.globalAlpha=a;b.paths.forEach((P,i)=>seg(P,i?px*2:px*3,i?'#eaf4ff':'#ffffff'));
+    if(b.paths.hit){const[tx,ty]=b.paths.hit,R=px*30,g=c.createRadialGradient(tx,ty,0,tx,ty,R);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.3,'rgba(190,215,255,.5)');g.addColorStop(1,'rgba(190,215,255,0)');c.fillStyle=g;c.fillRect(tx-R,ty-R,2*R,2*R);}
+    c.globalAlpha=1;}
+  c.restore();}
 function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.ev.fest.done&&W.ev.fest.k==='lantern');
   const c=wctx,s=cam.s,lw=Math.ceil(view.width/s)+2,lh=Math.ceil(view.height/s)+2;
   HD=s>=2&&!hdOff?2:1;if(wc.width!==lw*HD||wc.height!==lh*HD){wc.width=lw*HD;wc.height=lh*HD;}
@@ -7526,7 +7561,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
     for(let r=0;r<7;r++){row(r-6,-4,9,'#1a1404');}for(let r=0;r<5;r++)row(r-5,-3,7,fc);
     for(let r=0;r<6;r++){const w=11-2*r;row(r+1,-Math.floor(w/2),w,'#1a1404');if(w>2)row(r+1,-Math.floor(w/2)+1,w-2,fc);}
     c.fillStyle='#ffffff';c.fillRect(bx-2,by-4,2,2);}
-  postFx(c,lw,lh);
+  postFx(c,lw,lh);stormFx(c);
   if(duskF>.01){c.globalCompositeOperation='source-atop';c.fillStyle=`rgba(255,128,70,${.16*duskF})`;c.fillRect(0,0,lw,lh);c.globalCompositeOperation='source-over';}
   {const vo=(.62+.38*nightF).toFixed(2);if(vig.dataset.o!==vo){vig.dataset.o=vo;vig.style.opacity=vo;}}   // soft vignette (a CSS layer, free to draw)
   vctx.imageSmoothingEnabled=false;vctx.clearRect(0,0,view.width,view.height);const shk=shakeT>0?Math.min(1,shakeT)*3*DPR:0,shx=shk?Math.round((Math.random()-.5)*2*shk):0,shy=shk?Math.round((Math.random()-.5)*shk):0;   // earthquake
