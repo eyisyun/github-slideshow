@@ -435,7 +435,7 @@ body.photo>*:not(#view):not(#vig):not(#photobar):not(#shotView){display:none!imp
       <button class="btn" id="mNewEmpty">빈 땅: 석기시대 <small>처음부터 직접</small></button>
     </div>
     <h3 class="msub">시대 골라 시작 <small>그 시대 마을이 지어진 채로 시작해요</small></h3>
-    <div class="eras" id="mEras"><button class="btn" data-era="0" data-warn="한 번 더">석기</button><button class="btn" data-era="1" data-warn="한 번 더">청동기</button><button class="btn" data-era="2" data-warn="한 번 더">왕조</button><button class="btn" data-era="3" data-warn="한 번 더">근대</button><button class="btn" data-era="4" data-warn="한 번 더">현대</button><button class="btn" data-era="5" data-warn="한 번 더">미래</button><button class="btn devonly" data-test="police" data-warn="한 번 더">🚓 경찰 출동 테스트</button><button class="btn devonly" data-test="med" data-warn="한 번 더">🚑 구급차 출동 테스트</button><button class="btn devonly" data-test="fire" data-warn="한 번 더">🔥 화재 출동 테스트</button><button class="btn devonly" data-test="wonder">🗿 기념물 바로 완성</button></div>
+    <div class="eras" id="mEras"><button class="btn" data-era="0" data-warn="한 번 더">석기</button><button class="btn" data-era="1" data-warn="한 번 더">청동기</button><button class="btn" data-era="2" data-warn="한 번 더">왕조</button><button class="btn" data-era="3" data-warn="한 번 더">근대</button><button class="btn" data-era="4" data-warn="한 번 더">현대</button><button class="btn" data-era="5" data-warn="한 번 더">미래</button><button class="btn devonly" data-test="police" data-warn="한 번 더">🚓 경찰 출동 테스트</button><button class="btn devonly" data-test="med" data-warn="한 번 더">🚑 구급차 출동 테스트</button><button class="btn devonly" data-test="fire" data-warn="한 번 더">🔥 화재 출동 테스트</button><button class="btn devonly" data-test="wonder">🗿 기념물 바로 완성</button><button class="btn devonly" data-test="sky-meteor">🌠 유성우</button><button class="btn devonly" data-test="sky-aurora">🌌 오로라</button><button class="btn devonly" data-test="sky-comet">☄️ 혜성</button></div>
     <h3 class="msub devonly">재미 요소 미리보기 <small>테스트 페이지에만 보여요</small></h3>
     <div class="eras devonly" id="mFun"><button class="btn" id="freeBtn">자유 건설: 끔</button><button class="btn" data-fun="b3">청동기 3단계 테스트</button><button class="btn" data-fun="dol">고인돌 행렬 테스트</button><button class="btn" data-fun="jc">제천 축제 테스트</button><button class="btn" data-fun="d3">왕조 공방 3단계 테스트</button><button class="btn" data-fun="dano">단오 축제 테스트</button><button class="btn" data-fun="naru">나루·돛단배 테스트</button><button class="btn" data-fun="scout">외계 비행선 납치 테스트</button><button class="btn" data-fun="scoutR">비행선 귀환 테스트</button></div>
     <h3 class="msub devonly">축제·재난 미리보기 <small>바로 열어 볼 수 있어요 · 보상 없음</small></h3>
@@ -7414,6 +7414,35 @@ function stormFx(c){const on=storming();stormK=Math.max(0,Math.min(1,stormK+(on?
     if(b.paths.hit){const[tx,ty]=b.paths.hit,R=px*30,g=c.createRadialGradient(tx,ty,0,tx,ty,R);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.3,'rgba(190,215,255,.5)');g.addColorStop(1,'rgba(190,215,255,0)');c.fillStyle=g;c.fillRect(tx-R,ty-R,2*R,2*R);}
     c.globalAlpha=1;}
   c.restore();}
+// rare night skies: now and then, on a clear night, a meteor shower, an aurora or a comet. They come by chance (about one night in
+// half an hour of play), last about 45 s, fade in and out with the dark, and the first time each one is seen pays a small gift.
+// Drawn in screen space over the town like the weather; the aurora and comet are drawn into small cached canvases so they stay cheap.
+let skyEv=null,skyCheck=0,skyMeteors=[],skyStrip=null,skyComet=null;
+const SKY_NAMES={meteor:['유성우가 쏟아져요! 밤하늘을 올려다보세요 🌠','A meteor shower! Look up at the night sky 🌠'],aurora:['오로라가 피어올랐어요! 🌌','An aurora lights up the sky! 🌌'],comet:['밤하늘에 혜성이 나타났어요! ☄️','A comet appears in the night sky! ☄️']};
+function startSky(k){skyEv={k,t0:now,dur:45000};skyMeteors=[];const nm=SKY_NAMES[k];toast(L2(nm[0],nm[1]),'good');
+  W.adv.sky=W.adv.sky||{};if(!W.adv.sky[k]){W.adv.sky[k]=1;const g=AD_BASE[W.era]||60;W.funds+=g;toast(L2(`처음 본 하늘이에요! 보너스 +${money(g)}`,`A first for your town! Bonus +${money(g)}`),'good');save();updateHud(true);}}
+function skyFx(c){if(!skyEv&&now>skyCheck){skyCheck=now+20000;if(nightF>.8&&!storming()&&(photoWx??W.wx)!==1&&Math.random()<.012)startSky(['meteor','aurora','comet'][Math.random()*3|0]);}
+  if(!skyEv)return;const e=now-skyEv.t0;if(e>skyEv.dur){skyEv=null;return;}
+  const fade=Math.min(1,e/4000,(skyEv.dur-e)/4000)*Math.max(0,(nightF-.4)/.6);if(fade<=.01)return;
+  const W2=c.canvas.width,H2=c.canvas.height,px=Math.max(2,Math.round(W2/360)),t=now/1000;c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='screen';
+  for(let i=0;i<40;i++){const tw=.4+.6*Math.abs(Math.sin(t*1.3+i*2.1));c.globalAlpha=fade*.6*tw;c.fillStyle='#fff';c.fillRect(Math.round(hash(i,3,91)*W2),Math.round((.18+hash(i,5,92)*.45)*H2),px,px);}   /* a few twinkling stars */
+  const k=skyEv.k;
+  if(k==='meteor'){if(Math.random()<frameDt*6)skyMeteors.push({x:.2+Math.random()*.95,y:.18+Math.random()*.4,L:.12+Math.random()*.22,v:.9+Math.random()*.8,b:Math.random()<.2,t0:now});
+    for(let n=skyMeteors.length-1;n>=0;n--){const m=skyMeteors[n],u=(now-m.t0)/1000*m.v;if(u>1){skyMeteors.splice(n,1);continue;}const a=2.5,hx=(m.x+Math.cos(a)*m.L*u)*W2,hy=(m.y+Math.sin(a)*m.L*u*.6)*H2,
+        tx=hx-Math.cos(a)*m.L*W2*.6,ty=hy-Math.sin(a)*m.L*H2*.36,al=fade*Math.sin(u*Math.PI),g=c.createLinearGradient(hx,hy,tx,ty);g.addColorStop(0,'rgba(255,255,245,1)');g.addColorStop(.25,'rgba(210,230,255,.75)');g.addColorStop(1,'rgba(180,200,255,0)');
+      c.globalAlpha=al;c.strokeStyle=g;c.lineWidth=(m.b?3.5:2)*px;c.beginPath();c.moveTo(hx,hy);c.lineTo(tx,ty);c.stroke();if(m.b){c.fillStyle='#fffbe8';c.fillRect(hx-px,hy-px,2*px,2*px);}}}
+  if(k==='aurora'){if(!skyStrip){skyStrip=document.createElement('canvas');skyStrip.width=1;skyStrip.height=64;const x=skyStrip.getContext('2d'),g=x.createLinearGradient(0,0,0,64);
+      g.addColorStop(0,'rgba(170,90,255,0)');g.addColorStop(.55,'rgba(150,90,255,.3)');g.addColorStop(.86,'rgba(80,255,170,.95)');g.addColorStop(1,'rgba(80,255,170,0)');x.fillStyle=g;x.fillRect(0,0,1,64);}
+    const cw=px*2;c.imageSmoothingEnabled=true;for(let band=0;band<3;band++){const base=H2*(.2+band*.09),amp=H2*.04,hgt=H2*(.22-band*.04);
+      for(let x=0;x<W2;x+=cw){const y=base+Math.sin(x/W2*6+band*1.7+t*.35)*amp+Math.sin(x/W2*17+band-t*.6)*amp*.3,inten=.35+.35*Math.sin(x/W2*23+band*3+t*.5)**2;c.globalAlpha=fade*inten*.7;c.drawImage(skyStrip,x,y-hgt,cw,hgt+px*6);}}}
+  if(k==='comet'){const S=Math.round(W2*.62);if(!skyComet||skyComet.width!==S+48*px){skyComet=document.createElement('canvas');const m=24*px;skyComet.width=S+2*m;skyComet.height=Math.round(S*.4)+2*m;const x=skyComet.getContext('2d'),hx=m+S*.92,hy=m+S*.12;
+      for(let i=0;i<60;i++){const u=i/60,cx=hx-u*S*.85,cy=hy-u*S*.06+u*u*S*.16,r=(2+u*18)*px,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,`rgba(255,245,225,${.34*(1-u)**1.6})`);g.addColorStop(1,'rgba(255,250,235,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r);}
+      const gi=x.createLinearGradient(hx,hy,hx-S*.9,hy-S*.12);gi.addColorStop(0,'rgba(140,200,255,.6)');gi.addColorStop(1,'rgba(140,200,255,0)');x.strokeStyle=gi;x.lineWidth=3*px;x.beginPath();x.moveTo(hx,hy);x.lineTo(hx-S*.9,hy-S*.12);x.stroke();
+      const gh=x.createRadialGradient(hx,hy,0,hx,hy,14*px);gh.addColorStop(0,'rgba(255,255,255,1)');gh.addColorStop(.3,'rgba(220,240,255,.8)');gh.addColorStop(1,'rgba(200,230,255,0)');x.fillStyle=gh;x.fillRect(hx-14*px,hy-14*px,28*px,28*px);}
+    c.globalAlpha=fade*(.9+.1*Math.sin(t*2));c.drawImage(skyComet,Math.round(W2*.12+e/skyEv.dur*W2*.06-24*px),Math.round(H2*.3-24*px));}
+  c.restore();}
+// test only: start one of the night-sky events now (switching to night first)
+function skyTest(k){if(typeof closeMenu==='function')closeMenu();if(nightF<.8){if(dayMode==='day')dayMode='auto';W.tod=22;}skyEv=null;startSky(k);}
 function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.ev.fest.done&&W.ev.fest.k==='lantern');
   const c=wctx,s=cam.s,lw=Math.ceil(view.width/s)+2,lh=Math.ceil(view.height/s)+2;
   HD=s>=2&&!hdOff?2:1;if(wc.width!==lw*HD||wc.height!==lh*HD){wc.width=lw*HD;wc.height=lh*HD;}
@@ -7561,7 +7590,7 @@ function render(){scrQ.length=0;seasonGrass();lanternOn=!!(W.ev&&W.ev.fest&&!W.e
     for(let r=0;r<7;r++){row(r-6,-4,9,'#1a1404');}for(let r=0;r<5;r++)row(r-5,-3,7,fc);
     for(let r=0;r<6;r++){const w=11-2*r;row(r+1,-Math.floor(w/2),w,'#1a1404');if(w>2)row(r+1,-Math.floor(w/2)+1,w-2,fc);}
     c.fillStyle='#ffffff';c.fillRect(bx-2,by-4,2,2);}
-  postFx(c,lw,lh);stormFx(c);
+  postFx(c,lw,lh);stormFx(c);skyFx(c);
   if(duskF>.01){c.globalCompositeOperation='source-atop';c.fillStyle=`rgba(255,128,70,${.16*duskF})`;c.fillRect(0,0,lw,lh);c.globalCompositeOperation='source-over';}
   {const vo=(.62+.38*nightF).toFixed(2);if(vig.dataset.o!==vo){vig.dataset.o=vo;vig.style.opacity=vo;}}   // soft vignette (a CSS layer, free to draw)
   vctx.imageSmoothingEnabled=false;vctx.clearRect(0,0,view.width,view.height);const shk=shakeT>0?Math.min(1,shakeT)*3*DPR:0,shx=shk?Math.round((Math.random()-.5)*2*shk):0,shy=shk?Math.round((Math.random()-.5)*shk):0;   // earthquake
@@ -8566,7 +8595,7 @@ function buildUI(){
   $('#mResume').addEventListener('click',closeMenu);
   let armed=null;const arm=(btn,fn)=>btn.addEventListener('click',()=>{if(armed!==btn){if(armed){armed.classList.remove('danger');armed.firstChild.textContent=armed.dataset.t;}armed=btn;btn.dataset.t=btn.firstChild.textContent;btn.classList.add('danger');btn.firstChild.textContent=btn.dataset.warn||'한 번 더 누르면 지금 도시를 지웁니다 ';return;}
     btn.classList.remove('danger');btn.firstChild.textContent=btn.dataset.t;armed=null;fn();closeMenu();});
-  arm($('#mNewTown'),()=>newGame('stone'));arm($('#mNewEmpty'),()=>newGame('empty'));document.querySelectorAll('#mEras .btn').forEach(b=>arm(b,()=>b.dataset.test==='wonder'?wonderTest():b.dataset.test==='fire'?fireTest():b.dataset.test==='police'?policeTest():b.dataset.test==='med'?policeTest('med'):b.dataset.test==='ad4'?adTest(4):b.dataset.test==='ad5'?adTest(5):b.dataset.test?airTest(+b.dataset.test):newGame('era'+b.dataset.era)));
+  arm($('#mNewTown'),()=>newGame('stone'));arm($('#mNewEmpty'),()=>newGame('empty'));document.querySelectorAll('#mEras .btn').forEach(b=>arm(b,()=>b.dataset.test&&b.dataset.test.startsWith('sky-')?skyTest(b.dataset.test.slice(4)):b.dataset.test==='wonder'?wonderTest():b.dataset.test==='fire'?fireTest():b.dataset.test==='police'?policeTest():b.dataset.test==='med'?policeTest('med'):b.dataset.test==='ad4'?adTest(4):b.dataset.test==='ad5'?adTest(5):b.dataset.test?airTest(+b.dataset.test):newGame('era'+b.dataset.era)));
   $('#emGo').addEventListener('click',closeEra);
   $('#emDice').addEventListener('click',()=>{$('#emName').value=randomCityName();sfx('click');});
   $('#emName').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();closeEra();}});
