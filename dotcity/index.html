@@ -5083,6 +5083,7 @@ let funAcc=0;
 function funTick(live){if(!live)return;const ev=evState(),f=funState();if((funAcc+=1)<20)return;funAcc=0;   // about three times a second
   discCheck();xmasHello();
   for(const s in f.rare){const i=+s,k=W.kind[i];if(k<K.RES||k>K.IND||!W.level[i]||k-K.RES!==f.rare[s].z)delete f.rare[s];}
+  if(f.q&&f.q.tool==='deco'&&(f.q.L===25||f.q.L===26)&&!xmasOn())f.q=null;   /* a Christmas request left over from the season can't be met once the tree and snowman leave the menu: swap it for a new one */
   if(!f.q&&ev.c>=(f.qWait||0))qMake();
   if(f.q&&qValue(f.q)-f.q.base>=f.q.n)qDone();
   if(f.vis&&ev.c>f.vis.end)f.vis=null;
