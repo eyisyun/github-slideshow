@@ -5039,11 +5039,11 @@ function openBook(){const f=funState();
   const rar=RARE.map((r,e)=>`<div class="bk-row"><b>${ERAS[e].short}</b>${r.map((n,z)=>{const c2=f.book[e+'-'+z];return`<span class="bk ${c2?'ok':''}">${c2?`★ ${n}${c2>1?` <small>×${c2}</small>`:''}`:'???'}</span>`;}).join('')}</div>`).join('');
   $('#bookList').innerHTML=`<h3 class="msub">발견 <small>${DISC.filter(d=>f.disc[d.k]).length}/${DISC.length}</small></h3>${dis}<h3 class="msub">희귀 건물 <small>${bookN()}/${BOOK_ALL} · 집·가게·일터가 자랄 때 가끔 나타나요</small></h3>${rar}`;
   $('#book').hidden=false;}
-/* ---------------- Christmas: all of December by the phone's date ----------------
+/* ---------------- Christmas: December 1 to 25 by the phone's date ----------------
    Snow comes often, every house gets a string of lights (glowing at night, in every age), two limited decorations (tree, snowman) appear in
    the decorate tool, and the leader asks for Christmas things. */
 let xmasTest=false;
-const xmasOn=()=>xmasTest||new Date().getMonth()===11;
+const xmasOn=()=>{if(xmasTest)return true;const d=new Date();return d.getMonth()===11&&d.getDate()<=25;};
 for(const[L,n,c,extra]of[[25,'크리스마스트리',3000,{prem:1,lv:[7,.16]}],[26,'눈사람',120,{lv:[3,.05]}]])DECO[L]={n,c,xmas:1,...extra};
 DECO[27]={n:'고인돌',c:0,era:1,hide:1,lv:[6,.12]};   // left by the dolmen procession, never built from the menu
 
@@ -5115,8 +5115,8 @@ function xmasDeco(c,sp,X,Y,i){if(xmT!==now){xmT=now;xmOK=xmasOn()||!!(W.ev&&W.ev
   c.globalAlpha=ga;}
 // the first time the game is opened in December
 function xmasHello(){const f=funState(),y=new Date().getFullYear();if(!xmasOn()||f.xmasY===y)return;f.xmasY=y;
-  toast(L2('🎄 크리스마스 이벤트가 시작됐어요! 12월 한 달 동안 눈이 자주 오고 집마다 전구가 켜져요. 꾸미기에 한정 소품도 생겼어요.',
-    '🎄 The Christmas event has begun! All December it snows often and every house is lit up. Limited decorations are in Decorate.'),'good');sfx('win');save();}
+  toast(L2('🎄 크리스마스 이벤트가 시작됐어요! 크리스마스까지 눈이 자주 오고 집마다 전구가 켜져요. 꾸미기에 한정 소품도 생겼어요.',
+    '🎄 The Christmas event has begun! Until Christmas Day it snows often and every house is lit up. Limited decorations are in Decorate.'),'good');sfx('win');save();}
 const themeBuilt=n=>{for(let i=0;i<N*N;i++)if(W.kind[i]===K.THEME&&W.anchor[i]===i&&W.level[i]===n)return true;return false;};
 const curItem=t=>t.items?ITEMS[t.items][subSel[t.items]]:null;
 // the decorate tool covers 2x2 when the picked piece is a big one (the clock tower)
