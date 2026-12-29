@@ -5328,14 +5328,14 @@ function advanceEra(quiet){if(W.era>=5)return;if(!quiet)reviewAfterEra=true;cons
 // usual era card. Tap to skip. Buildings change style at once here instead of over the following days.
 // the spaceport launch, the last wonder's moment: a countdown while the three rings charge one by one and vapour rolls out of
 // the pit, then the starship lifts off and speeds up through the rings (each flashes as it passes) leaving a beam of light,
-// and the screen flashes white for the title "The Space Age". Tap to skip. The pad then gets its next ship.
+// and the screen flashes white for the title "The Space Age". Taps are ignored until the title shows. The pad then gets its next ship.
 let launchFx=null;
 const LRINGS=[52,78,104];
 function startLaunch(){const a=W.wb.a;W.wb=null;W.adv.space=1;reviewAfterEra=true;selected=null;goalsOpen=false;$('#info').hidden=true;setTool('inspect');
   const ax=a%N+1.5,ay=(a/N|0)+1.5;cam.x=(ax-ay)*16;cam.y=(ax+ay)*8-50;clampCam();
   const ov=document.createElement('div');ov.id='eraFx';ov.className='launch';
   ov.innerHTML=`<div class="fl" style="opacity:0"></div><div class="yr"><b>${L2('발사 준비','Launch sequence')}</b><span></span></div><div class="tt"><small>${L2('새로운 시대가 열렸어요','A new age begins')}</small><strong>${L2('우주 시대','The Space Age')}</strong></div>`;
-  ov.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();endLaunch();});document.body.append(ov);
+  ov.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(launchFx&&launchFx.fw)endLaunch();});document.body.append(ov);   /* no skipping the launch itself: a tap only closes it once the title is up */
   launchFx={t0:performance.now(),a,ov,cd:-1,boom:false,fw:false};save();updateHud(true);}
 const launchH=u=>u<3?0:49*(u-3)*(u-3);
 function stepLaunch(){const f=launchFx,u=(performance.now()-f.t0)/1000,ov=f.ov,yr=ov.querySelector('.yr'),tt=ov.querySelector('.tt');
