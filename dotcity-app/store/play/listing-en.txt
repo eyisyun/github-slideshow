@@ -38,5 +38,5 @@ Phone screenshots ........ screenshots/marketing/android-en-01.png ... android-e
 <en-US>
 Dot City is now on Android.
 Grow a Stone Age camp into a hanok village, a brick town, a skyline of towers and a neon future city.
-A Christmas event runs all December.
+A Christmas event runs every December until Christmas Day.
 </en-US>
