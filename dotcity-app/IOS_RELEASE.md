@@ -341,9 +341,13 @@ App Store Connect → 앱 → **＋ (iOS 버전 추가) → 1.1.9** → 새 빌�
   ```
 
 ### 1.1.10
+처음 올린 빌드에 최신 게임이 빠져 있어서(Mac에서 `git pull`이 막혔음) 심사에서 빼고 1.1.11로 다시 올렸어요. 빌드 전에 아래 확인을 꼭 하세요.
+`grep -q "function startLaunch" ios/App/App/public/index.html && echo OK`
+
+### 1.1.11
 Mac 터미널에서 `git pull` → `cd dotcity-app` → `npm run sync` (꼭 이 명령. `DOT_TEST=1`을 붙인 테스트 빌드는 올리면 안 돼요) → `npm run ios`.
-Xcode → App 타깃 → General에서 **Version `1.1.10`**, Build는 **1.1.9 때보다 1 크게** 바꾼 뒤 Archive → 업로드.
-App Store Connect → 앱 → **＋ (iOS 버전 추가) → 1.1.10** → 새 빌드 선택 → "이번 버전의 새로운 기능"에 아래를 넣고 제출.
+Xcode → App 타깃 → General에서 **Version `1.1.11`**, Build는 **지난번보다 1 크게** 바꾼 뒤 Archive → 업로드.
+App Store Connect → 앱 → **＋ (iOS 버전 추가) → 1.1.11** → 새 빌드 선택 → "이번 버전의 새로운 기능"에 아래를 넣고 제출.
 첫 번째 스크린샷을 새 대각선 비교 그림으로 바꾸려면 `store/screenshots/app store/`의 `ios-01-diagonal.png`(아이폰 6.9인치), `ipad-01-diagonal.png`(아이패드 13인치), 영어판 `ios-en-01-diagonal.png`, `ipad-en-01-diagonal.png`를 각 언어의 맨 앞에 올리세요. 나머지 스크린샷과 앱 미리보기는 그대로 둬도 돼요.
 
 - 이번 버전의 새로운 기능 (한국어):
