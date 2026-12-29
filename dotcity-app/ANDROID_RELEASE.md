@@ -332,3 +332,26 @@ Play Console → 프로덕션 → 새 버전 만들기 → `app-release.aab` 업
   - New art for the Stone Age deer and boar
   - Fixed the first screen being cut off on smaller phones and notes piling up at once
   ```
+
+### 1.1.11 (versionCode 21) 출시 노트
+우주항, 시대 전환 연출, 밤하늘, 태풍 번개. 빌드할 때 `DOT_TEST=1` 없이 `npm run sync`.
+Play Console → 프로덕션 → 새 버전 만들기 → `app-release.aab` 업로드 → 아래를 언어별로 붙여 넣기 (각 500자 이하).
+
+- 한국어 (ko-KR):
+  ```
+  - 미래시대에 마지막 기념물 우주항이 생겼어요. 완공하면 우주선이 발사되며 우주 시대가 열려요
+  - 새 시대가 열릴 때 마을이 새 모습으로 바뀌는 연출이 생겼어요
+  - 맑은 밤에 가끔 유성우와 오로라가 나타나요
+  - 태풍이 오면 번개가 치고 천둥이 울려요
+  - 소방차 물줄기가 더 실감나게 바뀌었어요
+  - 궁궐 지붕 위 횃불 위치를 고쳤어요
+  ```
+- 영어 (en-US):
+  ```
+  - A new final wonder for the Future age: the Spaceport. Finish it to launch a starship and begin the Space Age
+  - A new scene plays when your town enters a new age
+  - Meteor showers and auroras now appear on some clear nights
+  - Typhoons now bring lightning and thunder
+  - Fire hoses look more like real water
+  - Fixed torches floating above the palace roof
+  ```

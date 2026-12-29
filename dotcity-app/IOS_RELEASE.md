@@ -339,3 +339,32 @@ App Store Connect → 앱 → **＋ (iOS 버전 추가) → 1.1.9** → 새 빌�
   - Fixed the first screen being cut off on smaller phones and notes piling up at once
   - Smoother play during the Christmas season
   ```
+
+### 1.1.10
+처음 올린 빌드에 최신 게임이 빠져 있어서(Mac에서 `git pull`이 막혔음) 심사에서 빼고 1.1.11로 다시 올렸어요. 빌드 전에 아래 확인을 꼭 하세요.
+`grep -q "function startLaunch" ios/App/App/public/index.html && echo OK`
+
+### 1.1.11
+Mac 터미널에서 `git pull` → `cd dotcity-app` → `npm run sync` (꼭 이 명령. `DOT_TEST=1`을 붙인 테스트 빌드는 올리면 안 돼요) → `npm run ios`.
+Xcode → App 타깃 → General에서 **Version `1.1.11`**, Build는 **지난번보다 1 크게** 바꾼 뒤 Archive → 업로드.
+App Store Connect → 앱 → **＋ (iOS 버전 추가) → 1.1.11** → 새 빌드 선택 → "이번 버전의 새로운 기능"에 아래를 넣고 제출.
+첫 번째 스크린샷을 새 대각선 비교 그림으로 바꾸려면 `store/screenshots/app store/`의 `ios-01-diagonal.png`(아이폰 6.9인치), `ipad-01-diagonal.png`(아이패드 13인치), 영어판 `ios-en-01-diagonal.png`, `ipad-en-01-diagonal.png`를 각 언어의 맨 앞에 올리세요. 나머지 스크린샷과 앱 미리보기는 그대로 둬도 돼요.
+
+- 이번 버전의 새로운 기능 (한국어):
+  ```
+  - 미래시대에 마지막 기념물 우주항이 생겼어요. 완공하면 우주선이 발사되며 우주 시대가 열려요
+  - 새 시대가 열릴 때 마을이 새 모습으로 바뀌는 연출이 생겼어요
+  - 맑은 밤에 가끔 유성우와 오로라가 나타나요
+  - 태풍이 오면 번개가 치고 천둥이 울려요
+  - 소방차 물줄기가 더 실감나게 바뀌었어요
+  - 궁궐 지붕 위 횃불 위치를 고쳤어요
+  ```
+- What's New (English):
+  ```
+  - A new final wonder for the Future age: the Spaceport. Finish it to launch a starship and begin the Space Age
+  - A new scene plays when your town enters a new age
+  - Meteor showers and auroras now appear on some clear nights
+  - Typhoons now bring lightning and thunder
+  - Fire hoses look more like real water
+  - Fixed torches floating above the palace roof
+  ```
